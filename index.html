@@ -129,9 +129,8 @@ async function main() {
   // Opening the app from here before onboarding counts as an invite: the app remembers who sent you.
   document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}`;
   document.getElementById('openline').style.display = '';
-  // A fresh install can't carry who sent you, so say the handle to type in onboarding (30 Nov).
-  document.getElementById('whoname').textContent = '@' + p.username;
-  document.getElementById('wholine').style.display = '';
+  // Join goes through the invite page (join/, 1 Dec), which notes the visit so onboarding fills in who sent you.
+  document.querySelector('#get a.pill').href = `join/?from=${encodeURIComponent(p.username)}`;
   const by = Object.fromEntries(CATS.map(([k]) => [k, reccos.filter((r) => r.category === k)]));
   const ones = CATS.map(([k]) => by[k][0]).filter(Boolean);
   let cat = (CATS.find(([k]) => by[k].length) || CATS[0])[0];
