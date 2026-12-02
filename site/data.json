@@ -4,11 +4,11 @@
   "others": [
    [
     "Zaza",
-    "9.0"
+    "8.9"
    ],
    [
     "Campground Kitchen & Bar",
-    "8.9"
+    "9.0"
    ]
   ],
   "pick": "Straight Outta Naples",
@@ -35,7 +35,7 @@
   {
    "creator": "eatwithkevin",
    "followers": "35.9k",
-   "reviews": 85,
+   "reviews": 90,
    "top": [
     [
      "Pockets",
@@ -53,39 +53,39 @@
   },
   {
    "creator": "eatwithhendri",
-   "followers": "47.9k",
-   "reviews": 32,
+   "followers": "48k",
+   "reviews": 126,
    "top": [
     [
      "Banh Cuon Ba Nguyen",
-     "9.9"
+     "10.0"
     ],
     [
      "Machi St Kilda",
-     "9.9"
+     "10.0"
     ],
     [
      "Co Thu Quan",
-     "9.8"
+     "9.9"
     ]
    ]
   },
   {
    "creator": "melbfoodieee",
-   "followers": "374.3k",
-   "reviews": 37,
+   "followers": "374.2k",
+   "reviews": 182,
    "top": [
     [
      "Hua Lu",
-     "9.9"
-    ],
-    [
-     "Kasumi Wagyu House",
-     "9.9"
+     "10.0"
     ],
     [
      "Ngon Banh Cuon",
-     "9.8"
+     "10.0"
+    ],
+    [
+     "Kasumi Wagyu House",
+     "10.0"
     ]
    ]
   },
@@ -111,7 +111,7 @@
   {
    "creator": "forksake",
    "followers": "7.4k",
-   "reviews": 24,
+   "reviews": 25,
    "top": [
     [
      "Marmelo",
@@ -129,8 +129,8 @@
   },
   {
    "creator": "girlaboutmelb",
-   "followers": "46k",
-   "reviews": 26,
+   "followers": "46.1k",
+   "reviews": 27,
    "top": [
     [
      "Omnia",
@@ -148,9 +148,9 @@
   }
  ],
  "facts": {
-  "foodies": 21,
-  "places": 567,
-  "reviews": 739
+  "foodies": 22,
+  "places": 817,
+  "reviews": 1192
  },
  "just_opened": {
   "rail": [
@@ -191,7 +191,7 @@
     "opens": true
    }
   ],
-  "total": 13
+  "total": 15
  },
  "sort": [
   {
@@ -219,52 +219,52 @@
      "9.8"
     ],
     [
-     "Bodrum",
+     "Meatmaiden",
      "9.8"
     ],
     [
-     "Pasifika Hut Island Shop",
+     "Sachi",
      "9.8"
     ]
    ]
   },
   {
    "creator": "melbfoodieee",
-   "followers": "374.3k",
+   "followers": "374.2k",
    "rows": [
     [
      "Hua Lu",
-     "9.9"
-    ],
-    [
-     "Kasumi Wagyu House",
-     "9.9"
+     "10.0"
     ],
     [
      "Ngon Banh Cuon",
-     "9.8"
+     "10.0"
+    ],
+    [
+     "Kasumi Wagyu House",
+     "10.0"
     ],
     [
      "House of Delight",
-     "9.8"
-    ],
-    [
-     "Marmelo",
-     "9.6"
+     "10.0"
     ],
     [
      "Juk Jut",
-     "9.6"
+     "9.9"
     ],
     [
      "Hinoya Curry",
-     "9.5"
+     "9.9"
+    ],
+    [
+     "Al Nawab",
+     "9.9"
     ]
    ]
   },
   {
    "creator": "brosonbites",
-   "followers": "18.1k",
+   "followers": "18.2k",
    "rows": [
     [
      "A1 Bakery",
@@ -304,7 +304,7 @@
   ],
   [
    "melbfoodieee",
-   "9.9"
+   "10.0"
   ],
   [
    "brosonbites",
@@ -324,7 +324,7 @@
   ],
   [
    "melbfoodieee",
-   "9.9"
+   "10.0"
   ],
   [
    "brosonbites",
