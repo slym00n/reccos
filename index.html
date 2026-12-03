@@ -74,7 +74,14 @@
   .note { color: var(--muted); font-size: 15px; line-height: 20px; }
   .empty { color: var(--muted); padding: 28px 4px; }
   .center { min-height: 70vh; display: grid; place-items: center; text-align: center; }
-  dialog { background: var(--n900); color: var(--ink); border: 1px solid var(--n700); border-radius: 22px; max-width: 360px; padding: 24px; }
+  dialog { background: var(--n900); color: var(--ink); border: 0; border-radius: 24px; width: min(360px, calc(100vw - 40px)); padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  /* Two clear ways on: open it in the app you have, or join the test (Simon, 3 Dec: "Open these reccos in the app" was a
+     link inside a sentence, and the red OK under it looked like the way in, but only closed the box). */
+  dialog .x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(236,235,255,.08); display: grid; place-items: center; cursor: pointer; }
+  dialog .ask { font-weight: 600; font-size: 15px; margin: 20px 0 8px; }
+  dialog .act { display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 999px; font-weight: 600; font-size: 16px; text-decoration: none; background: var(--red); color: var(--n950); }
+  dialog .act.light { background: var(--ink); }
+  dialog .act + .note { margin: 8px 0 0; font-size: 13px; line-height: 18px; }
   dialog::backdrop { background: rgba(0,0,0,.5); }
   header { flex-wrap: wrap; }
   @media (max-width: 640px) {
@@ -88,7 +95,7 @@
 </head>
 <body>
 <div class="wrap" id="app"><div class="center"><div class="note">Loading…</div></div></div>
-<dialog id="get"><h3 style="margin:0 0 8px">reccos is in testing</h3><p class="note" id="getline">Try it on your iPhone with Apple’s TestFlight app.</p><a class="pill" href="https://testflight.apple.com/join/uKRSKRaE" style="display:inline-flex;padding:10px 18px;margin-top:10px;text-decoration:none">Join the test</a><p class="note" id="wholine" style="display:none;margin-top:10px">When reccos asks who sent you, type <b id="whoname"></b>.</p><p class="note" id="openline" style="display:none;margin-top:10px">Already have reccos? <a id="openapp" href="#" style="color:inherit;font-weight:700">Open these reccos in the app</a>, and we’ll know who sent you.</p><button class="pill" style="padding:10px 18px;margin-top:8px" onclick="this.closest('dialog').close()">OK</button></dialog>
+<dialog id="get"><button class="x" aria-label="Close" onclick="this.closest('dialog').close()"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#A6A8C8" stroke-width="2" stroke-linecap="round"/></svg></button><h3 style="margin:0 48px 6px 0">reccos is in testing</h3><p class="note" id="getline">It’s on iPhone for now, through Apple’s TestFlight app.</p><div id="openline" style="display:none"><div class="ask">Already have reccos?</div><a id="openapp" class="act light" href="#">Open in the app</a><p class="note">We’ll know who sent you.</p></div><div class="ask">New to reccos?</div><a id="joinlink" class="act" href="https://testflight.apple.com/join/uKRSKRaE">Join the test</a><p class="note">With Apple’s TestFlight app, on your iPhone.</p><p class="note" id="wholine" style="display:none;margin-top:10px">When reccos asks who sent you, type <b id="whoname"></b>.</p></dialog>
 <script>
 const SUPABASE_URL = 'https://hlwwmqttvnimvvfjofrh.supabase.co';
 const KEY = 'sb_publishable_GdTbYMGmWCygM9LpnRC-Dg_YrrOFSJW';
@@ -125,12 +132,12 @@ async function main() {
   const lockSize = `clamp(28px, ${Math.min(12, 175 / (first.length + 10)).toFixed(1)}vw, 64px)`; // the reccos wordmark is about 4.1em wide
   const avatar = p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="">` : esc(first[0].toUpperCase());
   document.title = `${first}’s reccos`;
-  document.getElementById('getline').textContent = `${first} invited you. Try reccos on your iPhone with Apple’s TestFlight app.`;
+  document.getElementById('getline').textContent = `${first} invited you.`;
   // Opening the app from here before onboarding counts as an invite: the app remembers who sent you.
   document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}`;
   document.getElementById('openline').style.display = '';
   // Join goes through the invite page (join/, 1 Dec), which notes the visit so onboarding fills in who sent you.
-  document.querySelector('#get a.pill').href = `join/?from=${encodeURIComponent(p.username)}`;
+  document.getElementById('joinlink').href = `join/?from=${encodeURIComponent(p.username)}`;
   // Shared by someone else (3 Dec: "Share Julie's reccos" carries &from=<sharer>): the credit goes to the sharer. Join
   // the test goes through the sharer's invite page, naming this profile too, so a new person's "Who sent you?" names the
   // sharer and they start out following both; Open in the app carries it, so a follow from there counts for the sharer.
@@ -139,11 +146,11 @@ async function main() {
   const sharer = (new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase();
   if (/^[a-z0-9._]{2,30}$/.test(sharer) && sharer !== p.username) {
     document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}?from=${encodeURIComponent(sharer)}`;
-    document.querySelector('#get a.pill').href = `join/?from=${encodeURIComponent(sharer)}&u=${encodeURIComponent(p.username)}`;
+    document.getElementById('joinlink').href = `join/?from=${encodeURIComponent(sharer)}&u=${encodeURIComponent(p.username)}`;
     q(`profiles?select=display_name,username&username=eq.${encodeURIComponent(sharer)}`).then(([s]) => {
       if (!s) return;
       const sw = (s.display_name || '').trim().split(/\s+/).filter(Boolean)[0] || s.username;
-      document.getElementById('getline').textContent = `${sw} sent you ${first}’s reccos. Try reccos on your iPhone with Apple’s TestFlight app.`;
+      document.getElementById('getline').textContent = `${sw} sent you ${first}’s reccos.`;
     }).catch(() => {});
     const seen = 'reccos.shared.' + sharer + '.' + p.username;
     let first_ = true;
