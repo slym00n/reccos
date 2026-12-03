@@ -131,6 +131,26 @@ async function main() {
   document.getElementById('openline').style.display = '';
   // Join goes through the invite page (join/, 1 Dec), which notes the visit so onboarding fills in who sent you.
   document.querySelector('#get a.pill').href = `join/?from=${encodeURIComponent(p.username)}`;
+  // Shared by someone else (3 Dec: "Share Julie's reccos" carries &from=<sharer>): the credit goes to the sharer. Join
+  // the test goes through the sharer's invite page, naming this profile too, so a new person's "Who sent you?" names the
+  // sharer and they start out following both; Open in the app carries it, so a follow from there counts for the sharer.
+  // The visit is counted (invite_tap with p_view: only who shared whose reccos, for the weekly review). It's never
+  // matched to a new person: the Join page notes that (migration 056).
+  const sharer = (new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase();
+  if (/^[a-z0-9._]{2,30}$/.test(sharer) && sharer !== p.username) {
+    document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}?from=${encodeURIComponent(sharer)}`;
+    document.querySelector('#get a.pill').href = `join/?from=${encodeURIComponent(sharer)}&u=${encodeURIComponent(p.username)}`;
+    q(`profiles?select=display_name,username&username=eq.${encodeURIComponent(sharer)}`).then(([s]) => {
+      if (!s) return;
+      const sw = (s.display_name || '').trim().split(/\s+/).filter(Boolean)[0] || s.username;
+      document.getElementById('getline').textContent = `${sw} sent you ${first}’s reccos. Try reccos on your iPhone with Apple’s TestFlight app.`;
+    }).catch(() => {});
+    const seen = 'reccos.shared.' + sharer + '.' + p.username;
+    let first_ = true;
+    try { first_ = !sessionStorage.getItem(seen); sessionStorage.setItem(seen, '1'); } catch (e) { /* private browsing */ }
+    if (first_) fetch(`${SUPABASE_URL}/rest/v1/rpc/invite_tap`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_from: sharer, p_profile: p.username, p_view: true }) }).catch(() => {});
+  }
   const by = Object.fromEntries(CATS.map(([k]) => [k, reccos.filter((r) => r.category === k)]));
   const ones = CATS.map(([k]) => by[k][0]).filter(Boolean);
   let cat = (CATS.find(([k]) => by[k].length) || CATS[0])[0];

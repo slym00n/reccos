@@ -185,6 +185,8 @@ $('eyes').innerHTML = EYES;
 const ios = /iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (!ios && !PREVIEW) $('notios').style.display = 'block';
 const from = (PREVIEW ? PREVIEW.username : new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase();
+// Someone else's reccos the sender shared (web profile, &u=<them>, 3 Dec): noted with the visit, so onboarding follows them too.
+const shared = (new URLSearchParams(location.search).get('u') || '').trim().replace(/^@/, '').toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 30);
 
 // The eyes look about like the app's: a blink now and then, a glance to the side.
 if (!still) {
@@ -271,7 +273,7 @@ else {
   // The visit, for "Who sent you?" (public.invite_tap). Only on an iPhone, the only place reccos installs.
   if (ios && /^[a-z0-9._]{2,30}$/.test(from)) {
     fetch(`${SUPABASE_URL}/rest/v1/rpc/invite_tap`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_from: from, p_ua: navigator.userAgent }) }).catch(() => {});
+      body: JSON.stringify({ p_from: from, p_ua: navigator.userAgent, p_profile: shared || null }) }).catch(() => {});
   }
 }
 }
