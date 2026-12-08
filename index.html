@@ -169,6 +169,23 @@
   #place .lk:active { transform: scale(.97); background: rgba(236,235,255,.07); }
   #place .act { margin-top: 18px; width: 100%; border: 0; cursor: pointer; font-family: inherit; }
   @media (prefers-reduced-motion: reduce) { #place .wkw, #place .wkw.open, #place .fact .chev, #place .lk, #place .cx { transition: none; } #place .lk:active, #place .cx:active { transform: none; } }
+  /* The shared place link (8 Dec): the card is the page, on navy-900, with who's reccoed it and the two ways in. */
+  .sent { margin: 18px 0 0; }
+  #place.page { max-width: 440px; margin: 18px auto 0; background: var(--n900); border-radius: 28px; overflow: hidden; }
+  #place.page .ask { font-weight: 600; font-size: 15px; margin: 22px 0 8px; }
+  #place.page .act { display: flex; align-items: center; justify-content: center; height: 48px; margin-top: 0; border-radius: 999px; font-weight: 600; font-size: 16px; background: var(--red); color: var(--n950); transition: transform .32s cubic-bezier(.34,1.56,.64,1), background-color .22s; }
+  #place.page .act.light { background: var(--ink); }
+  #place.page .act:active { background: #CB2834; transition-duration: .22s; }
+  #place.page .act.light:active { background: #D4D3EE; }
+  @media (prefers-reduced-motion: no-preference) { #place.page .act:active { transform: scale(1.03, .9); } }
+  #place.page .act + .note { margin: 8px 0 0; font-size: 13px; line-height: 18px; }
+  #place .whos .wr { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  #place .whos .av { width: 36px; height: 36px; border-radius: 11px; font-size: 15px; }
+  #place .whos .grow { flex: 1; min-width: 0; }
+  #place .whos .handle { font-size: 15px; }
+  #place .whos .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #place .whos .num { display: flex; align-items: center; gap: 6px; font-size: 17px; }
+  #place .whos .note { margin: 6px 0 0; font-size: 13px; }
   @media (max-width: 640px) {
     /* A sheet on phones: 28pt top corners and a 28% ink handle; a swipe down closes it. */
     dialog#place { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 28px 28px 0 0; max-height: 92dvh; }
@@ -307,8 +324,9 @@ document.addEventListener('touchstart', () => {}, { passive: true }); // lets iO
 
 const RX = { loved: ['Loved', '#F5303F'], fine: ['Alright', '#FFC247'], disliked: ['Not for me', '#8E91B8'] };
 // The place card. `r` is this person's recco for it (their score, reaction and dish), or null for a Want to try.
-function placeCard(v, r, first, opener) {
-  const dlg = document.getElementById('place');
+// page: the shared place link (?p=<id>, 8 Dec), where the card is the page: no close, no sheet handle, and its own
+// ending (who's reccoed it, then Open in reccos / Join the test) in place of "See it in reccos".
+function placeHtml(v, r, first, page) {
   const c = CATS.find((x) => x[0] === v.category);
   const more = (v.venue_locations && v.venue_locations[0] && v.venue_locations[0].count) || 0;
   const street = v.address ? streetOf(v.address) : v.address_note;
@@ -342,14 +360,15 @@ function placeCard(v, r, first, opener) {
   const credit = (v.venue_photos || []).sort((a, b) => a.sort - b.sort)[0];
   // Price only once reccos is sure of it (the app's PriceAfter); nothing left dangling when a part is missing.
   const meta = [esc(v.cuisine || ''), esc(v.suburb || ''), v.price_known === false || !v.price_tier ? '' : price(tierOf(v))].filter(Boolean).join(' · ');
-  const chip = r
+  const chip = !r && page ? ''
+    : r
     ? `<div class="glass sc" role="img" aria-label="${esc(first)}: ${RX[r.reaction][0]}, ${fmt(r.score)}">${mark(r.reaction, RX[r.reaction][1], 14)}${fmt(r.score)}<span class="by">${esc(first)}</span></div>`
     : `<div class="glass sc" role="img" aria-label="On ${esc(first)}’s Want to try">${mark('want', 'var(--ink)', 15)}<span class="by">${esc(first)} wants to try</span></div>`;
   const whenText = when ? `${icon('clock', 17, 'var(--faint)')}<span>${esc(when.lead)}${when.rest ? `<span class="q"> ${esc(when.rest)}</span>` : ''}</span>` : '';
-  dlg.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="pp">${ph}
+  return `${page ? '' : '<div class="grab" aria-hidden="true"></div>'}<div class="pp">${ph}
       ${chip}
       ${photo && credit && credit.credit && credit.credit_required ? `<div class="glass cr">Photo: ${esc(credit.credit)}</div>` : ''}
-      <button class="glass cx" aria-label="Close">${icon('close', 20, 'var(--ink)')}</button></div>
+      ${page ? '' : `<button class="glass cx" aria-label="Close">${icon('close', 20, 'var(--ink)')}</button>`}</div>
     <div class="bd">
       <div class="nm">${mark(v.category, c[3], 34)}<div style="min-width:0"><h3 id="pl-name">${esc(v.name)}</h3>
         ${meta ? `<div class="mt">${meta}</div>` : ''}</div></div>
@@ -361,11 +380,19 @@ function placeCard(v, r, first, opener) {
       </div>
       ${r && r.dish ? `<div class="order"><span>Order this: </span>${esc(r.dish)}</div>` : ''}
       ${links ? `<div class="links">${links}</div>` : ''}
-      <button class="act">See it in reccos</button>
+      ${page || '<button class="act">See it in reccos</button>'}
     </div>`;
+}
+// The week of hours folds open under the hours line.
+function wireWeek(root) {
+  const wb = root.querySelector('button.fact[aria-expanded]');
+  if (wb) wb.addEventListener('click', () => { const open = wb.getAttribute('aria-expanded') !== 'true'; wb.setAttribute('aria-expanded', String(open)); wb.setAttribute('aria-label', wb.getAttribute('aria-label').replace(/(Show|Hide) the week$/, open ? 'Hide the week' : 'Show the week')); root.querySelector('.wkw').classList.toggle('open', open); });
+}
+function placeCard(v, r, first, opener) {
+  const dlg = document.getElementById('place');
+  dlg.innerHTML = placeHtml(v, r, first);
   dlg.querySelector('.cx').addEventListener('click', () => shut(dlg));
-  const wb = dlg.querySelector('button.fact[aria-expanded]');
-  if (wb) wb.addEventListener('click', () => { const open = wb.getAttribute('aria-expanded') !== 'true'; wb.setAttribute('aria-expanded', String(open)); wb.setAttribute('aria-label', wb.getAttribute('aria-label').replace(/(Show|Hide) the week$/, open ? 'Hide the week' : 'Show the week')); dlg.querySelector('.wkw').classList.toggle('open', open); });
+  wireWeek(dlg);
   dlg.querySelector('.act').addEventListener('click', () => shut(dlg, () => openSheet(document.getElementById('get'))));
   dlg.onclose = () => { if (opener && document.contains(opener) && !document.getElementById('get').open) opener.focus(); };
   dlg.scrollTop = 0;
@@ -376,6 +403,8 @@ function placeCard(v, r, first, opener) {
 function username() { const u = new URLSearchParams(location.search).get('u'); if (u) return u; const seg = location.pathname.split('/').filter(Boolean).pop(); return seg && seg !== 'index.html' ? seg : null; }
 async function main() {
   const app = document.getElementById('app');
+  const pid = new URLSearchParams(location.search).get('p');
+  if (pid) return placePage(app, pid);
   const name = username();
   if (!name) { app.innerHTML = `<div class="center"><div><div class="lockup" style="justify-content:center">${wordmark()}</div><p class="note">Recommend where you eat and drink in Melbourne, then share one link.</p></div></div>`; return; }
   const [p] = await q(`profiles?select=id,username,display_name,instagram,tiktok,tint,avatar_path,is_creator,creator_verified_at,creator_focus&username=eq.${encodeURIComponent(name.toLowerCase())}`);
@@ -446,6 +475,46 @@ async function main() {
   }
   render();
 }
+// A shared place (8 Dec: the place page's share button sends ?p=<venue id>&from=<sharer>). The place card as the page,
+// who's reccoed it, then the way in: Open in reccos goes straight to the place in the app (reccos://place/<id>), and
+// Join the test goes through the sharer's invite page. Until Universal Links are on our own domain, this page is the
+// step between a shared link and the app.
+const V_COLS = 'id,name,category,suburb,price_tier,splurge,price_known,cuisine,address,address_note,postcode,locality,hours,phone,instagram,website,booking_url,lat,lng,google_place_id,status,status_label,venue_photos(storage_path,sort,credit,credit_required),venue_locations(count)';
+async function placePage(app, pid) {
+  document.getElementById('place').remove(); // the card is the page here; #place is the section below
+  const id = /^\d{1,9}$/.test(pid) ? Number(pid) : null;
+  const sharer = (new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase();
+  const okSharer = /^[a-z0-9._]{2,30}$/.test(sharer) ? sharer : null;
+  const [v] = id ? await q(`venues?select=${V_COLS}&id=eq.${id}`) : [];
+  if (!v) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find that place</h2><p class="note">It may have closed or moved on reccos.</p></div></div>`; return; }
+  const [rows, sp] = await Promise.all([
+    q(`reccos?select=user_id,score,reaction,dish,profile:profiles(id,username,display_name,is_creator,creator_verified_at,avatar_path,tint,onboarded_at)&venue_id=eq.${v.id}&order=score.desc&limit=50`),
+    okSharer ? q(`profiles?select=id,username,display_name&username=eq.${encodeURIComponent(okSharer)}`).then((x) => x[0] || null).catch(() => null) : Promise.resolve(null),
+  ]);
+  // Only people who show on reccos (signed up, not hidden); creators first, then by score.
+  const who = rows.filter((r) => r.profile && r.profile.onboarded_at).sort((a, b) => (b.profile.is_creator - a.profile.is_creator) || (b.score - a.score));
+  const sw = sp ? ((sp.display_name || '').trim().split(/\s+/).filter(Boolean)[0] || sp.username) : null;
+  const mine = sp ? rows.find((r) => r.user_id === sp.id) || null : null; // the sharer's own recco, on the photo
+  const fromQ = sp ? `?from=${encodeURIComponent(sp.username)}` : '';
+  const openHref = `reccos://place/${v.id}${fromQ}`;
+  const joinHref = sp ? `join/?from=${encodeURIComponent(sp.username)}` : GET_APP;
+  const av = (p) => p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="">` : esc((p.display_name || p.username)[0].toUpperCase());
+  const whoHtml = who.length ? `<div class="whos"><div class="ask">Reccoed by</div>${who.slice(0, 6).map((r) => `<div class="wr"><div class="av" style="background:${TINTS[r.profile.tint % 6]};color:${ACCENTS[r.profile.tint % 6]}">${av(r.profile)}</div><div class="grow"><div class="handle">@${esc(r.profile.username)} ${r.profile.creator_verified_at ? mark('verified', 'var(--verified)', 14) : ''}</div>${r.dish ? `<div class="sub">${esc(r.dish)}</div>` : ''}</div><div class="num ${r.reaction}">${mark(r.reaction, RX[r.reaction][1], 13)} ${fmt(r.score)}</div></div>`).join('')}${who.length > 6 ? `<p class="note">and ${who.length - 6} more in the app</p>` : ''}</div>` : '';
+  const ending = `${whoHtml}<div class="ask">Already have reccos?</div><a class="act light" href="${openHref}">Open in reccos</a>
+      <div class="ask">New to reccos?</div><a class="act" href="${esc(joinHref)}">Join the test</a><p class="note">With Apple’s TestFlight app, on your iPhone.</p>`;
+  document.title = `${v.name} · reccos`;
+  app.innerHTML = `<header><div class="lockup" style="font-size:clamp(28px, 9vw, 48px)">${wordmark()}</div>
+    <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></header>
+    ${sw ? `<p class="note sent">${esc(sw)} sent you a place</p>` : ''}
+    <section id="place" class="page" aria-labelledby="pl-name">${placeHtml(v, mine, sw || '', ending)}</section>`;
+  wireWeek(app);
+  // Get the app (the header pill) opens the same two ways in.
+  document.getElementById('getline').textContent = sw ? `${sw} sent you ${v.name}.` : 'It’s on iPhone for now, through Apple’s TestFlight app.';
+  document.getElementById('openapp').href = openHref;
+  document.getElementById('openline').style.display = '';
+  document.getElementById('joinlink').href = joinHref;
+}
+const GET_APP = 'https://testflight.apple.com/join/uKRSKRaE';
 main().catch((e) => { document.getElementById('app').innerHTML = `<div class="center"><p class="note">Couldn’t load these reccos. Try again in a moment.</p></div>`; console.error(e); });
 </script>
 </body>
