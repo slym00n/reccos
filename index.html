@@ -170,8 +170,14 @@
   #place .act { margin-top: 18px; width: 100%; border: 0; cursor: pointer; font-family: inherit; }
   @media (prefers-reduced-motion: reduce) { #place .wkw, #place .wkw.open, #place .fact .chev, #place .lk, #place .cx { transition: none; } #place .lk:active, #place .cx:active { transform: none; } }
   /* The shared place link (8 Dec): the card is the page, on navy-900, with who's reccoed it and the two ways in. */
-  .sent { margin: 18px 0 0; }
-  #place.page { max-width: 440px; margin: 18px auto 0; background: var(--n900); border-radius: 28px; overflow: hidden; }
+  header.ph { max-width: 440px; margin: 0 auto; flex-wrap: nowrap; justify-content: flex-start; gap: 14px; }
+  header.ph .lockup { font-size: 30px; }
+  .sent { margin: 0; padding-top: 4px; }
+  #place.page .pp { height: 180px; }
+  #place.page .ctas { display: flex; gap: 10px; margin-top: 16px; }
+  #place.page .ctas .act { flex: 1; min-width: 0; padding: 0 10px; white-space: nowrap; }
+  #place.page .ctan { margin: 8px 0 2px; font-size: 13px; line-height: 18px; }
+  #place.page { max-width: 440px; margin: 16px auto 0; background: var(--n900); border-radius: 28px; overflow: hidden; }
   #place.page .ask { font-weight: 600; font-size: 15px; margin: 22px 0 8px; }
   #place.page .act { display: flex; align-items: center; justify-content: center; height: 48px; margin-top: 0; border-radius: 999px; font-weight: 600; font-size: 16px; background: var(--red); color: var(--n950); transition: transform .32s cubic-bezier(.34,1.56,.64,1), background-color .22s; }
   #place.page .act.light { background: var(--ink); }
@@ -324,8 +330,9 @@ document.addEventListener('touchstart', () => {}, { passive: true }); // lets iO
 
 const RX = { loved: ['Loved', '#F5303F'], fine: ['Alright', '#FFC247'], disliked: ['Not for me', '#8E91B8'] };
 // The place card. `r` is this person's recco for it (their score, reaction and dish), or null for a Want to try.
-// page: the shared place link (?p=<id>, 8 Dec), where the card is the page: no close, no sheet handle, and its own
-// ending (who's reccoed it, then Open in reccos / Join the test) in place of "See it in reccos".
+// page: the shared place link (?p=<id>, 8 Dec), where the card is the page: no close, no sheet handle. page.top goes
+// under the name (Open in reccos / Join the test, seen without scrolling: Simon, 2:20pm) and page.end at the bottom
+// (who's reccoed it) in place of "See it in reccos".
 function placeHtml(v, r, first, page) {
   const c = CATS.find((x) => x[0] === v.category);
   const more = (v.venue_locations && v.venue_locations[0] && v.venue_locations[0].count) || 0;
@@ -372,6 +379,7 @@ function placeHtml(v, r, first, page) {
     <div class="bd">
       <div class="nm">${mark(v.category, c[3], 34)}<div style="min-width:0"><h3 id="pl-name">${esc(v.name)}</h3>
         ${meta ? `<div class="mt">${meta}</div>` : ''}</div></div>
+      ${page ? page.top : ''}
       <div class="go">
         ${street || away ? `<a class="fact" href="${mapsHref}" target="_blank" rel="noopener" aria-label="${esc(v.address ? 'Address: ' + v.address + ', ' + line : street || '')}${away ? ', ' + away + ' away' : ''}${more ? `, and ${more} more ${more === 1 ? 'location' : 'locations'}` : ''}. Opens in Google Maps">${icon('pin', 17, 'var(--faint)')}<span>${esc(street || away + ' away')}${street && away ? `<span class="q"> · ${away}</span>` : ''}${more ? `<span class="q"> · ${more} more</span>` : ''}</span></a>` : ''}
         ${when && weekable ? `<button class="fact${when.dim ? ' dim' : ''}" aria-expanded="false" aria-controls="pl-week" aria-label="Opening hours: ${esc(when.lead)}${when.rest ? ', ' + esc(when.rest.replace(/^· /, '')) : ''}. Show the week">${whenText}${icon('down', 15, 'var(--faint)', 'chev')}</button>
@@ -380,7 +388,7 @@ function placeHtml(v, r, first, page) {
       </div>
       ${r && r.dish ? `<div class="order"><span>Order this: </span>${esc(r.dish)}</div>` : ''}
       ${links ? `<div class="links">${links}</div>` : ''}
-      ${page || '<button class="act">See it in reccos</button>'}
+      ${page ? page.end : '<button class="act">See it in reccos</button>'}
     </div>`;
 }
 // The week of hours folds open under the hours line.
@@ -500,15 +508,15 @@ async function placePage(app, pid) {
   const joinHref = sp ? `join/?from=${encodeURIComponent(sp.username)}` : GET_APP;
   const av = (p) => p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="">` : esc((p.display_name || p.username)[0].toUpperCase());
   const whoHtml = who.length ? `<div class="whos"><div class="ask">Reccoed by</div>${who.slice(0, 6).map((r) => `<div class="wr"><div class="av" style="background:${TINTS[r.profile.tint % 6]};color:${ACCENTS[r.profile.tint % 6]}">${av(r.profile)}</div><div class="grow"><div class="handle">@${esc(r.profile.username)} ${r.profile.creator_verified_at ? mark('verified', 'var(--verified)', 14) : ''}</div>${r.dish ? `<div class="sub">${esc(r.dish)}</div>` : ''}</div><div class="num ${r.reaction}">${mark(r.reaction, RX[r.reaction][1], 13)} ${fmt(r.score)}</div></div>`).join('')}${who.length > 6 ? `<p class="note">and ${who.length - 6} more in the app</p>` : ''}</div>` : '';
-  const ending = `${whoHtml}<div class="ask">Already have reccos?</div><a class="act light" href="${openHref}">Open in reccos</a>
-      <div class="ask">New to reccos?</div><a class="act" href="${esc(joinHref)}">Join the test</a><p class="note">With Apple’s TestFlight app, on your iPhone.</p>`;
+  // The two ways in sit under the name, side by side like the app's Want to try / Been? row, so they show on the
+  // first screen even in an in-app browser (WhatsApp's, 2:20pm).
+  const top = `<div class="ctas"><a class="act light" href="${openHref}">Open in reccos</a><a class="act" href="${esc(joinHref)}">Join the test</a></div>
+      <p class="note ctan">Got reccos? Open it. New? Join the test, with Apple’s TestFlight on iPhone.</p>`;
   document.title = `${v.name} · reccos`;
-  app.innerHTML = `<header><div class="lockup" style="font-size:clamp(28px, 9vw, 48px)">${wordmark()}</div>
-    <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></header>
-    ${sw ? `<p class="note sent">${esc(sw)} sent you a place</p>` : ''}
-    <section id="place" class="page" aria-labelledby="pl-name">${placeHtml(v, mine, sw || '', ending)}</section>`;
+  app.innerHTML = `<header class="ph"><div class="lockup">${wordmark()}</div>${sw ? `<p class="note sent">${esc(sw)} sent you a place</p>` : ''}</header>
+    <section id="place" class="page" aria-labelledby="pl-name">${placeHtml(v, mine, sw || '', { top, end: whoHtml })}</section>`;
   wireWeek(app);
-  // Get the app (the header pill) opens the same two ways in.
+  // The Get the app sheet (kept wired, in case the page grows a way to open it) has the same two ways in.
   document.getElementById('getline').textContent = sw ? `${sw} sent you ${v.name}.` : 'It’s on iPhone for now, through Apple’s TestFlight app.';
   document.getElementById('openapp').href = openHref;
   document.getElementById('openline').style.display = '';
