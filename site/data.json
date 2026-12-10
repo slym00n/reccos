@@ -1,6 +1,6 @@
 {
  "ask": {
-  "locals": "8.9",
+  "locals": "9.0",
   "others": [
    [
     "Zaza",
@@ -19,14 +19,14 @@
    ],
    [
     "girlaboutmelb",
-    "9.0"
-   ],
-   [
-    "brosonbites",
-    "8.4"
+    "9.6"
    ],
    [
     "eatwithkevin",
+    "8.8"
+   ],
+   [
+    "brosonbites",
     "8.4"
    ]
   ]
@@ -34,27 +34,27 @@
  "cards": [
   {
    "creator": "eatwithkevin",
-   "followers": "35.9k",
-   "reviews": 90,
+   "followers": "36k",
+   "reviews": 299,
    "top": [
     [
-     "Pockets",
+     "Backstreet Burgers",
      "10.0"
     ],
     [
-     "Da Guido La Pasta",
-     "9.9"
+     "Kura Robata & Sake",
+     "10.0"
     ],
     [
-     "Ikkoryu Fukuoka Ramen",
-     "9.9"
+     "Dr Brisket",
+     "10.0"
     ]
    ]
   },
   {
    "creator": "eatwithhendri",
-   "followers": "48k",
-   "reviews": 126,
+   "followers": "48.1k",
+   "reviews": 146,
    "top": [
     [
      "Banh Cuon Ba Nguyen",
@@ -72,8 +72,8 @@
   },
   {
    "creator": "melbfoodieee",
-   "followers": "374.2k",
-   "reviews": 182,
+   "followers": "374.1k",
+   "reviews": 184,
    "top": [
     [
      "Hua Lu",
@@ -92,89 +92,89 @@
   {
    "creator": "gwensies",
    "followers": "18.8k",
-   "reviews": 21,
+   "reviews": 44,
    "top": [
+    [
+     "Sara Ramen & Yakitori",
+     "9.9"
+    ],
     [
      "Chef Wong Point Cook",
      "9.9"
     ],
     [
-     "Sara Ramen & Yakitori",
-     "9.8"
-    ],
-    [
-     "Sushi Sho",
-     "9.7"
+     "Laura",
+     "9.9"
     ]
    ]
   },
   {
    "creator": "forksake",
    "followers": "7.4k",
-   "reviews": 25,
+   "reviews": 77,
    "top": [
     [
      "Marmelo",
-     "9.9"
+     "10.0"
     ],
     [
      "Disuko",
-     "9.8"
+     "10.0"
     ],
     [
-     "Supa Bágá",
-     "9.7"
+     "Marameo",
+     "9.9"
     ]
    ]
   },
   {
    "creator": "girlaboutmelb",
    "followers": "46.1k",
-   "reviews": 27,
+   "reviews": 125,
    "top": [
     [
      "Omnia",
-     "9.9"
+     "10.0"
     ],
     [
      "Longrain",
-     "9.8"
+     "10.0"
     ],
     [
-     "Editas Fish 'N' Chips",
-     "9.8"
+     "Pt. Leo Estate",
+     "9.9"
     ]
    ]
   }
  ],
  "facts": {
-  "foodies": 22,
-  "places": 817,
-  "reviews": 1192
+  "foodies": 28,
+  "places": 1298,
+  "reviews": 2341
  },
  "just_opened": {
   "rail": [
    {
-    "date": "18 Nov",
+    "date": "1 Dec",
     "first_recco": false,
-    "name": "Tori no Keiji",
+    "name": "Bakatori",
     "opens": false
    },
    {
-    "date": "14 Nov",
+    "date": "1 Dec",
     "first_recco": false,
-    "name": "Biblio",
+    "name": "Halal Fusion Taco",
+    "opens": false
+   },
+   {
+    "date": "1 Dec",
+    "first_recco": false,
+    "name": "Ultramarinos",
     "opens": false
    },
    {
     "date": "24 Nov",
-    "first_recco": true,
-    "name": "Alameda",
-    "opens": false
-   },
-   {
-    "date": "24 Nov",
-    "first_recco": true,
+    "first_recco": false,
     "name": "Wishbone",
     "opens": false
    },
@@ -191,46 +191,46 @@
     "opens": true
    }
   ],
-  "total": 15
+  "total": 16
  },
  "sort": [
   {
    "creator": "eatwithkevin",
-   "followers": "35.9k",
+   "followers": "36k",
    "rows": [
     [
-     "Pockets",
+     "Backstreet Burgers",
      "10.0"
     ],
     [
-     "Da Guido La Pasta",
+     "Kura Robata & Sake",
+     "10.0"
+    ],
+    [
+     "Dr Brisket",
+     "10.0"
+    ],
+    [
+     "Meatmaiden",
+     "10.0"
+    ],
+    [
+     "Pockets",
+     "9.9"
+    ],
+    [
+     "Nobel Greek Tavern",
      "9.9"
     ],
     [
      "Ikkoryu Fukuoka Ramen",
      "9.9"
-    ],
-    [
-     "Tasty 44",
-     "9.9"
-    ],
-    [
-     "Season Chargrilled Chicken Service",
-     "9.8"
-    ],
-    [
-     "Meatmaiden",
-     "9.8"
-    ],
-    [
-     "Sachi",
-     "9.8"
     ]
    ]
   },
   {
    "creator": "melbfoodieee",
-   "followers": "374.2k",
+   "followers": "374.1k",
    "rows": [
     [
      "Hua Lu",
@@ -246,7 +246,7 @@
     ],
     [
      "House of Delight",
-     "10.0"
+     "9.9"
     ],
     [
      "Juk Jut",
@@ -257,42 +257,42 @@
      "9.9"
     ],
     [
-     "Al Nawab",
+     "Marmelo",
      "9.9"
     ]
    ]
   },
   {
    "creator": "brosonbites",
-   "followers": "18.2k",
+   "followers": "18.4k",
    "rows": [
     [
      "A1 Bakery",
-     "9.9"
+     "10.0"
     ],
     [
      "Callé Bakery",
-     "9.8"
+     "9.9"
     ],
     [
      "Baba’s Deli",
-     "9.7"
+     "9.9"
     ],
     [
      "Charlie’s Deli",
-     "9.5"
+     "9.8"
     ],
     [
      "Barry’s Garage",
-     "9.4"
+     "9.7"
     ],
     [
      "Hugo’s Deli",
-     "9.3"
+     "9.7"
     ],
     [
      "Sebby’s Scrolls",
-     "9.1"
+     "9.6"
     ]
    ]
   }
@@ -300,7 +300,7 @@
  "strip": [
   [
    "eatwithkevin",
-   "9.8"
+   "10.0"
   ],
   [
    "melbfoodieee",
@@ -308,7 +308,7 @@
   ],
   [
    "brosonbites",
-   "9.9"
+   "10.0"
   ],
   [
    "delishdump",
@@ -316,7 +316,7 @@
   ],
   [
    "girlaboutmelb",
-   "9.0"
+   "9.6"
   ],
   [
    "eatwithkevin",
@@ -328,7 +328,7 @@
   ],
   [
    "brosonbites",
-   "9.8"
+   "9.9"
   ]
  ]
 }

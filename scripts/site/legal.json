@@ -1,6 +1,6 @@
 {
- "version": "2026-11-24",
- "updated": "Last updated 24 November 2026",
+ "version": "2026-12-11",
+ "updated": "Last updated 11 December 2026",
  "docs": {
   "terms": {
    "title": "Terms of Use",
@@ -55,7 +55,7 @@
     ],
     [
      "P",
-     "**3.1** You sign in with Apple. You are responsible for keeping your device and Apple ID secure, and for activity on your account. Tell us promptly at [contact email] if you think someone has used your account without permission."
+     "**3.1** You sign in with Apple. You are responsible for keeping your device and Apple ID secure, and for activity on your account. Tell us promptly at hi@getreccos.com if you think someone has used your account without permission."
     ],
     [
      "P",
@@ -75,7 +75,7 @@
     ],
     [
      "P",
-     "**4.1** reccos lets you record places you’ve been, react to them (Loved, Fine or Didn’t Like) and rank them against each other."
+     "**4.1** reccos lets you record places you’ve been, react to them (Loved, Alright or Not for me) and rank them against each other."
     ],
     [
      "P",
@@ -87,11 +87,11 @@
     ],
     [
      "P",
-     "**4.4** **Recommendations and search.** Features such as Discover, Picks and Ask reccos suggest places using factors such as the people you follow, reccos from creators and other users, how closely your taste matches theirs, distance, opening hours and what you asked for. These are some of the main factors, not a complete list, and we may change how we rank results at any time. We may also feature, highlight or order places and content as we choose."
+     "**4.4** **Recommendations and search.** Features such as Discover, Picks and Ask reccos suggest places using factors such as the people you follow, reccos from creators and other users, what creators said about places, how closely your taste matches theirs, distance, opening hours and what you asked for. These are some of the main factors, not a complete list, and we may change how we rank results at any time. We may also feature, highlight or order places and content as we choose."
     ],
     [
      "P",
-     "**4.5** **AI features.** Ask reccos uses a third-party AI provider to understand your request. Results and summaries are generated automatically from information on reccos and may be incomplete or wrong. Check anything important with the venue."
+     "**4.5** **AI features.** Ask reccos uses a third-party AI provider to understand your request and to write short replies. Results, replies and summaries are generated automatically from information on reccos and may be incomplete or wrong. Check anything important with the venue."
     ],
     [
      "H",
@@ -259,11 +259,15 @@
     ],
     [
      "P",
-     "**8.5** reccos is not affiliated with any venue unless we say so, and we don’t supply the food, drink or service at any venue. Your dealings with a venue are between you and the venue."
+     "**8.5** Some venue details, such as addresses, phone numbers, websites and categories, come from open data published by the Overture Maps Foundation ([overturemaps.org](https://overturemaps.org)). It is used under the [Community Data License Agreement – Permissive 2.0](https://cdla.dev/permissive-2-0/) and, for data from Foursquare Open Source Places, the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). We have changed this data, for example by matching it to our venues and tidying names. Suburbs for some venues are worked out from the Australian Bureau of Statistics’ Suburbs and Localities boundaries (2021), used under the [Creative Commons Attribution 4.0 licence](https://creativecommons.org/licenses/by/4.0/)."
     ],
     [
      "P",
-     "**8.6** If you see wrong venue information, please report it in the app."
+     "**8.6** reccos is not affiliated with any venue unless we say so, and we don’t supply the food, drink or service at any venue. Your dealings with a venue are between you and the venue."
+    ],
+    [
+     "P",
+     "**8.7** If you see wrong venue information, please report it in the app."
     ],
     [
      "H",
@@ -291,11 +295,11 @@
     ],
     [
      "P",
-     "**10.3** You can report a user, a recco, a video or wrong venue information in the app, or by emailing [contact email]."
+     "**10.3** You can report a user, a recco, a video or wrong venue information in the app, or by emailing hi@getreccos.com."
     ],
     [
      "P",
-     "**10.4** If you believe content on reccos is defamatory, infringes your rights or is otherwise unlawful, email [contact email] with the content, where it appears and why you object. We will review it and may remove or restrict it, but we don’t have to unless the law requires it."
+     "**10.4** If you believe content on reccos is defamatory, infringes your rights or is otherwise unlawful, email hi@getreccos.com with the content, where it appears and why you object. We will review it and may remove or restrict it, but we don’t have to unless the law requires it."
     ],
     [
      "H",
@@ -307,7 +311,7 @@
     ],
     [
      "P",
-     "**11.2** Where reasonable, we’ll tell you what we have done and why. You can ask us to review a decision by emailing [contact email]."
+     "**11.2** Where reasonable, we’ll tell you what we have done and why. You can ask us to review a decision by emailing hi@getreccos.com."
     ],
     [
      "P",
@@ -335,7 +339,7 @@
     ],
     [
      "P",
-     "**13.1** The Service relies on third-party services, including Apple (sign-in and the App Store), TikTok (embedded videos), Instagram, OpenStreetMap and a third-party AI provider. Your use of those services may be subject to their own terms and privacy policies. We are not responsible for third-party services."
+     "**13.1** The Service relies on third-party services, including Apple (sign-in and the App Store), TikTok (embedded videos), Instagram, OpenStreetMap, the Overture Maps Foundation and a third-party AI provider. Your use of those services may be subject to their own terms and privacy policies. We are not responsible for third-party services."
     ],
     [
      "H",
@@ -467,7 +471,7 @@
     ],
     [
      "P",
-     "**19.1** If you have a problem with the Service, please email [contact email] first so we can try to resolve it informally."
+     "**19.1** If you have a problem with the Service, please email hi@getreccos.com first so we can try to resolve it informally."
     ],
     [
      "P",
@@ -483,7 +487,7 @@
     ],
     [
      "P",
-     "**20.1** **Notices.** We may give you notices in the app, or by email to the address linked to your account, including an Apple private relay address. You can contact us at [contact email]."
+     "**20.1** **Notices.** We may give you notices in the app, or by email to the address linked to your account, including an Apple private relay address. You can contact us at hi@getreccos.com."
     ],
     [
      "P",
@@ -555,15 +559,19 @@
     ],
     [
      "L",
-     "(c) identify the places you feature, decide whether you Loved them, found them Fine or Didn’t Like them, and rank them;"
+     "(c) identify the places you feature, decide whether each is Loved, Alright or Not for me, and rank them;"
     ],
     [
      "L",
-     "(d) keep private notes about your posts, such as any scores and commercial disclosures; and"
+     "(d) keep private notes about your posts, such as any scores and commercial disclosures;"
     ],
     [
      "L",
-     "(e) set up the profile with your handle, display name, profile photo, follower count, a short description and a verified badge."
+     "(e) set up the profile with your handle, display name, profile photo, follower count, a short description and a verified badge; and"
+    ],
+    [
+     "L",
+     "(f) show stills and photos from your posts on the Service, including on the pages of the places you feature, credited to you."
     ],
     [
      "P",
@@ -595,7 +603,7 @@
     ],
     [
      "P",
-     "**25.2** You can ask us to remove any of your Creator Content from the Service, including a video, a photo taken from your content, a quote or a summary, by emailing [contact email]. We will remove it from the Service within a reasonable time, subject to clause 31.3."
+     "**25.2** You can ask us to remove any of your Creator Content from the Service, including a video, a photo taken from your content, a quote or a summary, by emailing hi@getreccos.com. We will remove it from the Service within a reasonable time, subject to clause 31.3."
     ],
     [
      "H",
@@ -747,7 +755,7 @@
     ],
     [
      "P",
-     "**31.1** You can stop being a Creator by closing your creator account, or by emailing [contact email]."
+     "**31.1** You can stop being a Creator by closing your creator account, or by emailing hi@getreccos.com."
     ],
     [
      "P",
@@ -836,7 +844,7 @@
     ],
     [
      "P",
-     "**2.3** **Location.** If you allow it, your device’s location, which we use to show places near you and estimate travel times."
+     "**2.3** **Location.** If you allow it, your device’s location, which we use to show places near you and estimate travel times. If you tell us about a place that isn’t on reccos, we also keep roughly where you were (to about a kilometre), to help us find it. If you save Home or Work for search, they stay on your phone and are never sent to us."
     ],
     [
      "P",
@@ -932,7 +940,7 @@
     ],
     [
      "P",
-     "**4.1** When you use Ask reccos, the text of your request is sent to a third-party AI provider, which works out what you are looking for. The provider processes it on our behalf. Please don’t include personal information in your requests."
+     "**4.1** When you use Ask reccos, the text of your request, and of your earlier requests in the same conversation, is sent to a third-party AI provider, which works out what you are looking for and writes a short reply. To write the reply, it also receives the places that fit, with what’s public about them on reccos (such as creators’ scores, dishes and reviews, and scores from people you follow) and any scores you gave them. The provider processes this on our behalf. Please don’t include personal information in your requests."
     ],
     [
      "P",
@@ -1036,7 +1044,7 @@
     ],
     [
      "P",
-     "**11.3** You can ask for access to, or correction of, the personal information we hold about you by emailing [contact email]. We may need to confirm your identity first."
+     "**11.3** You can ask for access to, or correction of, the personal information we hold about you by emailing hi@getreccos.com. We may need to confirm your identity first."
     ],
     [
      "H",
@@ -1052,7 +1060,7 @@
     ],
     [
      "P",
-     "**13.1** If you have a concern about how we handle your personal information, email [contact email]. We will look into it and respond."
+     "**13.1** If you have a concern about how we handle your personal information, email hi@getreccos.com. We will look into it and respond."
     ],
     [
      "P",
@@ -1072,7 +1080,7 @@
     ],
     [
      "P",
-     "**15.1** Email [contact email]."
+     "**15.1** Email hi@getreccos.com."
     ]
    ]
   },
@@ -1093,7 +1101,7 @@
     ],
     [
      "B",
-     "Give your real opinion. Loved, Fine and Didn’t Like are all fair game."
+     "Give your real opinion. Loved, Alright and Not for me are all fair game."
     ],
     [
      "B",
@@ -1165,7 +1173,7 @@
     ],
     [
      "B",
-     "Report a user, a recco, a video or wrong venue details in the app, or email [contact email]."
+     "Report a user, a recco, a video or wrong venue details in the app, or email hi@getreccos.com."
     ],
     [
      "B",
@@ -1173,7 +1181,7 @@
     ],
     [
      "B",
-     "If we act on your content or account, you can ask us to review the decision by emailing [contact email]."
+     "If we act on your content or account, you can ask us to review the decision by emailing hi@getreccos.com."
     ],
     [
      "T",

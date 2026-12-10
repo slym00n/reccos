@@ -193,8 +193,8 @@ FAQ = [
     ('How do scores work?', 'Every recco starts as Loved it, It was fine or Didn’t like it, and a couple of quick head\u2011to\u2011heads place it among the others in your list. That gives it a score out of 10: 8 and up is loved, 5 to 7.9 is fine, and under 5 you didn’t like it. A place’s Locals score brings together everyone who’s recommended it.'),
     ('Who can see my reccos?', 'Your reccos sit on your profile, so anyone you send your link to can open your list, and people can follow you in the app. The <a href="privacy/">Privacy Policy</a> has the details.'),
     ('Where do the foodies’ reccos come from?', 'From their own TikTok reviews. reccos turns their reviews into a list, with their score, what to order and the video a tap away. New reviews land within a couple of days of posting.'),
-    ('I make food videos. How do I claim my reccos?', 'Email us at [contact email]. If your list is ready, we’ll send you a link to check it in a few head\u2011to\u2011heads and get the tick.'),
-    ('How do I get in touch?', 'Email [contact email]. We read everything. Account questions, like how to delete yours, are answered in <a href="support/">Help</a>.'),
+    ('I make food videos. How do I claim my reccos?', 'Email us at <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. If your list is ready, we’ll send you a link to check it in a few head\u2011to\u2011heads and get the tick.'),
+    ('How do I get in touch?', 'Email <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. We read everything. Account questions, like how to delete yours, are answered in <a href="support/">Help</a>.'),
 ]
 
 def header():
@@ -398,7 +398,7 @@ def payoff():
             '<div class="msg q on" data-t="80">%s<span class="bub t2">anyone?</span></div>'
             '<div class="typing me" data-t="500" data-u="1250"><span class="dots"><i></i><i></i><i></i></span></div>'
             '<div class="me"><div class="lwrap"><div class="link q" data-t="1250"><div class="sharec"><div class="hh">Simon’s top 5</div><div class="ss2">restaurants in Melbourne</div><ol>%s</ol>%s</div>'
-            '<div class="link-f"><b>simon’s reccos</b><span>reccos.app/@simon</span></div></div><span class="tap q" data-t="3150">%s</span></div>'
+            '<div class="link-f"><b>simon’s reccos</b><span>getreccos.com/simon</span></div></div><span class="tap q" data-t="3150">%s</span></div>'
             '<span class="bub mine m2 q" data-t="1650">check my reccos</span></div>'
             '<div class="typing" data-t="2200" data-u="2950"><span class="dots"><i></i><i></i><i></i></span></div>'
             '<div class="msg q" data-t="2950">%s<div class="mcol"><span class="who"><b>Julie</b></span><span class="bub t1">ok Tori no Keiji it is</span></div></div>'
@@ -421,7 +421,7 @@ def creators():
             '<div class="crt-t"><span class="eyebrow">%sFor creators</span>'
             '<h2 class="h2">Review Melbourne’s food? Your reccos might be ready.</h2>'
             '<p>We build your list from your videos. Check it in a few head\u2011to\u2011heads, get the tick, and share one link with your followers.</p>'
-            '<div class="cta2"><a class="light" href="mailto:[contact email]">Get in touch</a><span class="mail">[contact email]</span></div></div>'
+            '<div class="cta2"><a class="light" href="mailto:hi@getreccos.com">Get in touch</a><span class="mail">hi@getreccos.com</span></div></div>'
             '<div class="strip" data-loop role="img" aria-label="%s"><div class="strip-in" style="--md:%ds">%s</div></div>'
             '</div></section>') % (mk('lm-verified'), label, round(n * 2), sts)
 

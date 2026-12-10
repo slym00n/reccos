@@ -11,6 +11,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = {'terms': 'Terms of Use', 'privacy': 'Privacy Policy', 'guide': 'Community Guidelines'}
 SLUG = {'terms': 'terms', 'privacy': 'privacy', 'guide': 'guidelines', 'help': 'support'}
 BY_NAME = {v: k for k, v in NAMES.items()}
+EMAIL = 'hi@getreccos.com'
+# Where Get the app goes. Before the App Store launch the pages go live on their own (getreccos.com/terms/ and so on,
+# for App Store Connect), with the landing page not up yet, so build_all(get='/join/') points it at the invite page.
+GET = {'href': None}
 
 
 def e(s):
@@ -28,9 +32,13 @@ def runs(s, key, ids):
 
     def text(t):
         pos = 0
-        for m in re.finditer(r'\b(Terms of Use|Privacy Policy|Community Guidelines)\b|\b(?:sections?|clauses?) (\d+)(?:\.(\d+))?|\bPart (B)\b', t):
+        for m in re.finditer(r'\b(Terms of Use|Privacy Policy|Community Guidelines)\b|\b(?:sections?|clauses?) (\d+)(?:\.(\d+))?|\bPart (B)\b|\b(' + re.escape(EMAIL) + r')\b', t):
             link = None
-            if m.group(1):
+            if m.group(5):
+                if EMAIL not in seen:
+                    seen.add(EMAIL)
+                    link = 'mailto:' + EMAIL
+            elif m.group(1):
                 d = BY_NAME[m.group(1)]
                 if d != key and d not in seen:
                     seen.add(d)
@@ -137,6 +145,10 @@ def legal(key, L):
 
 
 # ---------- Help ----------
+def mail():
+    return '<a class="lk" href="mailto:%s">%s</a>' % (EMAIL, EMAIL)
+
+
 def help_doc():
     lk = lambda href, t: '<a class="lk" href="%s">%s</a>' % (href, t)
     secs = [
@@ -145,16 +157,16 @@ def help_doc():
         ('profile', 'Your name, username and photo', [
             'Tap your photo at the top of My reccos to open Settings. Your name, username, Instagram, TikTok and profile photo are all there.']),
         ('delete', 'Deleting your account', [
-            'In Settings, tap Delete account, then tap again to confirm. We delete your profile, photo, reccos, notes, saves and follows, and it can’t be undone.',
+            'In Settings, tap Delete account, tap it again, then Delete for good. Apple checks it’s you, then we delete your profile, photo, reccos, notes, saves and follows, and disconnect reccos from your Apple ID. It can’t be undone.',
             'The %s says what we keep and for how long.' % lk('../privacy/#lg-9', 'Privacy Policy')]),
         ('report', 'Reporting someone, or wrong details', [
-            'On someone’s reccos, tap More, then Report. On a place, tap Something wrong? to report wrong hours or prices. Or email us.',
+            'On someone’s reccos, tap More, then Report. On a place, tap Something wrong? to report wrong hours or prices. Or email us at %s.' % mail(),
             'The %s say what isn’t allowed, and what happens after a report.' % lk('../guidelines/', 'Community Guidelines')]),
         ('privacy', 'Your privacy', [
-            'Who can see what is in %s, and how to see or correct the information we hold about you is in %s. To ask, email us.'
-            % (lk('../privacy/#lg-7', 'What’s public'), lk('../privacy/#lg-11', 'Your choices and rights'))]),
+            'Who can see what is in %s, and how to see or correct the information we hold about you is in %s. To ask, email us at %s.'
+            % (lk('../privacy/#lg-7', 'What’s public'), lk('../privacy/#lg-11', 'Your choices and rights'), mail())]),
         ('creators', 'For food creators', [
-            'Review Melbourne’s food on TikTok? Your reccos might be ready. Email us, and if your list is ready we’ll send you a link to check it and get the tick.']),
+            'Review Melbourne’s food on TikTok? Your reccos might be ready. Email us at %s, and if your list is ready we’ll send you a link to check it and get the tick.' % mail()]),
     ]
     body = ''.join('<section class="sec" id="%s"><h2 class="sec-h"><span>%s</span></h2>%s</section>' % (i, e(h), ''.join('<p>%s</p>' % p for p in ps)) for i, h, ps in secs)
     toc = ['<li><a href="#%s"><span>%s</span></a></li>' % (i, e(h)) for i, h, _ in secs]
@@ -178,19 +190,19 @@ def page(B, key, L, depth='../'):
     others = [k for k in ('terms', 'privacy', 'guide', 'help') if k != key]
     label = lambda k: 'Help' if k == 'help' else NAMES[k]
     also = ''.join('<a href="%s%s/"><span>%s</span>%s</a>' % (depth, SLUG[k], e(label(k)), B.CHEV) for k in others)
-    contact = ('<div class="help-c"><div><div class="help-k">Email us</div><div class="help-m">[contact email]</div></div>'
-               '<a class="light" href="mailto:[contact email]">Write to us</a></div>') if key == 'help' else ''
+    contact = ('<div class="help-c"><div><div class="help-k">Email us</div><div class="help-m">%s</div></div>'
+               '<a class="light" href="mailto:%s">Write to us</a></div>' % (EMAIL, EMAIL)) if key == 'help' else ''
     body = ('<div class="rc doc-page"><script>document.currentScript.parentNode.classList.add("js")</script>'
             '<div class="defs" aria-hidden="true"><svg width="0" height="0">%s</svg></div><div class="pg">'
             '<header class="hd"><div class="w"><a class="brand" href="%s" aria-label="reccos home">%s</a><span class="hd-sp"></span>'
-            '<a class="gta" href="%s#get"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a></div><span class="prog" aria-hidden="true"></span></header>'
+            '<a class="gta" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a></div><span class="prog" aria-hidden="true"></span></header>'
             '<main class="doc w" id="top"><div class="doc-h"><div class="doc-k">%s</div><h1 class="doc-t">%s</h1>%s%s</div>%s'
             '<div class="doc-g"><nav class="toc" aria-label="Contents"><div class="toc-k">On this page</div><ol>%s</ol></nav>'
             '<article class="doc-a">%s%s<div class="also"><div class="also-k">Also read</div><div class="also-g">%s</div></div>'
             '<a class="totop" href="#top">Back to top</a></article></div></main>'
             '<footer class="ft"><div class="w"><span class="ft-l"><a href="%sterms/">Terms</a> · <a href="%sprivacy/">Privacy</a> · <a href="%sguidelines/">Guidelines</a></span></div></footer>'
             '</div></div>') % (
-        B.DEFS, depth, B.wm(label='reccos'), depth, B.mk('rx-fine-s', 'eo'), B.mk('rx-loved', 'eh'),
+        B.DEFS, depth, B.wm(label='reccos'), GET['href'] or depth + '#get', B.mk('rx-fine-s', 'eo'), B.mk('rx-loved', 'eh'),
         e(kicker), e(title), ('<div class="doc-u">%s</div>' % e(updated)) if updated else '',
         ('<p class="doc-lead">%s</p>' % lead) if lead else '', contents,
         ''.join(D['toc']), contact, D['body'], also, depth, depth, depth)
@@ -208,11 +220,30 @@ def page(B, key, L, depth='../'):
             ) % (e(title), e(desc), depth, depth, depth, B.css(), rd('docs.css'), body, rd('docs.js'))
 
 
-def build_all(B, root):
+def build_all(B, root, out=None, get=None):
+    """Writes terms/, privacy/, guidelines/ and support/ into root/site (the landing page's build), or into out."""
     L = json.loads(rd('legal.json'))
+    GET['href'] = get
     for key in ('terms', 'privacy', 'guide', 'help'):
-        d = os.path.join(root, 'site', SLUG[key])
+        d = os.path.join(out or os.path.join(root, 'site'), SLUG[key])
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, 'index.html'), 'w', encoding='utf-8') as f:
             f.write(page(B, key, L))
+    GET['href'] = None
     return L['updated']
+
+
+if __name__ == '__main__':
+    # Just the four pages, with no live data: python3 scripts/site/docs.py <folder> [--get /join/]
+    # This is how they go on the live site (main) before the landing page does: into the root of a main checkout,
+    # with Get the app pointing at the invite page.
+    import sys
+    sys.path.insert(0, HERE)
+    import build as B
+    folder = os.path.join(B.ROOT, 'site', 'img')
+    imgs = {os.path.splitext(f)[0]: f for f in os.listdir(folder)}
+    B.OUT['asset'] = lambda k: 'img/' + imgs[k]
+    args = sys.argv[1:]
+    get = args[args.index('--get') + 1] if '--get' in args else None
+    dest = [a for a in args if not a.startswith('--') and a != get]
+    print('Terms, Privacy, Guidelines and Help: %s' % build_all(B, B.ROOT, out=os.path.abspath(dest[0]) if dest else None, get=get))
