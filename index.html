@@ -18,9 +18,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The reccos wordmark, with heart eyes all around it">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   :root { --n950:#0B0C1E; --n900:#14162E; --n800:#1D2040; --n700:#2A2E55; --ink:#ECEBFF; --muted:#A6A8C8; --faint:#7C7FA6;
     --red:#F5303F; --redt:#FF5A66; --gold:#FFD27A; --slate:#C4C6E3; --herb:#9CCE62; --latte:#DEA678; --neon:#AA8CFF; --lagoon:#54C4D6; --verified:#5B8CFF; }
@@ -408,10 +408,13 @@ function placeCard(v, r, first, opener) {
   dlg.querySelector('.cx').focus();
 }
 
-function username() { const u = new URLSearchParams(location.search).get('u'); if (u) return u; const seg = location.pathname.split('/').filter(Boolean).pop(); return seg && seg !== 'index.html' ? seg : null; }
+// Links look like getreccos.com/simon and getreccos.com/p/123; the old ?u= and ?p= forms still work.
+const SEGS = location.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+function username() { const u = new URLSearchParams(location.search).get('u'); if (u) return u; const seg = SEGS.length === 1 ? SEGS[0].replace(/^@/, '') : null; return seg && seg !== 'index.html' && /^[a-z0-9._]{1,30}$/i.test(seg) ? seg : null; }
+function placeId() { const p = new URLSearchParams(location.search).get('p'); if (p) return p; return SEGS.length === 2 && SEGS[0] === 'p' && /^\d+$/.test(SEGS[1]) ? SEGS[1] : null; }
 async function main() {
   const app = document.getElementById('app');
-  const pid = new URLSearchParams(location.search).get('p');
+  const pid = placeId();
   if (pid) return placePage(app, pid);
   const name = username();
   if (!name) { app.innerHTML = `<div class="center"><div><div class="lockup" style="justify-content:center">${wordmark()}</div><p class="note">Recommend where you eat and drink in Melbourne, then share one link.</p></div></div>`; return; }
@@ -433,7 +436,7 @@ async function main() {
   document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}`;
   document.getElementById('openline').style.display = '';
   // Join goes through the invite page (join/, 1 Dec), which notes the visit so onboarding fills in who sent you.
-  document.getElementById('joinlink').href = `join/?from=${encodeURIComponent(p.username)}`;
+  document.getElementById('joinlink').href = `/join/?from=${encodeURIComponent(p.username)}`;
   // Shared by someone else (3 Dec: "Share Julie's reccos" carries &from=<sharer>): the credit goes to the sharer. Join
   // the test goes through the sharer's invite page, naming this profile too, so a new person's "Who sent you?" names the
   // sharer and they start out following both; Open in the app carries it, so a follow from there counts for the sharer.
@@ -442,7 +445,7 @@ async function main() {
   const sharer = (new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase();
   if (/^[a-z0-9._]{2,30}$/.test(sharer) && sharer !== p.username) {
     document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}?from=${encodeURIComponent(sharer)}`;
-    document.getElementById('joinlink').href = `join/?from=${encodeURIComponent(sharer)}&u=${encodeURIComponent(p.username)}`;
+    document.getElementById('joinlink').href = `/join/?from=${encodeURIComponent(sharer)}&u=${encodeURIComponent(p.username)}`;
     q(`profiles?select=display_name,username&username=eq.${encodeURIComponent(sharer)}`).then(([s]) => {
       if (!s) return;
       const sw = (s.display_name || '').trim().split(/\s+/).filter(Boolean)[0] || s.username;
@@ -505,7 +508,7 @@ async function placePage(app, pid) {
   const mine = sp ? rows.find((r) => r.user_id === sp.id) || null : null; // the sharer's own recco, on the photo
   const fromQ = sp ? `?from=${encodeURIComponent(sp.username)}` : '';
   const openHref = `reccos://place/${v.id}${fromQ}`;
-  const joinHref = sp ? `join/?from=${encodeURIComponent(sp.username)}` : GET_APP;
+  const joinHref = sp ? `/join/?from=${encodeURIComponent(sp.username)}` : GET_APP;
   const av = (p) => p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="">` : esc((p.display_name || p.username)[0].toUpperCase());
   const whoHtml = who.length ? `<div class="whos"><div class="ask">Reccoed by</div>${who.slice(0, 6).map((r) => `<div class="wr"><div class="av" style="background:${TINTS[r.profile.tint % 6]};color:${ACCENTS[r.profile.tint % 6]}">${av(r.profile)}</div><div class="grow"><div class="handle">@${esc(r.profile.username)} ${r.profile.creator_verified_at ? mark('verified', 'var(--verified)', 14) : ''}</div>${r.dish ? `<div class="sub">${esc(r.dish)}</div>` : ''}</div><div class="num ${r.reaction}">${mark(r.reaction, RX[r.reaction][1], 13)} ${fmt(r.score)}</div></div>`).join('')}${who.length > 6 ? `<p class="note">and ${who.length - 6} more in the app</p>` : ''}</div>` : '';
   // The two ways in sit under the name, side by side like the app's Want to try / Been? row, so they show on the
