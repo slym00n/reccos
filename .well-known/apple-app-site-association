@@ -12,18 +12,71 @@
             "comment": "The invite page stays on the web: it notes the visit for Who sent you?"
           },
           {
+            "/": "/join",
+            "exclude": true,
+            "comment": "The invite page stays on the web"
+          },
+          {
+            "/": "/test/*",
+            "exclude": true,
+            "comment": "Test pages"
+          },
+          {
+            "/": "/.well-known/*",
+            "exclude": true,
+            "comment": "This file"
+          },
+          {
+            "/": "/index.html",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/README.md",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/favicon.svg",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/favicon-32.png",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/apple-touch-icon.png",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/og.png",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
             "/": "/",
             "?": {
               "u": "?*"
             },
-            "comment": "Someone's reccos: /?u=<username>[&from=<sharer>]"
+            "comment": "Someone's reccos, old form: /?u=<username>[&from=<sharer>]"
           },
           {
             "/": "/",
             "?": {
               "p": "?*"
             },
-            "comment": "A shared place: /?p=<venue id>[&from=<sharer>]"
+            "comment": "A shared place, old form: /?p=<venue id>[&from=<sharer>]"
+          },
+          {
+            "/": "/p/*",
+            "comment": "A shared place: /p/<venue id>[?from=<sharer>]"
+          },
+          {
+            "/": "/?*",
+            "comment": "Someone's reccos: /<username>[?from=<sharer>]"
           }
         ]
       }
