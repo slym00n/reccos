@@ -298,6 +298,10 @@ class Component extends DCLogic {
     // Reduce Motion: the first answer at rest, with its videos and the follow-ups under it.
     if (this.rm) { ['b1', 'b2', 'b3'].forEach((c) => s.classList.add(c)); ph.textContent = 'Ask a follow-up'; return; }
     const t1 = s.querySelector('.t1'), chip = s.querySelector('.qc.go'), first = s.querySelector('.vtl.first');
+    // Map, alive (MapPill): on the latest answer it beats 0.7s and 2.9s after the answer lands (then every 9s, which
+    // the demo never reaches); an answer further up the thread rests.
+    const mp = s.querySelector('.mapp');
+    const beat = () => { if (!mp) return; mp.classList.remove('beat'); void mp.offsetWidth; mp.classList.add('beat'); };
     const vp = s.querySelector('.vp');
     const rail = vp && vp.querySelector('.vr');
     const cards = vp ? this.$$('.vc', vp) : [], metas = vp ? this.$$('.vm', vp) : [], dots = vp ? this.$$('.vd i', vp) : [];
@@ -322,6 +326,7 @@ class Component extends DCLogic {
     const run = (next) => {
       all.forEach((c) => s.classList.remove(c));
       if (vp) vp.classList.remove('open');
+      if (mp) mp.classList.remove('beat');
       ty.textContent = '';
       ph.textContent = 'Search places, or just ask';
       ph.style.opacity = '';
@@ -332,6 +337,8 @@ class Component extends DCLogic {
         s.classList.add('b1');
         this.later(() => s.classList.add('b2'), 700);
         this.later(() => s.classList.add('b3'), 1500);
+        this.later(beat, 2200);
+        this.later(beat, 4400);
         // The follow-up: its chip is tapped, the first turn moves up and steps back, the new answer lands.
         this.later(() => { if (chip) chip.classList.add('press'); }, 4600);
         this.later(() => {
@@ -396,9 +403,10 @@ class Component extends DCLogic {
       ol.style.transition = 'none';
       ol.style.transform = 'translateY(0)';
       void ol.offsetWidth;
-      ol.style.transition = 'transform 1700ms cubic-bezier(.12,.62,.18,1)';
+      // 1.5s, as Spin it's reel; the photos flick past and slow into place.
+      ol.style.transition = 'transform 1500ms cubic-bezier(.12,.62,.18,1)';
       ol.style.transform = 'translateY(' + (-rows * 96) + 'px)';
-      this.later(() => { box.classList.remove('spinning'); at = pick; land(pick); busy = false; }, 1750);
+      this.later(() => { box.classList.remove('spinning'); at = pick; land(pick); busy = false; }, 1540);
     };
     this.on(btn, 'click', go);
     let seen = false;

@@ -20,19 +20,52 @@ def img(url):
     return f(url) if f else url
 
 
+# The shuffle (Marks › Shuffle, the app's ShuffleIcon): the path passing under, and its head, in the icon's colour with a
+# gap where they cross; the one crossing over, and its head, in red-text. Red marks the pick.
 SHUF = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">'
-        '<path d="M3.6 7h2.2C9.4 7 13.6 17 17.2 17H20.2" stroke="currentColor" stroke-width="2"/>'
+        '<path d="M3.6 7h2.2C9.4 7 13.6 17 17.2 17H20.2M17.6 14l3 3-3 3" stroke="currentColor" stroke-width="2"/>'
         '<path d="M3.6 17h2.2C9.4 17 13.6 7 17.2 7H20.2" stroke="var(--n950,#0B0C1E)" stroke-width="5.2"/>'
-        '<path d="M3.6 17h2.2C9.4 17 13.6 7 17.2 7H20.2" stroke="currentColor" stroke-width="2"/>'
-        '<path d="M18 4.2 20.8 7 18 9.8M18 14.2 20.8 17 18 19.8" stroke="currentColor" stroke-width="2"/></svg>')
+        '<path d="M3.6 17h2.2C9.4 17 13.6 7 17.2 7H20.2M17.6 4l3 3-3 3" stroke="#FF5A66" stroke-width="2"/></svg>')
+# The app's house line icons used by the new sections (Icons.tsx): list, plus, send.
+LISTI = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
+         '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/>'
+         '<circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>')
+PLUS = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">'
+        '<path d="M12 5v14M5 12h14"/></svg>')
+SEND = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0B0C1E" stroke-width="2.4" stroke-linecap="round" '
+        'stroke-linejoin="round"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></svg>')
+# A list bullet for "ask a follow-up", drawn as PLAYC and CLOCK are (a 2pt ring, its glyph inside).
+PLUSC = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#C4C6E3" stroke-width="2" stroke-linecap="round">'
+         '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>')
+
+
+_shm = [0]
+
+
+def share_mark():
+    """The share mark (Marks › Share; the app's ShareMark): a tray with the cc eyes cut out and an arrow rising out of
+    it, in red. Header items are marks, so the thread's share is this, not a line glyph. The eyes are true cut-outs
+    (a mask), so they show whatever is behind the mark."""
+    _shm[0] += 1
+    i = 'shm%d' % _shm[0]
+    # Each eye: an oval cut out of the tray, less the band that makes it a c (the band is drawn back in).
+    cuts = ''.join('<ellipse cx="%d" cy="213" rx="19.5" ry="27" fill="#000"/>'
+                   '<rect x="%d" y="202.5" width="56" height="21" rx="9" fill="#fff" transform="translate(%d 213) skewX(-10) translate(%d -213)"/>'
+                   % (cx, cx - 9, cx, -cx) for cx in (122, 178))
+    return ('<svg class="shm" viewBox="0 0 300 300" aria-hidden="true"><defs><mask id="%s" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">'
+            '<rect width="300" height="300" fill="#fff"/>%s</mask></defs>'
+            '<path d="M150 24 212 86H88Z" fill="#F5303F" stroke="#F5303F" stroke-width="22" stroke-linejoin="round"/>'
+            '<rect x="133" y="80" width="34" height="56" rx="10" fill="#F5303F"/>'
+            '<rect x="44" y="152" width="212" height="122" rx="46" fill="#F5303F" mask="url(#%s)"/></svg>') % (i, cuts, i)
 MORE = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="#ECEBFF"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/>'
         '<circle cx="19" cy="12" r="2"/></svg>')
 ONWARD = ('<svg class="ow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5" fill="none" '
           'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 MAPI = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'
         '<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4zM9 4v14M15 6v14"/></svg>')
-DIR = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'
-       '<path d="M12 3 21 12 12 21 3 12z"/><path d="M9.5 13.5V11h5M12.5 8.5 15 11l-2.5 2.5" stroke-linecap="round"/></svg>')
+# A link out of the app ends in the drawn arrow up and to the right (Small patterns › Links out of the app).
+OUTA = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" '
+        'stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>')
 TICK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" '
         'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 UNDO = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" '
@@ -56,6 +89,21 @@ def peek(cls='peek'):
                 '<rect class="op" x="%s" y="-60" width="200" height="76" rx="30" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/></g>'
                 ) % (cx, cx - 200 + 26, cx + 12 + 26)
     return out + '</svg>'
+
+
+# The people in the page's story keep one colour each, as in the hero's chat and the payoff thread: Julie pink, Simon
+# lavender (TINT/ACC in build.py).
+PEOPLE = {'J': (0, 'Julie'), 'S': (4, 'Simon')}
+
+
+def pf(k, cls='pf'):
+    c = PEOPLE[k][0]
+    return '<span class="%s" style="background:%s;color:%s">%s</span>' % (cls, B.TINT[c], B.ACC[c], k)
+
+
+def pfaces(ks):
+    """Small faces (rounded squares) as a list's bullet: people, where the line is about people."""
+    return '<span class="pfs" aria-hidden="true">%s</span>' % ''.join(pf(k) for k in ks)
 
 
 def face(h, size_cls='f'):
@@ -111,9 +159,12 @@ def prepare(D):
         for k, v in enumerate(places[con['id']][:10]):
             sc = [t['score'] for hh in makers for t in cr[hh]['top'].get(V[v]['category'], []) if t['venue'] == v]
             loved = [hh for hh in makers for t in cr[hh]['top'].get(V[v]['category'], []) if t['venue'] == v and t['score'] >= 8]
-            n_all = sum(1 for hh, cc in cr.items() for t in cc['top'].get(V[v]['category'], []) if t['venue'] == v and t['score'] >= 8)
-            ps.append({'v': V[v], 'rank': k + 1, 'avg': (sum(sc) / len(sc)) if sc else None, 'loved': loved, 'n': n_all,
-                       'photo': cover_place(D, v, loved)})
+            # Every creator on reccos who loved it (the app's ConsensusLine): its makers first, then the rest, best first.
+            others = sorted(((t['score'], hh) for hh, cc in cr.items() if hh not in loved
+                             for t in cc['top'].get(V[v]['category'], []) if t['venue'] == v and t['score'] >= 8), key=lambda x: (-x[0], x[1]))
+            lovers = loved + [hh for _, hh in others]
+            ps.append({'v': V[v], 'rank': k + 1, 'avg': (sum(sc) / len(sc)) if sc else None, 'loved': loved, 'lovers': lovers,
+                       'n': len(lovers), 'photo': D['photos'].get(v) or cover_place(D, v, loved)})
         G['consensus'] = {'title': con['title'], 'makers': makers, 'covers': [cover(s) for s in src][:3], 'places': ps}
     # Creators' Guides beside it.
     G['picks'] = [card(gs[i]) for i in want.get('creators', []) if i in gs and len(places.get(i, [])) >= 4]
@@ -178,13 +229,15 @@ def profile_screen(h, name, fl, focus, tabs, rows, i_on):
     rr = ''.join('<div class="prow krow"><span class="rk">%d</span><div class="tx"><div class="nm">%s</div><div class="cap">%s · %s</div></div>'
                  '<span class="sc %s">%s</span></div>' % (i + 1, E(n), E(sub), B.price(t), B.band(s), B.f1(s))
                  for i, (n, sub, t, s) in enumerate(rows))
+    # The view switch (List · Map) under the band, as the app's pushed profile has it: a light thumb on List.
+    seg = '<div class="vseg"><span class="on">%sList</span><span>%sMap</span></div>' % (LISTI, MAPI)
     return ('<div class="scr ks%s">%s<div class="tbar pbar">%s<span class="pr"><span class="fpill">Follow</span><i class="more">%s</i></span></div>'
             '<div class="plock"><div class="lock" role="img" aria-label="%s’s reccos"><span class="lw" aria-hidden="true">%s’s</span><wbr>%s</div></div>'
             '<div class="pid"><img src="%s" alt=""><div><div class="ph">@%s %s</div><div class="pfo">%s</div></div></div>'
             '<div class="pnums"><div><b>%d</b><span>reccos</span></div><div><b>%s</b><span>on TikTok</span></div></div>'
-            '%s%s<div class="krows">%s</div><div class="home"></div></div>') % (
+            '%s%s%s<div class="krows">%s</div><div class="home"></div></div>') % (
         ' on' if i_on else '', B.SBAR, B.BACK, MORE, E(h), E(h), B.wm(label='', live=False), B.avatar(h), h, B.VER(), focus,
-        c['reviews'], fl, band, ct, rr)
+        c['reviews'], fl, band, seg, ct, rr)
 
 
 # ---------- Discover: Guides ----------
@@ -193,15 +246,26 @@ def guides_block():
     if not con: return ''
     stack = ''.join('<span class="cv c%d"><img src="%s" alt=""></span>' % (i, img(u)) for i, u in enumerate(con['covers']) if u)
     faces = ''.join(face(h) for h in con['makers'][:5])
-    reel = ''.join('<li><span class="rk">%d</span><span class="n">%s</span></li>' % (p['rank'], E(p['v']['name'])) for p in con['places'])
+    def thumb(p):
+        if p['photo']: return '<span class="lph"><img src="%s" alt="" loading="lazy"></span>' % img(p['photo'])
+        hue, ground = B.CAT[p['v']['category']]
+        return '<span class="lph none" style="background:%s">%s</span>' % (ground, B.mk('lm-' + p['v']['category'], '', 'color:%s' % hue))
+    reel = ''.join('<li>%s<span class="n">%s</span></li>' % (thumb(p), E(p['v']['name'])) for p in con['places'])
     land = []
     for p in con['places'][:4]:
-        sc = ('<span class="s lov">%s</span><span class="avg">avg</span>' % B.f1(p['avg'])) if p['avg'] is not None else ''
-        land.append('<div class="land" data-i="%d"><span class="lph">%s</span><span class="lt"><span class="ln">%s</span>'
-                    '<span class="lm">%s · %s · #%d in the Guide</span><span class="lb">%s%d creators loved it</span></span>%s</div>' % (
-                        p['rank'] - 1, ('<img src="%s" alt="">' % img(p['photo'])) if p['photo'] else '', E(p['v']['name']),
-                        E(p['v']['suburb'] or ''), B.price(p['v']['price_tier'] or 1), p['rank'],
-                        '<span class="fs">%s</span>' % ''.join(face(h, 'f s') for h in p['loved'][:3]), max(p['n'], len(p['loved'])), sc))
+        # The creators' average, with "avg" right under it, as the Guide's rows and Spin it say it.
+        sc = ('<span class="lsc"><span class="s %s">%s</span><span class="avg">avg</span></span>' % (B.band(p['avg']), B.f1(p['avg']))) if p['avg'] is not None else ''
+        n = len(p['lovers'])
+        who = ('<span class="lb"><span class="fs">%s</span><span><b>%d creator%s</b> loved it</span></span>' % (
+            ''.join(face(h, 'f s') for h in p['lovers'][:4]), n, '' if n == 1 else 's')) if n else ''
+        hue, ground = B.CAT[p['v']['category']]
+        # No photo: its category colour with the mark large in the corner (Small patterns › Loading details).
+        ph = ('<span class="lph"><img src="%s" alt=""></span>' % img(p['photo'])) if p['photo'] else \
+            '<span class="lph none" style="background:%s">%s</span>' % (ground, B.mk('lm-' + p['v']['category'], '', 'color:%s' % hue))
+        land.append('<div class="land" data-i="%d">%s<span class="lt"><span class="ln">%s</span>'
+                    '<span class="lm">%s · %s · #%d\u00a0in\u00a0the\u00a0Guide</span>%s</span>%s</div>' % (
+                        p['rank'] - 1, ph, E(p['v']['name']),
+                        E(p['v']['suburb'] or ''), B.price(p['v']['price_tier'] or 1), p['rank'], who, sc))
     picks = ''
     for g in G['picks'][:3]:
         picks += ('<a class="gpick" href="#get"><span class="gp-c">%s%s</span><span class="gp-t"><span class="k">%s</span><span class="t">%s</span>'
@@ -231,15 +295,17 @@ def ask_block():
     P = rail[0]
     tiles = ''
     for k, r in enumerate(rail):
-        tiles += ('<div class="vtl%s"><img src="%s" alt=""><span class="vt-s"><span class="m">%s</span>%s</span>%s'
+        # The app's rail tile (chat.tsx OptionTile): the score in ink top left, the creator's face in a 2pt ring of their
+        # colour top right, then the name, how far and what it costs, and their @handle in their colour.
+        tiles += ('<div class="vtl%s"><img src="%s" alt=""><span class="vt-s">%s</span><span class="vt-f" style="--ac:%s">%s</span>'
                   '<span class="vt-b"><span class="n">%s</span><span class="mt">%s · %s</span><span class="vh" style="color:%s">@%s</span></span></div>') % (
-            ' first' if k == 0 else '', img(r['still']), B.mk('rx-loved') if r['score'] >= 8 else '', B.f1(r['score']),
+            ' first' if k == 0 else '', img(r['still']), B.f1(r['score']), B.ACC[r['tint']],
             face(r['h'], 'f b'), E(r['v']['name']), E(r['drive'] or r['v']['suburb'] or ''), B.price(r['v']['price_tier'] or 1),
             B.ACC[r['tint']], r['h'])
     names = ['<u>%s</u>' % E(r['v']['name']) for r in rail]
     loved = P['loved']
-    first = ('%s is the one: %s creators loved it, and it’s %s away. %s close behind.' % (
-        names[0], B.NUM[loved] if loved < len(B.NUM) else loved, E(P['drive'] or 'not far'),
+    first = ('%s is the one: %s creators loved it, and it’s %s. %s close behind.' % (
+        names[0], B.NUM[loved] if loved < len(B.NUM) else loved, ('a %s away' % E(P['drive'])) if P['drive'] else 'not far',
         (' and '.join(names[1:3]) + (' are' if len(names) > 2 else ' is'))))
     ds = (G.get('dishes') or {}).get(P['v']['id'], [])
     if len(ds) >= 2:
@@ -251,12 +317,14 @@ def ask_block():
         second = ''
     follow = 'What to order at %s' % P['v']['name']
     q = E(a['query'])
-    chips = ('<span class="qc go">+ %s</span><span class="qc">+ Cheaper</span><span class="qc">+ Open late</span>' % E(follow))
+    # Follow-ups (AddChip): a drawn +, never a typed one.
+    chips = ''.join('<span class="qc%s">%s%s</span>' % (' go' if i == 0 else '', PLUS, E(t)) for i, t in enumerate((follow, 'Cheaper', 'Open late')))
     pv = P['v']
+    # A question about one place answers with its row, then Save and Directions as text actions (chat.tsx PlaceLine).
     row = ('<div class="arow2"><span class="mk1">%s</span><span class="tx"><span class="nm">%s</span><span class="cap">%s · %s · %s</span></span>'
-           '<span class="sc %s">%s</span></div><div class="apills"><span class="pill">%sWant to try</span><span class="pill">%sDirections</span></div>') % (
-        B.mk('lm-restaurants', '', 'color:var(--herb)'), E(pv['name']), E(pv['suburb'] or ''), B.price(pv['price_tier'] or 1), E(P['drive'] or ''),
-        B.band(P['score']), B.f1(P['score']), B.mk('lm-want', '', 'color:var(--fnt)'), DIR)
+           '<span class="sc %s">%s</span></div><div class="apills"><span class="ta">%sSave</span><span class="ta">Directions%s</span></div>') % (
+        B.mk('lm-' + pv['category'], '', 'color:%s' % B.CAT[pv['category']][0]), E(pv['name']), E(pv['suburb'] or ''), B.price(pv['price_tier'] or 1), E(P['drive'] or ''),
+        B.band(P['score']), B.f1(P['score']), B.mk('lm-want', '', 'color:var(--redt)'), OUTA)
     vp = ask_player(P)
     screen = ('<div class="scr ascr2"><div class="frost"></div>%s<div class="th-top"><span class="shr">%s</span></div>'
               '<div class="thread2"><div class="turn t1"><div class="qb">%s</div>'
@@ -264,11 +332,12 @@ def ask_block():
               '<div class="vrail">%s</div>'
               '<div class="seeall"><span class="sa">See all %d places%s</span><span class="mapp"><i class="ring"></i>%sMap</span></div>'
               '<div class="chips">%s</div></div>'
-              '<div class="turn t2"><div class="qb">%s</div><div class="aa"><span class="cce">%s</span><p>%s</p></div>%s</div></div>'
-              '<div class="cbox"><span class="ph">Search places, or just ask</span><span class="ty" data-q="%s"></span><span class="cx">%s</span></div>'
+              '<div class="turn t2"><div class="qb">%s</div><div class="aa"><span class="cce">%s</span><p>%s</p></div>%s%s</div></div>'
+              '<div class="cbox"><span class="ph">Search places, or just ask</span><span class="ty" data-q="%s"></span>'
+              '<span class="cx"><i class="cxx">%s</i><i class="cxs">%s</i></span></div>'
               '%s</div>') % (
-        B.SBAR, SHARE_R,
-        q, EYES, first, tiles, len(rail), ONWARD, MAPI, chips, E(follow), EYES, second, row, q, B.CLOSE, vp)
+        B.SBAR, share_mark(),
+        q, EYES, first, tiles, len(rail), ONWARD, MAPI, chips, E(follow), EYES, second, place_videos(P).replace('class="rvr"', 'class="rvr pv1"'), row, q, B.CLOSE, SEND, vp)
     return ('<div class="ask">'
             '<div class="ask-t rv"><h2 class="h2">Or just ask.</h2>'
             '<p class="lede">Type it the way you’d text a friend. reccos answers with the places that fit, and every foodie’s video of them, a swipe apart.</p>'
@@ -276,17 +345,24 @@ def ask_block():
             '<ul class="ask-n"><li>%s<span>Ask a follow-up: what to order, somewhere cheaper, open later.</span></li>'
             '<li>%s<span>Knows what’s open, how far it is and what it costs. See it all on a map.</span></li>'
             '<li>%s<span>Ask about your own lists and friends too: “what did Julie love?”</span></li></ul></div>'
-            '%s</div>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, B.PLAYC, B.CLOCK, B.mk('rx-loved', '', 'color:#C4C6E3'), B.phone(screen))
+            '%s</div>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, PLUSC, B.CLOCK, pfaces('J'), B.phone(screen))
+
+
+def pick_videos(P, n=4):
+    """The creators' videos of a place, best score first: [(score, handle, video id)]."""
+    D = B.D
+    cr = D['creators']
+    revs = sorted(((t['score'], h) for h, c in cr.items() for t in c['top'].get(P['v']['category'], []) if t['venue'] == P['v']['id']),
+                  key=lambda x: (-x[0], x[1]))
+    vids = [(s, h, D['video'].get('%s:%s' % (cr[h]['id'], P['v']['id']))) for s, h in revs]
+    return [(s, h, v) for s, h, v in vids if v][:n]
 
 
 def ask_player(P):
     """The in-app player: every foodie's video of the pick, one swipe apart."""
     D = B.D
     cr = D['creators']
-    revs = sorted(((t['score'], h) for h, c in cr.items() for t in c['top'].get(P['v']['category'], []) if t['venue'] == P['v']['id']),
-                  key=lambda x: (-x[0], x[1]))
-    vids = [(s, h, D['video'].get('%s:%s' % (cr[h]['id'], P['v']['id']))) for s, h in revs]
-    vids = [(s, h, v) for s, h, v in vids if v][:4]
+    vids = pick_videos(P)
     if len(vids) < 2: return ''
     cards = ''.join('<div class="vc%s"><img src="%s" alt=""><span class="pr"><i></i></span></div>' % (' live' if i == 0 else '', img(B.live.still(v)))
                     for i, (s, h, v) in enumerate(vids))
@@ -317,7 +393,8 @@ def ticket(n, c, cu, sub, t, d, mo, note, first, soon):
         stub = ('<div class="tk-s" style="background:%s" aria-label="Opened %s %s"><span class="k">Opened</span><span class="d">%s</span>'
                 '<span class="mo">%s</span>%s</div>') % (hue, d, mo, d, mo, B.SPARK)
         act = '<span class="tk-a">%s%s</span>' % ('Give it the first recco' if first else 'Give it a recco', ONWARD)
-        corner = '<span class="tk-w" aria-label="Want to try">%s</span>' % B.mk('lm-want', '', 'color:#C4C6E3')
+        # Save, on the body's top corner level with the name (T2): the app's WantToggle, 20pt in ink, a 44pt target.
+        corner = '<span class="tk-w" aria-label="Save to Want to try">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
     return ('<a class="tk%s" href="#get"><div class="tk-b" style="background:%s"><div class="tk-m"><div class="tk-h"><span class="mw">%s</span>'
             '<div class="t"><div class="tk-n">%s</div><div class="cap">%s · %s</div></div>%s</div>%s%s</div>%s</div></a>') % (
         ' soon' if soon else '', ground, B.mk('lm-' + c, '', 'color:%s' % hue), E(n), E(' · '.join(x for x in (cu, sub) if x)), B.price(t),
@@ -336,14 +413,16 @@ def heading_block():
     for m in hs:
         dd = date.fromisoformat(m['on'])
         when = '%s %d %s' % (DAYS[dd.weekday()], dd.day, B.live.MON[dd.month - 1])
-        title = 'Heading to %s<span class="hlw">%s</span>?' % ('the ' if m['the'] else '', E(m['short']))
+        # A phrase never breaks inside "Heading to" (Small patterns › Highlight word, second use); the CSS balances
+        # two lines so no word sits alone.
+        title = 'Heading to %s<span class="hlw">%s</span>?' % ('the ' if m['the'] else '', E(m['short']))
         pics = ''.join('<img src="%s" alt="">' % img(u) for u in m['pics'])
         cards += ('<a class="hcard" href="#get"><span class="hp">%s</span><span class="hx" aria-hidden="true">%s</span>'
-                  '<span class="ht">%s</span><span class="hc">%s%s · eat and drink near %s</span></a>') % (
-            pics, B.CLOSE, title, B.mk(KIND.get(m['kind'], 'lm-on')), when, E(m['near']))
+                  '<span class="ht">%s</span><span class="hc k-%s">%s<span>%s · eat and drink near %s</span></span></a>') % (
+            pics, B.CLOSE, title, m['kind'] if m['kind'] in KIND else 'on', B.mk(KIND.get(m['kind'], 'lm-on')), when, E(m['near']))
     return ('<div class="hto"><div class="ht-h"><div class="sh">%s<h3 class="h3">On this week</h3></div>'
             '<p class="sh-l">Heading to a big game or a gig? Where the foodies eat nearby, and you can decide together.</p></div>'
-            '<div class="hrail">%s</div></div>') % (B.mk('lm-on'), cards)
+            '<div class="hrail" data-io>%s</div></div>') % (B.mk('lm-on'), cards)
 
 
 # ---------- My reccos: the recco stack ----------
@@ -378,11 +457,16 @@ def stack_screens():
     rows = ''.join('<div class="prow%s"><span class="rk">%d</span><div class="tx"><div class="nm">%s</div><div class="cap">%s · %s</div></div><span class="sc %s%s"%s>%s</span></div>' % (
         ' new' if new else '', i + 1, E(n), E(sub), B.price(t), B.band(s), ' cu' if new else '', (' data-to="%s" data-at="900"' % B.f1(s)) if new else '', B.f1(s))
         for i, (n, sub, t, s, new) in enumerate(B.SAM))
-    guess = ''.join('<div class="gs"><span class="mw">%s</span><span class="tx"><b>%s</b><i>%s</i></span><span class="g3">%s%s%s</span></div>' % (
-        B.mk('lm-' + c, '', 'color:%s' % B.CAT[c][0]), E(n), E(m), B.mk('rx-loved'), B.mk('rx-fine-s'), B.mk('rx-disliked'))
-        for c, n, m in [('restaurants', 'Supernormal', 'CBD · $$ · Saved 2 weeks ago'), ('cafes', 'Hector’s Deli', 'Richmond · $ · @brosonbites loved it'),
-                        ('bars', 'Bar Liberty', 'Fitzroy · $$ · Popular near you')])
-    s3 = ('<div class="scr st3">%s<div class="ml-h"><div class="lock" role="img" aria-label="my reccos"><span class="lw" aria-hidden="true">my</span><wbr>%s</div></div>%s'
+    # Recco another's guesses (the app's GuessRow): the mark, the name, "suburb · why it's here" (the price only when
+    # there's no reason), the three faces, then Want to try's bookmark.
+    guess = ''.join('<div class="gs"><span class="mw">%s</span><span class="tx"><b>%s</b><i>%s</i></span><span class="g3">%s%s%s</span><span class="gw">%s</span></div>' % (
+        B.mk('lm-' + c, '', 'color:%s' % B.CAT[c][0]), E(n), E(m), B.mk('rx-loved'), B.mk('rx-fine-s'), B.mk('rx-disliked'), B.mk('lm-want', '', 'color:var(--fnt)'))
+        for c, n, m in [('restaurants', 'Supernormal', 'CBD · Saved 2 weeks ago'), ('cafes', 'Hector’s Deli', 'Richmond · @brosonbites loved it'),
+                        ('bars', 'Bar Liberty', 'Fitzroy · Popular near you')])
+    # My reccos' header marks (Simon, 6 Dec: header items are marks): the streak, share and your avatar.
+    marks = ('<span class="hmarks"><span class="stk2">%s<b>4</b></span>%s%s</span>' % (
+        B.mk('lm-streak', '', 'color:#FF9F1C'), share_mark(), pf('S', 'pf pfme'))).replace('%', '%%')
+    s3 = ('<div class="scr st3">%s<div class="ml-h"><div class="lock" role="img" aria-label="my reccos"><span class="lw" aria-hidden="true">my</span><wbr>%s</div>' + marks + '</div>%s'
           '<div class="mlrows">%s</div>'
           '<div class="lcard"><div class="lc-top"><span class="lm">%s</span><span class="ls cu" data-to="9.6" data-at="700">9.6</span><span class="lw2"><b>Heart eyes all round.</b>'
           '<i>Loved · #1 of 6 restaurants · <u>See it</u></i></span><span class="cx">%s</span></div>'
@@ -397,28 +481,39 @@ def stack_screens():
 def whereto_block():
     if len(G.get('rail') or []) < 3: return ''
     r1, r2 = G['rail'][1], G['rail'][2]
-    J = '<span class="pf" style="background:#3A2D5E;color:#B39BFF">J</span>'
-    S = '<span class="pf" style="background:#4A2232;color:#FF8BA7">S</span>'
-    poster = ('<div class="scr wt1"><div class="pbg"></div>%s<div class="wtbar">%s<span>%s</span></div>'
-              '<div class="pp"><div class="k">Pass the phone to</div><div class="nm">Julie</div><div class="hidn">%s<span>Simon’s picks stay hidden</span></div>'
-              '<div class="bigf"><span>J</span></div><div class="ptap">Tap your face to start</div>'
-              '<div class="part">Your part: up to 2 picks, then quick calls<br>then %s Simon</div></div><div class="home"></div></div>') % (
-        B.SBAR, B.CHL, B.CLOSE, peek(), S)
-    duel = ('<div class="scr wt2">%s<div class="turnh">%s<b>Julie’s turn</b><span class="pips"><i class="d"></i><i class="d"></i><i></i></span></div>'
+    J, S = pf('J'), pf('S')
+    jt, ja = B.TINT[PEOPLE['J'][0]], B.ACC[PEOPLE['J'][0]]
+    # The poster (WhereTo.tsx PassPoster): Julie's colours over the whole screen, her name 72pt, the Peek eyes by whose
+    # picks stay hidden; her face is the button, two rings breathing out of it; then her part and who's next.
+    poster = ('<div class="scr wt1" style="--jt:%s;--ja:%s"><div class="pbg"></div>%s<div class="wtbar">%s<span>%s</span></div>'
+              '<div class="pp"><div class="k">Pass the phone to</div><div class="nm">Julie</div><div class="hidn">%s<span>Simon’s picks stay hidden</span></div></div>'
+              '<div class="bigf"><i class="rg"></i><i class="rg r2"></i><span>J</span></div>'
+              '<div class="pp2"><div class="ptap">Tap your face to start</div><div class="part">Your part: up to 2 picks, then quick calls</div>'
+              '<div class="then">then %s Simon</div></div><div class="home"></div></div>') % (
+        jt, ja, B.SBAR, B.CHL, B.CLOSE, peek(), S)
+    # A blind call on the app's head-to-head (DuelPair): Julie's turn at the top, centred; each place with who loved it,
+    # its name and where; the eyes between them on a hairline; then the two ways out.
+    def card(cls, r):
+        return ('<div class="dc %s"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">Loved by @%s</span>'
+                '<span class="n">%s</span><span class="m">%s · %s</span></div></div>') % (
+            cls, img(r['still']), r['h'], E(r['v']['name']), E(r['v']['suburb'] or ''), B.price(r['v']['price_tier'] or 1))
+    duel = ('<div class="scr wt2" style="--ja:%s">%s<div class="turnh"><span class="tf">%s</span><b>Julie’s turn</b>'
+            '<span class="pips"><i class="d"></i><i class="d"></i><i class="now"></i></span></div>'
             '<div class="wtq">Which tonight?</div><div class="wtc">Call 2 of 3. Go with your gut.</div>'
-            '<div class="wdc a"><img src="%s" alt=""><span class="n">%s</span><span class="m">%s · %s</span></div>'
-            '<div class="wde">%s</div>'
-            '<div class="wdc b"><img src="%s" alt=""><span class="n">%s</span><span class="m">%s · %s</span></div>'
+            '<div class="wduo">%s<div class="du-d"><i></i>%s<i></i></div>%s</div>'
             '<div class="ties"><span>%sToo close<br>to call</span><span>%sToo different<br>to compare</span></div><div class="home"></div></div>') % (
-        B.SBAR, J, img(r1['still']), E(r1['v']['name']), E(r1['v']['suburb'] or ''), B.price(r1['v']['price_tier'] or 1), EYES,
-        img(r2['still']), E(r2['v']['name']), E(r2['v']['suburb'] or ''), B.price(r2['v']['price_tier'] or 1), B.mk('rx-close'), B.mk('rx-different'))
+        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), EYES, card('ol', r2), B.mk('rx-close'), B.mk('rx-different'))
     rv = G['rail'][0] if G.get('rail') else None
+    # The reveal: everyone's faces meet over "Tonight, it’s", the name lands with a bounce, then where and how far;
+    # Whose pick was it? rolls through the wrong guesses and lands on Julie's. Let's go and Plan another sit in the foot.
     reveal = ('<div class="scr wt3">%s<div class="rph"><img src="%s" alt=""></div><div class="rb"><div class="faces2">%s%s</div>'
-              '<div class="k">Tonight, it’s</div><div class="nm">%s</div><div class="m">%s · %s · %s</div>'
-              '<div class="whose"><span class="wq">%s<b>Whose pick was it?</b></span><span class="wa">%s<b>Julie’s pick!</b></span></div>'
-              '<div class="lets">Let’s go</div><div class="again">Plan another</div></div><div class="home"></div></div>') % (
-        B.SBAR, B.blob('ph-naples'), S, J, E(rv['v']['name']) if rv else 'Straight Outta Naples', E(rv['v']['suburb']) if rv else 'Maidstone',
-        B.price(rv['v']['price_tier'] if rv else 2), E(rv['drive']) if rv else '9 min drive', peek('peek s'), peek('peek s'))
+              '<div class="k">Tonight, it’s</div><div class="nm">%s</div><div class="m">%s · %s<br>%s</div>'
+              '<div class="whose"><span class="wq">%s<b>Whose pick was it?</b></span><span class="wr w1">%s<b>Simon’s?</b></span>'
+              '<span class="wr w2">%s<b>The wildcard?</b></span><span class="wa">%s<b>Julie’s pick!</b></span></div></div>%s'
+              '<div class="wfoot"><div class="lets">Let’s go</div><div class="again">Plan another</div></div><div class="home"></div></div>') % (
+        B.SBAR, B.blob('ph-naples'), J, S, E(rv['v']['name']) if rv else 'Straight Outta Naples', E(rv['v']['suburb']) if rv else 'Maidstone',
+        B.price(rv['v']['price_tier'] if rv else 2), E(rv['drive']) if rv else '9 min drive', peek('peek s'),
+        B.mk('rx-fine', 'wo'), B.mk('rx-fine', 'wo'), B.mk('rx-fine', 'wo'), watch_before(rv) if rv else '')
     return ('<div class="wt" data-io><div class="wt-t rv">'
             '<span class="wt-face">%s</span>'
             '<h2 class="h2">Out together and can’t decide?</h2>'
@@ -426,7 +521,29 @@ def whereto_block():
             '<ul class="ask-n"><li>%s<span>Two to six of you, on one phone.</span></li><li>%s<span>Picks stay hidden. Nobody can tell whose is whose.</span></li>'
             '<li>%s<span>Nobody’s last beats somebody’s first.</span></li></ul></div>'
             '<div class="wt-p" data-loop>%s</div></div>') % (
-        crowd(), B.CLOCK, peek('peek li'), B.mk('rx-loved', '', 'color:#C4C6E3'), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal)))
+        crowd(), pfaces('JS'), peek('peek li'), B.mk('rx-loved', '', 'color:var(--red)'), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal)))
+
+
+def place_videos(P):
+    """A place's creators' videos (PlaceVideos), the one who loved it most first, as the place page's tiles
+    (VideoFace): their verdict and score top left, their face in a ring of their colour top right, play in the middle,
+    what they ordered and their @handle at the foot."""
+    cr = B.D['creators']
+    dish = {h: d for h, d, _ in (G.get('dishes') or {}).get(P['v']['id'], [])}
+    tiles = ''
+    for sc, h, v in pick_videos(P, 3):
+        ac = B.ACC[cr[h]['tint'] % 6]
+        tiles += ('<div class="rvt"><img src="%s" alt=""><span class="rvs">%s<b>%s</b></span><span class="rvf" style="--ac:%s">%s</span>'
+                  '<i class="rvp">%s</i><span class="rvd">%s<span style="color:%s">@%s</span></span></div>') % (
+            img(B.live.still(v)), B.mk(*(('rx-loved', '', 'color:var(--red)') if sc >= 8 else ('rx-fine', '', 'color:var(--gold)') if sc >= 5 else ('rx-disliked', '', 'color:var(--slate)'))), B.f1(sc), ac, face(h, 'f'),
+            B.PLAY, ('<b>%s</b>' % E(dish[h])) if dish.get(h) else '', ac, h)
+    return ('<div class="rvr">%s</div>' % tiles) if tiles else ''
+
+
+def watch_before(P):
+    """The reveal's Watch before you go: the place's videos under a headline, running on under the foot."""
+    row = place_videos(P)
+    return ('<div class="rvid"><div class="rvh">Watch before you go</div>%s</div>' % row) if row else ''
 
 
 def crowd():
