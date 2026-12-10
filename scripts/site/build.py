@@ -232,7 +232,7 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1">Stop scrolling for somewhere to eat.</h1>'
-            '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place:</span> scored, on a map and searchable, with the video a tap away.</p>'
+            '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place</span>: scored, on a map and searchable, with the video a tap away.</p>'
             '<div class="get" id="get">'
             '<div class="get-l"><a class="badge" href="#" aria-label="Download reccos on the App Store"><small>Download on the</small><span>App Store</span></a>'
             '<p class="ionly">reccos is iPhone only for now.</p>'
@@ -369,7 +369,7 @@ def payoff():
     share = ''.join('<li><span class="r">%d</span><span class="n">%s</span><span class="s">%s</span></li>' % (i + 1, e(n), f1(s)) for i, (n, _, _, s, _) in enumerate(SAM[:5]))
     return ('<div class="pay" data-io>'
             '<div class="pay-t"><span class="pay-k">So next time the group chat asks,</span>'
-            '<span class="pay-h">check my <span class="hl">reccos.</span></span>'
+            '<span class="pay-h">check my <span class="hl">reccos</span>.</span>'
             '<p class="lede">One link with your best places, sorted by you, for anyone to open. No app needed to look.</p></div>'
             '<div class="thread" aria-label="The group chat again. Simon sends a link to simon’s reccos and says check my reccos. Julie: ok Tori no Keiji it is. Shayla: booked for 7:30.">'
             '<div class="msg q on" data-t="0"><span class="av ghost"></span><div class="mcol"><span class="who"><b>Julie</b> · 6:42 pm</span><span class="bub t1">where should we eat tonight?</span></div></div>'

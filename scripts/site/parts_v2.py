@@ -1,6 +1,6 @@
 # The redesign's sections (11 Dec 2026): the app as it is now. Imported into build.py, which owns the shared parts.
 # Each function returns HTML; build.py's body() puts them in order.
-import math
+import math, sys
 
 B = None  # build.py, set by build.py before use
 
@@ -333,11 +333,11 @@ def ask_block():
               '<div class="seeall"><span class="sa">See all %d places%s</span><span class="mapp"><i class="ring"></i>%sMap</span></div>'
               '<div class="chips">%s</div></div>'
               '<div class="turn t2"><div class="qb">%s</div><div class="aa"><span class="cce">%s</span><p>%s</p></div>%s%s</div></div>'
-              '<div class="cbox"><span class="ph">Search places, or just ask</span><span class="ty" data-q="%s"></span>'
+              '%s' + keyboard() + '<div class="cbox"><span class="ph">Search places, or just ask</span><span class="ty" data-q="%s"></span>'
               '<span class="cx"><i class="cxx">%s</i><i class="cxs">%s</i></span></div>'
               '%s</div>') % (
         B.SBAR, share_mark(),
-        q, EYES, first, tiles, len(rail), ONWARD, MAPI, chips, E(follow), EYES, second, place_videos(P).replace('class="rvr"', 'class="rvr pv1"'), row, q, B.CLOSE, SEND, vp)
+        q, EYES, first, tiles, len(rail), ONWARD, MAPI, chips, E(follow), EYES, second, place_videos(P).replace('class="rvr"', 'class="rvr pv1"'), row, ask_map(rail, chips.replace(' go', '')), q, B.CLOSE, SEND, vp)
     return ('<div class="ask">'
             '<div class="ask-t rv"><h2 class="h2">Or just ask.</h2>'
             '<p class="lede">Type it the way you’d text a friend. reccos answers with the places that fit, and every foodie’s video of them, a swipe apart.</p>'
@@ -346,6 +346,112 @@ def ask_block():
             '<li>%s<span>Knows what’s open, how far it is and what it costs. See it all on a map.</span></li>'
             '<li>%s<span>Ask about your own lists and friends too: “what did Julie love?”</span></li></ul></div>'
             '%s</div>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, PLUSC, B.CLOCK, pfaces('J'), B.phone(screen))
+
+
+# ---------- Ask's Map mode (AskMapMode / AskMap): the answer's places on the app's own map ----------
+import math as _m
+FACE_REACH, FACE_PX = 40, 54   # a place this near the chosen face shows as +N on it; the face with its ring and navy edge
+
+
+def _merc(lng, lat, z):
+    ws = 512 * 2 ** z
+    sn = _m.sin(_m.radians(lat))
+    return (lng + 180) / 360 * ws, (0.5 - _m.log((1 + sn) / (1 - sn)) / (4 * _m.pi)) * ws
+
+
+def ask_map(rail, chips):
+    """Map mode over the thread: the map edge to edge (fading into navy under the header and behind the cards), each place
+    a dot in its verdict's colour with its score, the chosen one its creator's face; a row of boxless cards at the foot.
+    Two states: open on the first place, then a swipe to the second. Empty if any place would fall off the map's frame."""
+    m = B.CONTENT['ask'].get('map')
+    if not m or len(rail) < 2: return ''
+    cx, cy = _merc(m['center'][0], m['center'][1], m['zoom'])
+    pts = []
+    for r in rail:
+        v = r['v']
+        if v.get('lat') is None or v.get('lng') is None: return ''
+        x, y = _merc(v['lng'], v['lat'], m['zoom'])
+        x, y = round(x - cx + 195, 1), round(y - cy + 422, 1)
+        if not (22 <= x <= 368 and 140 <= y <= 500): return ''
+        pts.append((x, y))
+    hue = lambda s: 'var(--red)' if s >= 8 else 'var(--gold)' if s >= 5 else 'var(--slate)'
+
+    def side(x, y, reach, others):
+        # AskMap's sideOf: the right, unless a neighbour or the screen's edge (16pt clear) is there and the left is clear.
+        hit = lambda d: any(4 < (ox - x) * d < reach + 14 and abs(oy - y) < 22 for ox, oy in others)
+        off = lambda d: x + reach + 16 > 390 if d > 0 else x - reach - 16 < 0
+        if not hit(1) and not off(1): return 1
+        return 1 if off(-1) else -1 if off(1) or not hit(-1) else 1
+
+    def label(x, y, gap, reach, s, others, cls=''):
+        # The score beside its pin: 15pt by a dot (2pt past its 16pt navy disc), 19pt by the face (6pt past its 54pt edge).
+        d = side(x, y, reach, others)
+        return '<span class="am-sc %s%s" style="left:%spx;top:%spx">%s</span>' % (
+            B.band(s), cls + (' l' if d < 0 else ''), round(x + d * gap, 1), y, B.f1(s))
+
+    states = ''
+    for i in (0, 1):
+        c = rail[i]
+        fx, fy = pts[i]
+        under = [j for j in range(len(rail)) if j != i and _m.hypot(pts[j][0] - fx, pts[j][1] - fy) < FACE_REACH]
+        dots = [j for j in range(len(rail)) if j != i and j not in under]
+        # Places closer than 38pt merge into a counted bubble in the app; the demo draws none, so it stays out instead.
+        if any(_m.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1]) < 38 for a in dots for b in dots if a < b):
+            print('ask_map: two pins would merge at this zoom; the map beat is left out', file=sys.stderr)
+            return ''
+        out = ''
+        for j in dots:
+            x, y = pts[j]
+            others = [pts[k] for k in dots if k != j] + [(fx, fy)]
+            # Landing best first, 30ms apart (AskMap's landAt); on the swipe, the dot of the face just left pops back at 120ms.
+            was = ' was' if i == 1 and j == 0 else ''
+            out += '<span class="am-dot%s" style="left:%spx;top:%spx;--hu:%s;--d:%dms"></span>' % (was, x, y, hue(rail[j]['score']), min(j, 12) * 30)
+            out += label(x, y, 10, 36, rail[j]['score'], others, was).replace('style="', 'style="--d:%dms;' % (min(j, 12) * 30), 1)
+        more = '<b class="am-more">+%d</b>' % len(under) if under else ''
+        out += '<span class="am-face" style="left:%spx;top:%spx;--hu:%s">%s%s</span>' % (fx, fy - 4, hue(c['score']), face(c['h'], 'f'), more)
+        out += label(fx, fy - 4, FACE_PX / 2 + 6, 22 + 6 + 34 + 6, c['score'], [pts[k] for k in dots], ' big')
+        states += '<div class="am-pins am-s%d">%s</div>' % (i, out)
+    cards = ''
+    for k, r in enumerate(rail):
+        v = r['v']
+        mins = (r['drive'] or '').replace(' drive', '')
+        meta = ' · '.join(x for x in (E(mins) if mins else E(v['suburb'] or ''), B.price(v['price_tier'] or 1)) if x)
+        cards += ('<div class="am-card c%d"><div class="am-top"><span class="am-st"><img src="%s" alt=""><i>%s</i></span>'
+                  '<span class="am-tx"><span class="am-nm"><b>%s</b><span class="sc %s">%s</span></span><span class="am-mt">%s</span>'
+                  '<span class="am-by">%s<span style="color:%s">@%s</span></span></span></div>'
+                  '<div class="am-bt"><span class="am-w">%sWant to try</span><span class="am-r">Give it a recco</span></div></div>') % (
+            k, img(r['still']), B.PLAY, E(v['name']), B.band(r['score']), B.f1(r['score']), meta, face(r['h'], 'f'), B.ACC[r['tint']], r['h'],
+            B.mk('lm-want', '', 'color:var(--fnt)'))
+    # The header is the + search's (embedded): back, the title and the count, clear of the thread's share mark, which
+    # stays top right over the map. The back chevron is the app's own BackIcon.
+    back = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" '
+            'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+    return ('<div class="amap" aria-hidden="true"><img class="am-img" src="%s" alt="">'
+            '<div class="am-shade"></div><span class="am-attr">© OpenMapTiles © OpenStreetMap</span>%s'
+            '%s<div class="am-head"><span class="am-bk">%s</span><span class="am-t">%s</span><span class="am-n">%d places</span></div>'
+            '<div class="am-cards"><div class="am-rail">%s</div></div><div class="am-chips">%s</div></div>') % (
+        B.blob(m['image']), states, B.SBAR, back, E(m['title']), len(rail), cards, chips)
+
+
+def keyboard():
+    """iOS's dark keyboard (Ask's box is keyboardAppearance dark), up while the question is typed: each key lights as
+    its letter goes in, Shift starts on (sentence case), and the return key reads search, in iOS's blue (returnKeyType
+    search, and the app doesn't set enablesReturnKeyAutomatically, so it's blue even before there's text)."""
+    key = lambda k, cls='': '<b class="%s" data-k="%s">%s</b>' % (('k ' + cls).strip(), k, k)
+    r1 = ''.join(key(c) for c in 'qwertyuiop')
+    r2 = ''.join(key(c) for c in 'asdfghjkl')
+    r3 = ''.join(key(c) for c in 'zxcvbnm')
+    shift = ('<b class="k fn shf" data-k="shift"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 4 12.5h4.5V20h7v-7.5H20z" '
+             'fill="currentColor"/></svg></b>')
+    dele = ('<b class="k fn dl" data-k="del"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linejoin="round" stroke-linecap="round"><path d="M8.5 5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8.5L2.5 12z"/><path d="m11 9 6 6m0-6-6 6"/></svg></b>')
+    globe = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/>'
+             '<path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>')
+    mic = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'
+           '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>')
+    return ('<div class="kb" aria-hidden="true"><div class="kb-r">%s</div><div class="kb-r r2">%s</div><div class="kb-r r3">%s%s%s</div>'
+            '<div class="kb-r r4"><b class="k fn n">123</b><b class="k sp" data-k=" ">space</b><b class="k fn rt" data-k="ret">search</b></div>'
+            '<div class="kb-f"><span>%s</span><span>%s</span></div></div>') % (r1, r2, shift, r3, dele, globe, mic)
 
 
 def pick_videos(P, n=4):
@@ -426,8 +532,24 @@ def heading_block():
 
 
 # ---------- My reccos: the recco stack ----------
+# The score's pencil (PencilIcon): tap the score to change it.
+LPEN = ('<span class="lpen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#A6A8C8" stroke-width="2.2" stroke-linecap="round" '
+        'stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>')
+# The guesses' See more (ChevronDown).
+CHEV = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ECEBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M6 9l6 6 6-6"/></svg>')
+CAMERA = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ECEBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+          '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>')
+
 def stack_screens():
     tori = B.blob('ph-tori')
+    # The Locals line (vsLocals): Tori no Keiji's Locals score beside your 9.6.
+    lo = (B.D.get('locals') or {}).get(35, {}).get('score')
+    if lo is None:
+        LOCALS = '<div class="lloc">You’re one of the first to recco it.</div>'
+    else:
+        gap = 9.6 - lo
+        LOCALS = '<div class="lloc">Locals %s · %s</div>' % (B.f1(lo), 'You’re in step with the locals.' if abs(gap) < 0.3 else 'You’re keener than the locals.' if gap > 0 else 'You’re tougher than the locals.')
     page = ('<div class="pgb"><div class="pgph"><img src="%s" alt=""></div><div class="pgt">%s<span><b>Tori no Keiji</b><i>Ramen · CBD · %s</i></span></div>'
             '<div class="pgbtn"><span class="wy">%sWant to try</span><span class="r">Been? Give it a recco</span></div>'
             '<div class="pgl"><i></i><i></i><i></i></div></div>') % (tori, B.mk('lm-restaurants', '', 'color:var(--herb)'), B.price(1), B.mk('lm-want', '', 'color:#ECEBFF'))
@@ -452,7 +574,7 @@ def stack_screens():
           '<div class="dc nw"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">Just added</span><span class="n">Tori no Keiji</span><span class="m">CBD · %s</span></div></div>'
           '<div class="du-d"><i></i>%s<i></i></div>'
           '<div class="dc ol"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">On your list</span><span class="n">Ikkoryu Fukuoka Ramen</span><span class="m">CBD · %s · 9.4</span></div></div>'
-          '<div class="ties"><span>%sToo close<br>to call</span><span>%sToo different<br>to compare</span></div></div></div><div class="home"></div></div>') % (
+          '<div class="ties"><span>%s<b>Too close<br>to call</b></span><span>%s<b>Too different<br>to compare</b></span></div></div></div><div class="home"></div></div>') % (
         B.SBAR, page, card.replace('@CHIP@', chip), UNDO, tori, B.price(1), B.mk('rx-fine'), B.blob('ph-ikkoryu'), B.price(1), B.mk('rx-close'), B.mk('rx-different'))
     rows = ''.join('<div class="prow%s"><span class="rk">%d</span><div class="tx"><div class="nm">%s</div><div class="cap">%s · %s</div></div><span class="sc %s%s"%s>%s</span></div>' % (
         ' new' if new else '', i + 1, E(n), E(sub), B.price(t), B.band(s), ' cu' if new else '', (' data-to="%s" data-at="900"' % B.f1(s)) if new else '', B.f1(s))
@@ -468,9 +590,11 @@ def stack_screens():
         B.mk('lm-streak', '', 'color:#FF9F1C'), share_mark(), pf('S', 'pf pfme'))).replace('%', '%%')
     s3 = ('<div class="scr st3">%s<div class="ml-h"><div class="lock" role="img" aria-label="my reccos"><span class="lw" aria-hidden="true">my</span><wbr>%s</div>' + marks + '</div>%s'
           '<div class="mlrows">%s</div>'
-          '<div class="lcard"><div class="lc-top"><span class="lm">%s</span><span class="ls cu" data-to="9.6" data-at="700">9.6</span><span class="lw2"><b>Heart eyes all round.</b>'
-          '<i>Loved · #1 of 6 restaurants · <u>See it</u></i></span><span class="cx">%s</span></div>'
-          '<div class="lnote">Add what to order, or a note</div><div class="lg"><div class="lgh">Been to any of these?</div>%s</div></div>'
+          '<div class="lcard"><div class="lc-top"><span class="lmk">%s</span><span class="ls cu" data-to="9.6" data-at="1600">9.6</span>' + LPEN + '<span class="lw2"><b>Tori no Keiji</b><i>Heart eyes all round.</i></span>'
+          '<span class="cx">%s</span></div><div class="lrk"><span class="lov">Loved</span> · #1 of 6 restaurants · <u>See it</u></div>' + LOCALS +
+          '<div class="lpa"><span class="lpa-c">' + CAMERA + '</span><span>Add photos</span></div>'
+          '<div class="lnote">Add what to order, or a note</div><div class="lg"><div class="lgh">Been to any of these?</div>%s'
+          '<div class="lgb"><span class="lgm">See more' + CHEV + '</span><span class="lgs">Share</span></div></div></div>'
           '<div class="home"></div></div>') % (
         B.SBAR, B.wm(label='', live=False), B.ctabs([('restaurants', 'Restaurants', (5, 6), True), ('cafes', 'Cafés', 3, False), ('bars', 'Bars', 2, False), ('pubs', 'Pubs', 0, False)]),
         rows, B.mk('rx-loved'), B.CLOSE, guess)
@@ -501,8 +625,8 @@ def whereto_block():
             '<span class="pips"><i class="d"></i><i class="d"></i><i class="now"></i></span></div>'
             '<div class="wtq">Which tonight?</div><div class="wtc">Call 2 of 3. Go with your gut.</div>'
             '<div class="wduo">%s<div class="du-d"><i></i>%s<i></i></div>%s</div>'
-            '<div class="ties"><span>%sToo close<br>to call</span><span>%sToo different<br>to compare</span></div><div class="home"></div></div>') % (
-        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), EYES, card('ol', r2), B.mk('rx-close'), B.mk('rx-different'))
+            '<div class="wtie">%s<b>Too close to call</b></div><div class="home"></div></div>') % (
+        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), EYES, card('ol', r2), B.mk('rx-close'))
     rv = G['rail'][0] if G.get('rail') else None
     # The reveal: everyone's faces meet over "Tonight, it’s", the name lands with a bounce, then where and how far;
     # Whose pick was it? rolls through the wrong guesses and lands on Julie's. Let's go and Plan another sit in the foot.
@@ -547,11 +671,10 @@ def watch_before(P):
 
 
 def crowd():
-    """Where to?'s face: three pairs of the cc eyes in a navy circle, each its own size and tilt (they pop in, look, pop out)."""
-    pairs = [(-26, -24, .105, -10), (30, -4, .085, 9), (-6, 32, .12, -4)]
-    eye = ('<ellipse cx="-112.5" rx="108" ry="150"/><ellipse cx="112.5" rx="108" ry="150"/>'
-           '<g class="pu" fill="#1D2040"><rect x="-100" y="-30" width="210" height="60" rx="30" transform="skewX(-10)"/>'
-           '<rect x="125" y="-30" width="210" height="60" rx="30" transform="skewX(-10)"/></g>')
-    g = ''.join('<g transform="translate(%d %d) rotate(%d) scale(%s)"><g class="pr p%d">%s</g></g>' % (x, y, r, sc, i, eye)
-                for i, (x, y, sc, r) in enumerate(pairs))
-    return '<svg class="crowd" viewBox="-80 -80 160 160" aria-hidden="true"><circle r="80" fill="#1D2040"/><g fill="#ECEBFF">%s</g></svg>' % g
+    """Where to?'s face (WhereToEyes.tsx CrowdEyes): three pairs of eyes in a navy circle, each a different size and tilt,
+    with the logo's opening cut into each eye; they pop in one by one, chatter, all look the same way, then pop out, on an
+    8s loop. The pairs and their keyframes are the app's, at 72px (its 48pt units x 1.5)."""
+    return '<span class="crowd" aria-hidden="true">' + CROWD + '</span>'
+
+
+CROWD = '<span class="cp cp0"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc00"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc00)"><ellipse cx="-112.5" rx="108" ry="150" fill="#A6A8C8"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc01"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc01)"><ellipse cx="112.5" rx="108" ry="150" fill="#A6A8C8"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp1"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc10"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc10)"><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc11"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc11)"><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp2"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc20"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc20)"><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc21"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc21)"><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span>'

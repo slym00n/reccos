@@ -90,7 +90,7 @@ def load():
     venues = {}
     wl = sorted(want)
     for k in range(0, len(wl), 150):
-        for v in get('venues?select=id,name,category,suburb,price_tier,cuisine,status&id=%s&order=id' % ids_in(wl[k:k + 150])):
+        for v in get('venues?select=id,name,category,suburb,price_tier,cuisine,status,lat,lng&id=%s&order=id' % ids_in(wl[k:k + 150])):
             venues[v['id']] = v
 
     creators = {}

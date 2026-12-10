@@ -48,6 +48,13 @@
       "girlaboutmelb": "nv-girl",
       "brosonbites": "nv-bros",
       "eatwithkevin": "nv-kevin"
+    },
+    "map": {
+      "title": "Pizza out west, tonight",
+      "image": "ask-map",
+      "center": [144.80691915, -37.78850713847391],
+      "zoom": 10.545,
+      "note": "site/img/ask-map.jpg is the app's own map style (src/lib/mapStyle.ts, OpenFreeMap tiles) rendered at this centre and zoom, 390x844 at 2x. The centre and zoom are the app's opening frame (AskMap: fitBounds on every place, 56pt each side, the header + 32 + 36 over them and the cards + 12 + 24 under them), so nothing sits at the screen's edge"
     }
   },
   "strip": [

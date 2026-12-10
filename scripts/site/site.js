@@ -314,23 +314,43 @@ class Component extends DCLogic {
       dots.forEach((d, k) => d.classList.toggle('on', k === i));
       if (now) { void rail.offsetWidth; rail.classList.remove('nt'); }
     };
+    // The keyboard: each key lights as its letter goes in; Shift starts on and goes off after the first letter.
+    const kb = s.querySelector('.kb');
+    // One key down at a time: the next letter lifts the last one, so a quick run never leaves several keys lit.
+    let down = null;
+    const press = (k) => {
+      const el = kb && kb.querySelector('[data-k="' + (k === ' ' ? ' ' : k.toLowerCase()) + '"]');
+      if (down && down !== el) down.classList.remove('kdn');
+      if (!el) return;
+      down = el;
+      el.classList.add('kdn');
+      this.later(() => { el.classList.remove('kdn'); if (down === el) down = null; }, 90);
+    };
     const type = (text, done) => {
       let i = 0;
       ph.style.opacity = '0';
       const step = () => {
-        if (i <= text.length) { ty.textContent = text.slice(0, i); i += 1; this.later(step, 34 + Math.random() * 46); }
-        else this.later(done, 360);
+        if (i <= text.length) {
+          ty.textContent = text.slice(0, i);
+          if (i > 0) { press(text[i - 1]); s.classList.add('typed'); if (kb) kb.classList.toggle('caps', false); }
+          i += 1; this.later(step, 34 + Math.random() * 46);
+        } else this.later(done, 360);
       };
       step();
     };
     const run = (next) => {
       all.forEach((c) => s.classList.remove(c));
+      s.classList.remove('mapon', 'msel', 'kbon', 'typed');
       if (vp) vp.classList.remove('open');
       if (mp) mp.classList.remove('beat');
       ty.textContent = '';
       ph.textContent = 'Search places, or just ask';
       ph.style.opacity = '';
+      // The box is tapped: the keyboard rises (Shift on), the question goes in, search sends it and the keyboard drops.
+      if (kb) { kb.classList.add('caps'); s.classList.add('kbon'); }
       this.later(() => type(full, () => {
+        press('ret');
+        s.classList.remove('kbon', 'typed');
         ty.textContent = '';
         ph.textContent = 'Ask a follow-up';
         ph.style.opacity = '';
@@ -338,23 +358,35 @@ class Component extends DCLogic {
         this.later(() => s.classList.add('b2'), 700);
         this.later(() => s.classList.add('b3'), 1500);
         this.later(beat, 2200);
-        this.later(beat, 4400);
+        // Map mode (AskMapMode): the Map pill is tapped and the answer's places open on the map, on the first place;
+        // a swipe of the cards moves the face to the next; then back to the thread. Without a map, straight on.
+        const M = s.querySelector('.amap') ? 5600 : 0;
+        if (M) {
+          this.later(() => { if (mp) mp.classList.add('press'); }, 3700);
+          this.later(() => { if (mp) mp.classList.remove('press', 'beat'); s.classList.add('mapon'); }, 4000);
+          this.later(() => s.classList.add('msel'), 6500);
+          // Back is tapped (as the pill and the chips are), so the return to the thread has a cause, not a cut.
+          const bk = s.querySelector('.am-bk');
+          this.later(() => { if (bk) bk.classList.add('press'); }, 8700);
+          this.later(() => { if (bk) bk.classList.remove('press'); s.classList.remove('mapon'); }, 9000);
+          this.later(() => s.classList.remove('msel'), 9400);
+        } else this.later(beat, 4400);
         // The follow-up: its chip is tapped, the first turn moves up and steps back, the new answer lands.
-        this.later(() => { if (chip) chip.classList.add('press'); }, 4600);
+        this.later(() => { if (chip) chip.classList.add('press'); }, M + 4600);
         this.later(() => {
           if (chip) chip.classList.remove('press');
           const h = t1 ? t1.offsetHeight : 460;
           s.style.setProperty('--up', Math.max(0, h - 40) + 'px');
           s.classList.add('b4');
-        }, 4900);
-        this.later(() => s.classList.add('b5'), 5300);
+        }, M + 4900);
+        this.later(() => s.classList.add('b5'), M + 5300);
         // Back down to the rail, and the first video opens in the player, swiping through every foodie's video.
-        this.later(() => { s.classList.remove('b4', 'b5'); }, 9300);
-        this.later(() => { if (first) first.classList.add('press'); }, 10100);
-        this.later(() => { if (first) first.classList.remove('press'); if (vp) { show(0, true); vp.classList.add('open'); } }, 10400);
+        this.later(() => { s.classList.remove('b4', 'b5'); }, M + 9300);
+        this.later(() => { if (first) first.classList.add('press'); }, M + 10100);
+        this.later(() => { if (first) first.classList.remove('press'); if (vp) { show(0, true); vp.classList.add('open'); } }, M + 10400);
         const STEP = 2400;
-        for (let i = 1; i < cards.length; i++) this.later(() => show(i), 10400 + STEP * i);
-        const end = 10400 + STEP * Math.max(1, cards.length);
+        for (let i = 1; i < cards.length; i++) this.later(() => show(i), M + 10400 + STEP * i);
+        const end = M + 10400 + STEP * Math.max(1, cards.length);
         this.later(() => { if (vp) vp.classList.remove('open'); }, end);
         this.later(next, end + 1600);
       }), 500);

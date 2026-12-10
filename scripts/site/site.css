@@ -472,10 +472,26 @@ svg.mk{display:block;flex:none;overflow:visible}
 .pay-t{display:flex;flex-direction:column;align-items:flex-start}
 .pay-k{font-size:clamp(19px,1.7cqi,23px);line-height:1.3;color:var(--mut);text-wrap:balance}
 .pay-h{margin-top:8px;font-size:clamp(52px,6.2cqi,86px);line-height:.98;letter-spacing:-.038em;font-weight:700;white-space:nowrap}
-.hl{color:var(--redt);white-space:nowrap;background:url('@img:stroke') no-repeat 0 84%/0% .46em;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .04em;transition:background-size 760ms var(--glide) 280ms}
-.hl-s{white-space:normal;background-size:0% .54em;background-position:0 98%}
-.in .hl,.on .hl,.rm .hl{background-size:100% .46em}
-.on .hl-s,.rm .hl-s{background-size:100% .54em}
+/* Highlight word (design system › Small patterns): the word turns red, with a soft red underline that draws in. The
+   underline is red at 22%, a pill a quarter of an em tall (8pt on the claim's 32pt), straddling the baseline as the
+   app's does, reaching a little past the word each side, drawing in from the left (700ms, Bounce, after 500ms); Reduce
+   Motion shows it drawn. --hp is how far it has drawn; trailing punctuation stays outside, as Heading to's "?" does.
+   A word or phrase held on one line (.hl, .hlw) gets one pill of its own behind the words, growing in width so its round
+   ends stay round (as HeadingTo's Underline does); one box, so no joins to show. */
+@property --hp{syntax:'<number>';inherits:true;initial-value:0}
+.hl,.hlw{--hb:rgba(245,48,63,.22);--hh:.25em;--hy:.15em;--hx:.06em;position:relative;z-index:0;color:var(--red);white-space:nowrap;
+  transition:--hp 700ms var(--bounce) 500ms}
+.hl:not(.hl-s)::before,.hlw::before{content:'';position:absolute;z-index:-1;left:calc(-1 * var(--hx));bottom:var(--hy);height:var(--hh);
+  width:calc(var(--hp) * (100% + 2 * var(--hx)));border-radius:calc(var(--hh) / 2);background:var(--hb);pointer-events:none}
+/* In running text (the hero's line), which can break across lines: red-text for its size, a fixed 7px stroke, and each
+   line's piece painted as that line's background (two round caps and a bar). The fill is opaque (22% red over navy-950)
+   and the bar runs 1px into each cap, so the joins never show as seams. */
+.hl-s{white-space:normal;color:var(--redt);--hh:7px;--hy:3px;--hb:#3F1425;padding:0 2px;margin:0 -2px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;background-repeat:no-repeat;
+  background-image:radial-gradient(circle at 100% 50%,var(--hb) calc(var(--hh) / 2 - .5px),transparent calc(var(--hh) / 2)),linear-gradient(var(--hb),var(--hb)),radial-gradient(circle at 0 50%,var(--hb) calc(var(--hh) / 2 - .5px),transparent calc(var(--hh) / 2));
+  background-size:calc(min(1, var(--hp) * 8) * var(--hh) / 2) var(--hh),max(0px, calc(var(--hp) * 100% - var(--hh) + 2px)) var(--hh),calc(min(1, var(--hp) * 8) * var(--hh) / 2) var(--hh);
+  background-position:0 calc(100% - var(--hy)),calc(var(--hh) / 2 - 1px) calc(100% - var(--hy)),calc(var(--hp) * 100% + (var(--hp) - 1) * var(--hh) / 2) calc(100% - var(--hy))}
+.in .hl,.on .hl,.rm .hl,.rc:not(.js) .hl{--hp:1}
 .pay .lede{margin-top:20px;max-width:26em}
 .thread{display:flex;flex-direction:column;gap:3px;min-width:0}
 .thread .msg{max-width:100%}
@@ -941,8 +957,9 @@ svg.mk{display:block;flex:none;overflow:visible}
 /* the title: 20pt Bold, on one line where it fits, else two balanced lines; each line gets its own underline, drawn
    in once the card is in view (Small patterns › Highlight word, second use) */
 .ht{margin:14px 16px 0;font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.4px;text-wrap:balance}
-.hlw{color:var(--redt);background:url(@img:stroke) no-repeat 0 100%/0% 7px;padding-bottom:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size 700ms var(--bounce) 500ms}
-.in .hlw,.rm .hlw,.rc:not(.js) .hlw{background-size:100% 7px}
+/* Heading to's event name: the highlight's second use, 8pt on the 20pt title, as the app draws it. */
+.hlw{--hh:8px;--hy:3px;--hx:2px}
+.in .hlw,.rm .hlw,.rc:not(.js) .hlw{--hp:1}
 /* the day line, led by the event's mark, pinned to the card's foot so a row of cards lines up */
 .hc{margin:auto 16px 0;padding-top:6px;display:flex;align-items:flex-start;gap:7px;font-size:13px;line-height:18px;color:var(--mut)}
 .hc svg{width:16px;height:16px;margin-top:1px;color:var(--mut)}
@@ -1008,8 +1025,9 @@ svg.mk{display:block;flex:none;overflow:visible}
 .duc .dc .ph{width:112px;height:74px}
 .duc .dc .n{font-size:26px;line-height:29px;letter-spacing:-.7px}
 .duc .du-d{margin:2px 0}
-.ties{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ties span{height:58px;border-radius:16px;background:rgba(236,235,255,.1);display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;line-height:16px;font-weight:600;text-align:left}
+.ties{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ties span{padding:8px 10px;border-radius:16px;background:rgba(236,235,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.ties b{font-size:15px;line-height:20px;font-weight:500}
 .ties svg{width:26px;height:18px;color:var(--ink);flex:none}
 .scr.play.st2 .chipL{animation:pop 520ms var(--bounce) both}
 @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
@@ -1035,19 +1053,35 @@ svg.mk{display:block;flex:none;overflow:visible}
 .wt .ask-n .pfs{margin-top:2px}
 
 .scr.play.st3 .mlrows .prow.new .sc{animation:pop 420ms var(--bounce) 2600ms both}
-.lcard{position:absolute;left:10px;right:10px;bottom:28px;padding:16px 16px 10px}
-.lc-top{display:flex;align-items:center;gap:10px}
-.lc-top .lm svg{width:44px;height:30px;color:var(--red)}
-.ls{font-size:40px;line-height:42px;font-weight:500;letter-spacing:-1.4px;color:var(--redt);font-variant-numeric:tabular-nums}
-.lw2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-left:4px}
-.lw2 b{font-size:16px;line-height:20px;font-weight:700}
-.lw2 i{font-style:normal;font-size:13px;line-height:17px;color:var(--mut)}
-.lw2 u{color:var(--redt);text-decoration:none;font-weight:600}
-.lc-top .cx{align-self:flex-start;width:30px;height:30px;border-radius:50%;background:rgba(236,235,255,.12);display:grid;place-items:center}
+.lcard{position:absolute;left:10px;right:10px;bottom:28px;padding:16px 16px 14px}
+/* the landing card's top row (ReccoStack Landing): the answer's mark (36pt in a 52x36 slot), the score in display
+   (40/44 Bold) with its pencil 3pt off, Done's line led by the place's name (the page behind isn't the place), close */
+.lc-top{display:flex;align-items:center;gap:12px}
+.lc-top .lmk{width:52px;height:36px;display:grid;place-items:center;flex:none}
+.lc-top .lmk svg{width:52px;height:36px;color:var(--red)}
+.ls{font-size:40px;line-height:44px;font-weight:700;letter-spacing:-1.2px;color:var(--redt);font-variant-numeric:tabular-nums}
+.lw2{flex:1;min-width:0;display:flex;flex-direction:column;padding-left:2px}
+.lw2 b{font-size:16px;line-height:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lw2 i{font-style:normal;font-size:15px;line-height:20px;font-weight:500}
+.lc-top .cx{align-self:flex-start;width:32px;height:32px;border-radius:50%;background:rgba(236,235,255,.1);display:grid;place-items:center;flex:none}
 .lc-top .cx svg{width:13px;height:13px}
-.lnote{margin-top:12px;font-size:15px;line-height:20px;font-weight:600;color:var(--redt)}
-.lg{margin-top:12px;padding-top:12px;border-top:1px solid rgba(236,235,255,.08)}
-.lgh{font-size:16px;line-height:20px;font-weight:700}
+.lpen{align-self:flex-start;margin:8px 0 0 -9px}
+.lpen svg{width:12px;height:12px;display:block}
+.lrk{margin-top:8px;font-size:15px;line-height:20px;color:var(--mut)}
+.lrk .lov{color:var(--redt)}
+.lrk u{color:var(--redt);text-decoration:none;font-weight:600}
+.lloc{margin-top:2px;font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpa{margin-top:12px;display:flex;align-items:center;gap:12px;font-size:15px;line-height:20px;font-weight:600;color:var(--redt)}
+.lpa-c{width:52px;height:52px;border-radius:50%;background:rgba(236,235,255,.1);display:grid;place-items:center;flex:none}
+.lpa-c svg{width:24px;height:24px}
+.lnote{margin-top:6px;min-height:32px;display:flex;align-items:center;font-size:15px;line-height:20px;font-weight:600;color:var(--redt)}
+.lg{margin:10px -16px 0;padding:12px 16px 0;border-top:1px solid rgba(236,235,255,.08)}
+.lgh{font-size:17px;line-height:22px;font-weight:700}
+/* under the guesses, as the app's Guesses: See more (it grows the card) and Share, 48pt frost pills */
+.lgb{margin-top:10px;display:flex;gap:8px}
+.lgb span{height:48px;border-radius:24px;background:rgba(236,235,255,.1);display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;line-height:20px;font-weight:600}
+.lgm{flex:1}.lgs{width:104px;flex:none}
+.lgm svg{width:16px;height:16px}
 .gs{display:flex;align-items:center;gap:8px;height:60px}
 .gs .mw svg{width:22px;height:22px}
 .gs .tx{flex:1;min-width:0;padding-left:2px}
@@ -1059,6 +1093,8 @@ svg.mk{display:block;flex:none;overflow:visible}
 .g3 svg{width:22px;height:15px}
 .g3 svg:nth-child(1){color:var(--red)}.g3 svg:nth-child(2){color:var(--gold)}.g3 svg:nth-child(3){color:var(--slate)}
 .scr.play.st3 .lcard{animation:rise 620ms var(--glide) 1400ms both}
+/* the answer's mark pops in as the card lands (Motion: Place recommended) */
+.scr.play.st3 .lmk svg{animation:pop 480ms var(--bounce) 1900ms both}
 @keyframes rise{from{transform:translateY(110%)}to{transform:none}}
 .scr.play.st3 .gs{animation:deal 420ms var(--bounce) both}
 .scr.play.st3 .gs:nth-child(2){animation-delay:2300ms}.scr.play.st3 .gs:nth-child(3){animation-delay:2380ms}.scr.play.st3 .gs:nth-child(4){animation-delay:2460ms}
@@ -1068,13 +1104,26 @@ svg.mk{display:block;flex:none;overflow:visible}
 .wt{margin-top:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:72px;align-items:center}
 .wt .phone{--z:.7436;justify-self:center}
 .wt-t{display:flex;flex-direction:column;align-items:flex-start;gap:20px;max-width:520px}
-.wt-face svg{width:72px;height:72px;display:block}
-.crowd .pr{transform-box:fill-box;transform-origin:50% 50%;animation:crowd 8s var(--bounce) infinite}
-.crowd .p1{animation-delay:.14s}.crowd .p2{animation-delay:.28s}
-.crowd .pu{transform-box:view-box;animation:look 8s var(--glide) infinite}
-@keyframes crowd{0%{transform:scale(0)}6%,88%{transform:scale(1)}94%,100%{transform:scale(0)}}
-@keyframes look{0%,30%{transform:none}36%,58%{transform:translateX(34px)}64%,100%{transform:none}}
-.rm .crowd .pr,.rm .crowd .pu{animation:none}
+/* Where to?'s face (CrowdEyes): a navy-800 circle; each pair pops in, chatters, looks, pops out on the app's 8s loop.
+   With Reduce Motion they rest: all in, at their own tilt, looking ahead. */
+.crowd{position:relative;display:block;width:72px;height:72px;border-radius:50%;background:#1D2040;overflow:hidden}
+.crowd .cp{position:absolute;transform-origin:50% 50%}
+.crowd .cp svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes crT0{0%{transform:translate(4.5px,3px) rotate(-10deg) scale(0.2)} 3%{transform:translate(4.5px,3px) rotate(-10deg) scale(0.2)} 7%{transform:translate(1.5px,1.5px) rotate(-18deg) scale(1.2)} 11%{transform:translate(0px,0px) rotate(-6deg) scale(1)} 14%{transform:translate(0px,0px) rotate(-10deg) scale(1)} 30%{transform:translate(0px,0px) rotate(-10deg) scale(1)} 33%{transform:translate(0px,-3px) rotate(-15deg) scale(1)} 36%{transform:translate(0px,0px) rotate(-10deg) scale(1)} 43%{transform:translate(0px,0px) rotate(-10deg) scale(1)} 45%{transform:translate(0px,-2.25px) rotate(-5deg) scale(1)} 48%{transform:translate(0px,0px) rotate(-10deg) scale(1)} 63%{transform:translate(0px,0px) rotate(-10deg) scale(1)} 67%{transform:translate(0px,-3.75px) rotate(-10deg) scale(1)} 71%{transform:translate(0px,0px) rotate(-10deg) scale(1)} 88%{transform:translate(0px,0px) rotate(-10deg) scale(1)} 92%{transform:translate(0px,0px) rotate(-10deg) scale(0.2)} 100%{transform:translate(0px,0px) rotate(-10deg) scale(0.2)}}
+@keyframes crO0{0%{opacity:0} 3%{opacity:0} 7%{opacity:1} 88%{opacity:1} 92%{opacity:0} 100%{opacity:0}}
+@keyframes crL0{0%{transform:translate(0px,0px)} 30%{transform:translate(0px,0px)} 33%{transform:translate(70px,0px)} 40%{transform:translate(70px,0px)} 44%{transform:translate(55px,40px)} 54%{transform:translate(55px,40px)} 58%{transform:translate(0px,0px)} 61%{transform:translate(0px,0px)} 64%{transform:translate(60px,-30px)} 80%{transform:translate(60px,-30px)} 84%{transform:translate(0px,0px)} 100%{transform:translate(0px,0px)}}
+.crowd .cp0{left:12px;top:19.5px;width:19.5px;height:13.691px;transform:rotate(-10deg)}
+.crowd .cp0{animation:crT0 8s var(--bounce) infinite,crO0 8s var(--bounce) infinite}.crowd .cp0 .cl{animation:crL0 8s cubic-bezier(.42,0,.58,1) infinite}
+@keyframes crT1{0%{transform:translate(-3px,3px) rotate(7deg) scale(0.2)} 12%{transform:translate(-3px,3px) rotate(7deg) scale(0.2)} 16%{transform:translate(-1.5px,1.5px) rotate(15deg) scale(1.2)} 20%{transform:translate(0px,0px) rotate(3deg) scale(1)} 23%{transform:translate(0px,0px) rotate(7deg) scale(1)} 37%{transform:translate(0px,0px) rotate(7deg) scale(1)} 40%{transform:translate(0px,-3px) rotate(12deg) scale(1)} 43%{transform:translate(0px,0px) rotate(7deg) scale(1)} 50%{transform:translate(0px,0px) rotate(7deg) scale(1)} 52%{transform:translate(0px,-2.25px) rotate(2deg) scale(1)} 55%{transform:translate(0px,0px) rotate(7deg) scale(1)} 63%{transform:translate(0px,0px) rotate(7deg) scale(1)} 67%{transform:translate(0px,-3.75px) rotate(7deg) scale(1)} 71%{transform:translate(0px,0px) rotate(7deg) scale(1)} 85%{transform:translate(0px,0px) rotate(7deg) scale(1)} 89%{transform:translate(0px,0px) rotate(7deg) scale(0.2)} 100%{transform:translate(0px,0px) rotate(7deg) scale(0.2)}}
+@keyframes crO1{0%{opacity:0} 12%{opacity:0} 16%{opacity:1} 85%{opacity:1} 89%{opacity:0} 100%{opacity:0}}
+@keyframes crL1{0%{transform:translate(0px,0px)} 32%{transform:translate(0px,0px)} 35%{transform:translate(-65px,0px)} 42%{transform:translate(-65px,0px)} 47%{transform:translate(-50px,35px)} 55%{transform:translate(-50px,35px)} 58%{transform:translate(0px,-0px)} 61%{transform:translate(0px,0px)} 64%{transform:translate(60px,-30px)} 80%{transform:translate(60px,-30px)} 84%{transform:translate(0px,0px)} 100%{transform:translate(0px,0px)}}
+.crowd .cp1{left:37.5px;top:16.5px;width:24px;height:16.851px;transform:rotate(7deg)}
+.crowd .cp1{animation:crT1 8s var(--bounce) infinite,crO1 8s var(--bounce) infinite}.crowd .cp1 .cl{animation:crL1 8s cubic-bezier(.42,0,.58,1) infinite}
+@keyframes crT2{0%{transform:translate(0px,-3px) rotate(-4deg) scale(0.2)} 19%{transform:translate(0px,-3px) rotate(-4deg) scale(0.2)} 23%{transform:translate(0px,-1.5px) rotate(-12deg) scale(1.22)} 27%{transform:translate(0px,0px) rotate(1deg) scale(1)} 30%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 46%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 49%{transform:translate(0px,-3px) rotate(-9deg) scale(1)} 52%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 54%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 57%{transform:translate(0px,-2.25px) rotate(1deg) scale(1)} 60%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 63%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 67%{transform:translate(0px,-3.75px) rotate(-4deg) scale(1)} 71%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 82%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 86%{transform:translate(0px,0px) rotate(-4deg) scale(0.2)} 100%{transform:translate(0px,0px) rotate(-4deg) scale(0.2)}}
+@keyframes crO2{0%{opacity:0} 19%{opacity:0} 23%{opacity:1} 82%{opacity:1} 86%{opacity:0} 100%{opacity:0}}
+@keyframes crL2{0%{transform:translate(0px,0px)} 33%{transform:translate(0px,0px)} 37%{transform:translate(-55px,-35px)} 44%{transform:translate(-55px,-35px)} 48%{transform:translate(50px,-35px)} 55%{transform:translate(50px,-35px)} 58%{transform:translate(0px,0px)} 61%{transform:translate(0px,0px)} 64%{transform:translate(60px,-30px)} 80%{transform:translate(60px,-30px)} 84%{transform:translate(0px,0px)} 100%{transform:translate(0px,0px)}}
+.crowd .cp2{left:19.5px;top:37.5px;width:28.5px;height:20.011px;transform:rotate(-4deg)}
+.crowd .cp2{animation:crT2 8s var(--bounce) infinite,crO2 8s var(--bounce) infinite}.crowd .cp2 .cl{animation:crL2 8s cubic-bezier(.42,0,.58,1) infinite}
 .wt .ask-n .peek.li{width:20px;height:14px;color:#C4C6E3;--bgp:var(--n950)}
 .wss{position:absolute;inset:0}
 .wss .scr{opacity:0;transition:opacity 420ms var(--glide)}
@@ -1122,9 +1171,11 @@ svg.mk{display:block;flex:none;overflow:visible}
 .wt2 .dc .ph{width:132px;height:88px}
 .wt2 .dc .lb,.wt2 .dc.nw .lb{color:var(--mut)}
 .wt2 .dc .n{max-width:100%;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.wt2 .ties{margin:10px 20px 0}
+.wtie{margin:8px 20px 0;height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+.wtie svg{width:22px;height:15px;color:var(--ink)}
+.wtie b{font-size:16px;line-height:20px;font-weight:600}
 /* on a screen the two ways out are navy-800 tiles; on the stack's glass, glass's own 10% ink */
-.wt2 .ties span{background:var(--n800)}
+
 .scr.on.wt2 .dc.nw{animation:din 620ms var(--bounce) 80ms both}
 .scr.on.wt2 .dc.ol{animation:dinb 620ms var(--bounce) 170ms both}
 .scr.on.wt2 .du-d svg{animation:lookud 2.4s ease-in-out 400ms 1 both}
@@ -1208,3 +1259,107 @@ svg.mk{display:block;flex:none;overflow:visible}
   .land .fs .f:nth-child(n+4){display:none}
   .wt{margin-top:90px}
 }
+
+/* ---------- Ask's Map mode (AskMapMode, 8 Dec): the answer's places on the app's own map, over the thread ---------- */
+.amap{position:absolute;inset:0;opacity:0;pointer-events:none;background:#14162E;transition:opacity 220ms linear}
+.ascr2.mapon .amap{opacity:1;transition:opacity 380ms var(--glide)}
+/* The + search keeps its share mark top right, over the map (chat.tsx: the map sits under it). */
+.ascr2 .th-top{z-index:1}
+.am-img{position:absolute;left:0;top:0;width:390px;height:844px;display:block}
+/* Navy under the header, then a 32pt eased (smoothstep) fade; behind the cards, the map runs on to 30pt over them and
+   fades out over 100pt, solid by the creator's line (AskMapMode's Fade stops: 1, .84, .5, .16, 0). */
+.am-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0B0C1E 98px,rgba(11,12,30,.84) 106px,rgba(11,12,30,.5) 114px,rgba(11,12,30,.16) 122px,rgba(11,12,30,0) 130px,
+  rgba(11,12,30,0) 514px,rgba(11,12,30,.16) 539px,rgba(11,12,30,.5) 564px,rgba(11,12,30,.84) 589px,#0B0C1E 614px)}
+.amap>.sbar,.am-head{position:relative}
+.am-head{height:44px;display:flex;align-items:center;gap:4px;padding:0 58px 0 8px}
+.am-bk{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.am-bk svg{width:24px;height:24px;color:var(--ink)}
+.am-t{flex:1;min-width:0;font-size:17px;line-height:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-n{margin-left:8px;font-size:13px;line-height:18px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The credit sits 4pt under the clear part of the map (AskMap: pad.top + 4, the header + 32 + 4). */
+.am-attr{position:absolute;left:20px;top:134px;font-size:11px;line-height:14px;font-weight:500;color:var(--fnt);text-shadow:0 0 3px #0B0C1E}
+/* Pins: a dot in its verdict's colour on a navy disc with its score beside it; the chosen place is its creator's face,
+   ringed in that colour and raised. Places under the face show as +N on its top corner.
+   Opening, the face pops and the dots land best first, 30ms apart, their scores fading in after (AskMap's popIn,
+   fadeAt). On the swipe, the face just left shrinks back as its dot pops in again (shrinkOut), and the new face pops. */
+.am-pins{position:absolute;inset:0}
+.am-s1,.ascr2.msel .am-s0 .am-dot,.ascr2.msel .am-s0 .am-sc{visibility:hidden}
+.ascr2.msel .am-s1{visibility:visible}
+.am-dot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#0B0C1E;box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.am-dot::after{content:'';position:absolute;inset:2px;border-radius:50%;background:var(--hu)}
+.am-face{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:17px;background:#0B0C1E;display:grid;place-items:center;box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.am-face::before{content:'';position:absolute;inset:2px;border-radius:15px;background:var(--hu)}
+.am-face .f{position:relative;width:44px;height:44px;border-radius:12px;display:block;object-fit:cover;background:var(--n800)}
+.am-more{position:absolute;right:-6px;top:-3px;min-width:18px;height:16px;padding:0 4px;border-radius:8px;background:var(--ink);color:#0B0C1E;box-shadow:0 0 0 2px #0B0C1E;
+  font-size:11px;line-height:16px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.am-sc{position:absolute;transform:translateY(-50%);font-size:15px;line-height:19px;font-weight:500;letter-spacing:-.2px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  text-shadow:0 0 3px #0B0C1E,0 0 3px #0B0C1E}
+.am-sc.l{transform:translate(-100%,-50%)}
+.am-sc.big{font-size:19px;line-height:23px;letter-spacing:-.3px}
+.ascr2.mapon .am-s0 .am-face{animation:ampop 520ms both}
+.ascr2.mapon .am-s0 .am-dot{animation:ampop 520ms var(--d,0ms) both}
+.ascr2.mapon .am-s0 .am-sc{animation:amfade 240ms calc(var(--d,0ms) + 120ms) both}
+.ascr2.msel .am-s0 .am-face{animation:amshrink 260ms var(--glide) both}
+.ascr2.msel .am-s1 .am-face{animation:ampop 520ms both}
+.ascr2.msel .am-s1 .am-sc.big{animation:amfade 240ms 120ms both}
+.ascr2.msel .am-s1 .am-dot.was{animation:ampop 520ms 120ms both}
+.ascr2.msel .am-s1 .am-sc.was{animation:amfade 240ms 240ms both}
+@keyframes ampop{0%{opacity:0;transform:scale(.4);animation-timing-function:var(--bounce)}60%{opacity:1;transform:scale(1.08);animation-timing-function:var(--bounce)}100%{opacity:1;transform:none}}
+@keyframes amshrink{from{opacity:1;transform:none}to{opacity:0;transform:scale(.3)}}
+@keyframes amfade{from{opacity:0}to{opacity:1}}
+/* The cards: no box (Simon, 8 Dec), straight on the map's faded foot, snapping to the margin with the next peeking 24pt
+   at 40%; the one you've passed goes out of sight. Their opacity follows the row as it moves. */
+.am-cards{position:absolute;left:0;right:0;bottom:150px;height:150px;overflow:hidden}
+.am-rail{display:flex;gap:12px;padding-left:20px;transition:transform 520ms var(--glide)}
+.ascr2.mapon .am-cards{animation:amup 380ms var(--glide) both}
+@keyframes amup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.ascr2.msel .am-rail{transform:translateX(-346px)}
+.am-card{flex:none;width:334px;display:flex;flex-direction:column;gap:10px;transition:opacity 520ms var(--glide)}
+.am-card.c1,.am-card.c2{opacity:.4}
+.ascr2.msel .am-card.c0{opacity:0}.ascr2.msel .am-card.c1{opacity:1}
+.am-top{display:flex;gap:12px}
+.am-st{position:relative;width:64px;height:96px;border-radius:14px;overflow:hidden;flex:none;background:var(--n800);display:grid;place-items:center}
+.am-st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.am-st i{position:relative;width:28px;height:28px;border-radius:50%;background:rgba(11,12,30,.72);display:grid;place-items:center}
+.am-st i svg{width:12px;height:12px;margin-left:1px}
+.am-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:2px}
+/* Words over the map keep the map labels' 3pt navy halo. */
+.am-nm{display:flex;align-items:baseline;gap:10px}
+.am-nm b{flex:1;min-width:0;font-size:17px;line-height:22px;font-weight:500;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 3px #0B0C1E}
+.am-nm .sc{font-size:19px;line-height:22px;letter-spacing:-.3px;text-shadow:0 0 3px #0B0C1E}
+.am-mt{font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 3px #0B0C1E}
+.am-by{margin-top:4px;display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;text-shadow:0 0 3px #0B0C1E}
+.am-by .f{width:20px;height:20px;border-radius:6px;flex:none}
+.am-bt{display:flex;gap:8px}
+.am-w,.am-r{flex:1;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;line-height:20px;font-weight:500}
+.am-w{background:rgba(236,235,255,.1)}
+.am-w svg{width:18px;height:18px}
+.am-r{background:var(--ink);color:#0B0C1E}
+.am-chips{position:absolute;left:0;right:0;bottom:94px;height:44px;display:flex;align-items:center;gap:8px;padding:0 20px;overflow:hidden}
+.mapp.press,.am-bk.press{animation:vtap 300ms var(--snap)}
+
+/* ---------- iOS's dark keyboard under Ask's box while the question is typed ---------- */
+.kb{position:absolute;left:0;right:0;bottom:0;height:300px;padding:8px 3px 0;background:rgba(43,43,47,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  transform:translateY(100%);transition:transform 300ms cubic-bezier(.2,.8,.2,1)}
+.ascr2.kbon .kb{transform:none}
+.ascr2 .cbox{transition:transform 300ms cubic-bezier(.2,.8,.2,1),background 180ms linear}
+.ascr2.kbon .cbox{transform:translateY(-278px)}
+.kb-r{display:flex;justify-content:center;gap:6px;height:42px;margin-bottom:12px}
+.kb .k{width:33px;height:42px;border-radius:5px;background:#626268;box-shadow:0 1px 0 rgba(0,0,0,.45);display:grid;place-items:center;
+  font-size:22px;line-height:1;font-weight:400;color:#fff;text-transform:none;transition:background 60ms linear}
+.kb.caps .k:not(.fn):not(.sp){text-transform:uppercase}
+.kb .k.fn{background:#3E3E44}
+.kb .k.kdn{background:#8A8A92;transition:none}
+.kb .r3 .k.fn{width:44px}
+.kb .r3 .shf{margin-right:9px}.kb .r3 .dl{margin-left:9px}
+.kb.caps .shf{background:#ECEBFF;color:#0B0C1E}
+.kb .k svg{width:22px;height:22px}
+.kb .r4 .k{font-size:16px}
+.kb .r4 .n,.kb .r4 .rt{width:88px}
+.kb .r4 .sp{flex:1;max-width:none}
+/* the box asks with returnKeyType search (SearchOverlay) and no enablesReturnKeyAutomatically, so iOS draws its
+   return key blue from the moment the keyboard is up */
+.kb .k.fn.rt{background:#0A84FF}
+.kb .k.fn.rt.kdn{background:#8A8A92}
+.kb-f{display:flex;justify-content:space-between;padding:6px 22px 0;color:#C8C8CE}
+.kb-f svg{width:26px;height:26px}
