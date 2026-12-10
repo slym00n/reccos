@@ -39,6 +39,8 @@
   .handle { font-weight: 500; font-size: 17px; display: flex; align-items: center; gap: 6px; }
   .meta { color: var(--muted); font-size: 13px; line-height: 18px; margin-top: 2px; }
   .meta a { color: var(--muted); }
+  .site-links { margin-top: 28px; }
+  .site-links a { color: var(--muted); text-underline-offset: 3px; }
   .ones { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 28px; }
   .one { position: relative; border-radius: 22px; overflow: hidden; background: var(--n900); }
   .one .ph { aspect-ratio: 4 / 3; position: relative; overflow: hidden; }
@@ -417,7 +419,7 @@ async function main() {
   const pid = placeId();
   if (pid) return placePage(app, pid);
   const name = username();
-  if (!name) { app.innerHTML = `<div class="center"><div><div class="lockup" style="justify-content:center">${wordmark()}</div><p class="note">Recommend where you eat and drink in Melbourne, then share one link.</p></div></div>`; return; }
+  if (!name) { app.innerHTML = `<div class="center"><div><div class="lockup" style="justify-content:center">${wordmark()}</div><p class="note">Recommend where you eat and drink in Melbourne, then share one link.</p><p class="note site-links"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a> · <a href="/support/">Help</a></p></div></div>`; return; }
   const [p] = await q(`profiles?select=id,username,display_name,instagram,tiktok,tint,avatar_path,is_creator,creator_verified_at,creator_focus&username=eq.${encodeURIComponent(name.toLowerCase())}`);
   if (!p) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find @${esc(name)}</h2><p class="note">The username may have changed.</p></div></div>`; return; }
   const V = 'venue:venues(id,name,category,suburb,price_tier,splurge,price_known,cuisine,address,address_note,postcode,locality,hours,phone,instagram,website,booking_url,lat,lng,google_place_id,status,status_label,venue_photos(storage_path,sort,credit,credit_required),venue_locations(count))';
