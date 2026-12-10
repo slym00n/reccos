@@ -22,6 +22,56 @@
             "comment": "Test pages"
           },
           {
+            "/": "/terms",
+            "exclude": true,
+            "comment": "Terms of Use stays on the web"
+          },
+          {
+            "/": "/terms/*",
+            "exclude": true,
+            "comment": "Terms of Use stays on the web"
+          },
+          {
+            "/": "/privacy",
+            "exclude": true,
+            "comment": "Privacy Policy stays on the web"
+          },
+          {
+            "/": "/privacy/*",
+            "exclude": true,
+            "comment": "Privacy Policy stays on the web"
+          },
+          {
+            "/": "/guidelines",
+            "exclude": true,
+            "comment": "Community Guidelines stays on the web"
+          },
+          {
+            "/": "/guidelines/*",
+            "exclude": true,
+            "comment": "Community Guidelines stays on the web"
+          },
+          {
+            "/": "/support",
+            "exclude": true,
+            "comment": "Help stays on the web"
+          },
+          {
+            "/": "/support/*",
+            "exclude": true,
+            "comment": "Help stays on the web"
+          },
+          {
+            "/": "/help",
+            "exclude": true,
+            "comment": "Help (goes to /support/) stays on the web"
+          },
+          {
+            "/": "/help/*",
+            "exclude": true,
+            "comment": "Help (goes to /support/) stays on the web"
+          },
+          {
             "/": "/.well-known/*",
             "exclude": true,
             "comment": "This file"
