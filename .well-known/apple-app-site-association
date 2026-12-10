@@ -1,0 +1,32 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "Q953C8VQND.app.reccos.ios"
+        ],
+        "components": [
+          {
+            "/": "/join/*",
+            "exclude": true,
+            "comment": "The invite page stays on the web: it notes the visit for Who sent you?"
+          },
+          {
+            "/": "/",
+            "?": {
+              "u": "?*"
+            },
+            "comment": "Someone's reccos: /?u=<username>[&from=<sharer>]"
+          },
+          {
+            "/": "/",
+            "?": {
+              "p": "?*"
+            },
+            "comment": "A shared place: /?p=<venue id>[&from=<sharer>]"
+          }
+        ]
+      }
+    ]
+  }
+}
