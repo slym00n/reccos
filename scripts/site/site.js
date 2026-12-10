@@ -63,8 +63,10 @@ class Component extends DCLogic {
     const d = this.launch();
     this.hero(d);
     this.sort(d + 1500);
-    this.ask();
+    this.ask2();
     this.steps();
+    this.whereto();
+    this.spin();
     this.thread();
     this.strip();
     this.rail();
@@ -267,6 +269,143 @@ class Component extends DCLogic {
       if (vis && !started) { started = true; loop(); }
     }), { threshold: 0.35 });
     if (o && host) o.observe(host); else { vis = true; started = true; loop(); }
+  }
+
+  // Plays a loop only while its section is on screen (always, on the canvas). run(next) plays once and calls next.
+  onview(host, run, gap) {
+    if (!host) return;
+    let vis = this.cv, started = false, busy = false;
+    const loop = () => {
+      if (!vis || document.hidden) { this.later(loop, 800); return; }
+      busy = true;
+      run(() => { busy = false; this.later(loop, gap); });
+    };
+    const o = this.cv ? null : this.io((es) => es.forEach((en) => {
+      vis = en.isIntersecting;
+      if (vis && !started) { started = true; loop(); }
+    }), { threshold: 0.35 });
+    if (o) o.observe(host); else { vis = true; started = true; loop(); }
+  }
+
+  // Or just ask, as the app does it now: the request types into the box, the question rises, the answer and a rail
+  // of the foodies' videos follow; a follow-up chip asks what to order; then the first video opens in the player.
+  ask2() {
+    const s = this.$('.ascr2');
+    if (!s) return;
+    const ty = s.querySelector('.cbox .ty'), ph = s.querySelector('.cbox .ph'), box = s.querySelector('.cbox');
+    const full = ty.getAttribute('data-q') || '';
+    const all = ['b1', 'b2', 'b3', 'b4', 'b5'];
+    // Reduce Motion: the first answer at rest, with its videos and the follow-ups under it.
+    if (this.rm) { ['b1', 'b2', 'b3'].forEach((c) => s.classList.add(c)); ph.textContent = 'Ask a follow-up'; return; }
+    const t1 = s.querySelector('.t1'), chip = s.querySelector('.qc.go'), first = s.querySelector('.vtl.first');
+    const vp = s.querySelector('.vp');
+    const rail = vp && vp.querySelector('.vr');
+    const cards = vp ? this.$$('.vc', vp) : [], metas = vp ? this.$$('.vm', vp) : [], dots = vp ? this.$$('.vd i', vp) : [];
+    const show = (i, now) => {
+      if (!rail) return;
+      if (now) rail.classList.add('nt');
+      rail.style.translate = (-i * 314) + 'px 0';
+      cards.forEach((c, k) => { c.classList.remove('live'); if (k === i) { void c.offsetWidth; c.classList.add('live'); } });
+      metas.forEach((m, k) => m.classList.toggle('on', k === i));
+      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+      if (now) { void rail.offsetWidth; rail.classList.remove('nt'); }
+    };
+    const type = (text, done) => {
+      let i = 0;
+      ph.style.opacity = '0';
+      const step = () => {
+        if (i <= text.length) { ty.textContent = text.slice(0, i); i += 1; this.later(step, 34 + Math.random() * 46); }
+        else this.later(done, 360);
+      };
+      step();
+    };
+    const run = (next) => {
+      all.forEach((c) => s.classList.remove(c));
+      if (vp) vp.classList.remove('open');
+      ty.textContent = '';
+      ph.textContent = 'Search places, or just ask';
+      ph.style.opacity = '';
+      this.later(() => type(full, () => {
+        ty.textContent = '';
+        ph.textContent = 'Ask a follow-up';
+        ph.style.opacity = '';
+        s.classList.add('b1');
+        this.later(() => s.classList.add('b2'), 700);
+        this.later(() => s.classList.add('b3'), 1500);
+        // The follow-up: its chip is tapped, the first turn moves up and steps back, the new answer lands.
+        this.later(() => { if (chip) chip.classList.add('press'); }, 4600);
+        this.later(() => {
+          if (chip) chip.classList.remove('press');
+          const h = t1 ? t1.offsetHeight : 460;
+          s.style.setProperty('--up', Math.max(0, h - 40) + 'px');
+          s.classList.add('b4');
+        }, 4900);
+        this.later(() => s.classList.add('b5'), 5300);
+        // Back down to the rail, and the first video opens in the player, swiping through every foodie's video.
+        this.later(() => { s.classList.remove('b4', 'b5'); }, 9300);
+        this.later(() => { if (first) first.classList.add('press'); }, 10100);
+        this.later(() => { if (first) first.classList.remove('press'); if (vp) { show(0, true); vp.classList.add('open'); } }, 10400);
+        const STEP = 2400;
+        for (let i = 1; i < cards.length; i++) this.later(() => show(i), 10400 + STEP * i);
+        const end = 10400 + STEP * Math.max(1, cards.length);
+        this.later(() => { if (vp) vp.classList.remove('open'); }, end);
+        this.later(next, end + 1600);
+      }), 500);
+    };
+    this.onview(this.$('.ask'), run, 1200);
+  }
+
+  // Where to?: the phone is passed to Julie, she makes a blind call, then the reveal says whose pick it was.
+  whereto() {
+    const w = this.$('.wt');
+    if (!w) return;
+    const scrs = this.$$('.wss .scr', w);
+    if (!scrs.length) return;
+    if (this.rm) { scrs[scrs.length - 1].classList.add('on'); return; }
+    const run = (next) => {
+      const show = (i) => scrs.forEach((s, k) => s.classList.toggle('on', k === i));
+      show(0);
+      this.later(() => show(1), 3600);
+      this.later(() => show(2), 7600);
+      this.later(next, 12600);
+    };
+    this.onview(w, run, 0);
+  }
+
+  // A Guide's Pick one for me: the reel spins through its places and lands on one, as Spin it does.
+  spin() {
+    const g = this.$('[data-spin]');
+    if (!g) return;
+    const box = g.querySelector('.spin'), ol = g.querySelector('.reel ol'), lands = this.$$('.land', g), btn = g.querySelector('.spinb');
+    if (!box || !ol || !lands.length) return;
+    const items = this.$$('li', ol);
+    let at = -1, busy = false;
+    const land = (i) => { lands.forEach((l, k) => l.classList.toggle('on', k === i)); };
+    if (this.rm) { land(0); return; }
+    const go = () => {
+      if (busy) return;
+      busy = true;
+      const pick = (at + 1) % lands.length;
+      const target = parseInt(lands[pick].getAttribute('data-i'), 10) || 0;
+      lands.forEach((l) => l.classList.remove('on'));
+      box.classList.add('spinning');
+      // Two times round the reel, then on to the pick: fast, slowing into place.
+      const n = items.length, rows = n * 2 + target;
+      const clone = () => { while (ol.children.length < n * 3) items.forEach((li) => ol.appendChild(li.cloneNode(true))); };
+      clone();
+      ol.style.transition = 'none';
+      ol.style.transform = 'translateY(0)';
+      void ol.offsetWidth;
+      ol.style.transition = 'transform 1700ms cubic-bezier(.12,.62,.18,1)';
+      ol.style.transform = 'translateY(' + (-rows * 96) + 'px)';
+      this.later(() => { box.classList.remove('spinning'); at = pick; land(pick); busy = false; }, 1750);
+    };
+    this.on(btn, 'click', go);
+    let seen = false;
+    const o = this.cv ? null : this.io((es) => es.forEach((en) => { if (en.isIntersecting && !seen) { seen = true; this.later(go, 400); } }), { threshold: 0.5 });
+    if (o) o.observe(g); else this.later(go, 800);
+    // On the canvas it spins again every few seconds.
+    if (this.cv) { const again = () => { go(); this.later(again, 5200); }; this.later(again, 5200); }
   }
 
   // My reccos: three steps beside a pinned phone. Wide windows follow the scroll; narrow ones, and the canvas,

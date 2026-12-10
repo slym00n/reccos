@@ -68,7 +68,25 @@ def load():
     locals_ = {r['venue_id']: r for r in get('venue_locals?select=venue_id,n,score&order=venue_id')}
     reviews = get('creator_reviews?select=user_id,venue_id&order=user_id,venue_id')
 
-    want = {r['venue_id'] for r in reccos} | {o['venue_id'] for o in opened}
+    # Each creator's videos, newest first: the still and the loop behind a review (video-previews/<id>/).
+    vids = get('creator_videos?select=user_id,venue_id,video_id,posted_at,preview_at&preview_at=not.is.null'
+               '&order=posted_at.desc.nullslast,video_id')
+    # Guides: creators' own and the consensus ones (no user), with their places in order.
+    guides = [g for g in get('guides?select=id,user_id,kicker,title,kind,video_id,theme,sources,removed_at,position&order=id')
+              if not g['removed_at']]
+    gplaces = get('guide_places?select=guide_id,venue_id,position&order=guide_id,position')
+    # Heading to: the big events showing on Discover now, and On this week's list for when there are none.
+    try:
+        heading = get('rpc/heading_to?order=starts_at')
+    except Exception:
+        heading = []
+    try:
+        whats_on = get('rpc/whats_on_list?p_days=7&order=next_at')
+    except Exception:
+        whats_on = []
+
+    want = ({r['venue_id'] for r in reccos} | {o['venue_id'] for o in opened} | {p['venue_id'] for p in gplaces}
+            | {pl['v'] for h in heading for sec in h.get('sections') or [] for pl in sec.get('places') or []})
     venues = {}
     wl = sorted(want)
     for k in range(0, len(wl), 150):
@@ -93,6 +111,15 @@ def load():
             'top': {c: [{'venue': r['venue_id'], 'score': r['score']} for r in v] for c, v in cats.items()},
         }
 
+    photos = {}
+    for k in range(0, len(wl), 150):
+        for ph in get('venue_photos?select=venue_id,storage_path,sort&venue_id=%s&order=venue_id,sort,id' % ids_in(wl[k:k + 150])):
+            photos.setdefault(ph['venue_id'], storage('venue-photos', ph['storage_path']))
+
+    by_cv = {}
+    for v in vids:
+        by_cv.setdefault((v['user_id'], v['venue_id']), v['video_id'])
+
     reviewers = {}
     for r in reviews:
         reviewers.setdefault(r['venue_id'], set()).add(r['user_id'])
@@ -106,7 +133,33 @@ def load():
         'locals': {k: {'n': v['n'], 'score': v['score']} for k, v in locals_.items()},
         'reviewers': {k: len(v) for k, v in reviewers.items()},
         'opened': opened,
+        'photos': photos,
+        'video': {'%s:%s' % k: v for k, v in by_cv.items()},
+        'guides': guides,
+        'guide_places': gplaces,
+        'heading': heading,
+        'whats_on': whats_on,
     }
+
+
+def dishes(venue_ids):
+    """What each creator ordered, by place: {venue: [(handle, dish, score)]}, best score first."""
+    out = {}
+    for r in get('reccos?select=venue_id,dish,score,profiles(username,is_creator)&dish=not.is.null&venue_id=%s&order=id' % ids_in(venue_ids)):
+        p = r.get('profiles') or {}
+        if p.get('is_creator'):
+            out.setdefault(r['venue_id'], []).append((p['username'], r['dish'], r['score']))
+    for v in out.values():
+        v.sort(key=lambda x: -x[2])
+    return out
+
+
+def still(video_id):
+    return f'{SUPABASE_URL}/storage/v1/object/public/video-previews/{video_id}/still.jpg'
+
+
+def loop(video_id):
+    return f'{SUPABASE_URL}/storage/v1/object/public/video-previews/{video_id}/loop.mp4'
 
 
 # ---------- Just opened: the app's rules (reccos-app src/lib/openings.ts and useOpenings.ts) ----------

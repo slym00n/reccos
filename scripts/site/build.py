@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import data as live  # noqa: E402
+import parts_v2 as V2  # noqa: E402
 
 def rd(name): return open(os.path.join(HERE, name), encoding='utf-8').read()
 
@@ -127,14 +128,14 @@ def prepare(data):
     for s in CONTENT['sort']:
         c = cr.get(s['handle'])
         if not c: continue
-        top = [t for t in c['top'].get(s['category'], []) if t['venue'] in V][:7]
+        top = [t for t in c['top'].get(s['category'], []) if t['venue'] in V][:5]
         if not top: continue
         rows = [(V[t['venue']]['name'], V[t['venue']]['suburb'] or '', V[t['venue']]['price_tier'] or 1, t['score']) for t in top]
-        at = {t['venue']: i for i, t in enumerate(top)}
-        tiles = []
-        for still, ids in s['tiles']:
-            rws = [at[i] for i in ids if i in at]
-            if rws: tiles.append((still, rws))
+        by_vid = {}
+        for i, t in enumerate(top):
+            vid = D['video'].get('%s:%s' % (c['id'], t['venue']))
+            if vid: by_vid.setdefault(vid, []).append(i)
+        tiles = [(live.still(vid), rws) for vid, rws in by_vid.items()]
         n = c['counts']
         tabs = (n.get('restaurants', 0), n.get('cafes', 0), n.get('bars', 0), n.get('pubs', 0), s['category'])
         CREW.append((c['handle'], e(c['name']), fl_short(c['followers']), e(c['focus']), tabs, rows, tiles))
@@ -182,6 +183,7 @@ def prepare(data):
         'player': [(h, a['videos'][h], fl_short(cr[h]['followers']), when.get(h, ''), s) for s, h in revs if h in a['videos']],
         'others': [(V[o['venue']], loc(o['venue']), o['drive']) for o in a['others'] if o['venue'] in V],
     }
+    V2.prepare(D)
 
 TILES = [('0%', '5%', '-9deg', '1%', '3%'), ('21%', '0%', '6deg', '73%', '10%'), ('6%', '32%', '4deg', '6%', '27%'), ('27%', '27%', '-5deg', '71%', '37%'), ('1%', '61%', '-3deg', '0%', '51%'), ('22%', '64%', '8deg', '74%', '64%'), ('38%', '47%', '-6deg', '8%', '75%')]
 SAM = [('Tori no Keiji', 'CBD', 1, 9.6, True), ('Ikkoryu Fukuoka Ramen', 'CBD', 1, 9.4, False), ('Sara Ramen & Yakitori', 'CBD', 2, 9.1, False),
@@ -190,7 +192,8 @@ FAQ = [
     ('Is reccos free?', 'Yes. reccos is free to download and free to use.'),
     ('Is it only Melbourne?', 'For now, yes. reccos is starting with Melbourne and the people who review its food.'),
     ('Is there an Android app?', 'Not yet. reccos is iPhone only for now.'),
-    ('How do scores work?', 'Every recco starts as Loved it, It was fine or Didn’t like it, and a couple of quick head\u2011to\u2011heads place it among the others in your list. That gives it a score out of 10: 8 and up is loved, 5 to 7.9 is fine, and under 5 you didn’t like it. A place’s Locals score brings together everyone who’s recommended it.'),
+    ('How do scores work?', 'Every recco starts as Loved it, It was alright or Not for me, and a few quick head\u2011to\u2011heads place it among the others in your list. That gives it a score out of 10: 8 and up is Loved, 5 to 7.9 is Alright, and under 5 is Not for me. A place’s Locals score brings together everyone who’s reccoed it.'),
+    ('What’s a Guide?', 'A list worth saving: a foodie’s Top 10 out west, the best bakeries, where to eat in one suburb. Melbourne’s Guides put the foodies’ own together, and Pick one for me lands on one that’s open now.'),
     ('Who can see my reccos?', 'Your reccos sit on your profile, so anyone you send your link to can open your list, and people can follow you in the app. The <a href="privacy/">Privacy Policy</a> has the details.'),
     ('Where do the foodies’ reccos come from?', 'From their own TikTok reviews. reccos turns their reviews into a list, with their score, what to order and the video a tap away. New reviews land within a couple of days of posting.'),
     ('I make food videos. How do I claim my reccos?', 'Email us at <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. If your list is ready, we’ll send you a link to check it in a few head\u2011to\u2011heads and get the tick.'),
@@ -216,16 +219,9 @@ def hero():
         for k, (still, rws) in enumerate(tl):
             x, y, r, x2, y2 = TILES[sorted(pref[:len(tl)])[k]]
             tiles += ('<div class="tile%s" data-rows="%s" style="--x:%s;--y:%s;--x2:%s;--y2:%s;--r:%s;--dd:-%.1fs" aria-hidden="true"><div class="tile-in"><img src="%s" alt="" decoding="async">'
-                      '<span class="tc"><img src="%s" alt="">%s</span></div></div>') % (' hid' if g else '', ','.join(map(str, rws)), x, y, x2, y2, r, k * 1.3, blob(still), avatar(h), PLAY)
+                      '<span class="tc"><img src="%s" alt="">%s</span></div></div>') % (' hid' if g else '', ','.join(map(str, rws)), x, y, x2, y2, r, k * 1.3, V2.img(still), avatar(h), PLAY)
         groups += '<div class="tg">%s</div>' % tiles
-        rr = ''.join('<div class="prow krow"><span class="rk">%d</span><div class="tx"><div class="nm">%s</div><div class="cap">%s · %s</div></div><span class="sc %s">%s</span></div>'
-                     % (i + 1, e(n), e(sub), price(t), band(s), f1(s)) for i, (n, sub, t, s) in enumerate(rows))
-        on = tabs[4]
-        ct = ctabs([('restaurants', 'Restaurants', tabs[0], on == 'restaurants'), ('cafes', 'Cafés', tabs[1], on == 'cafes'), ('bars', 'Bars', tabs[2], False), ('pubs', 'Pubs', tabs[3], False)])
-        screens += ('<div class="scr ks%s">%s<div class="tbar">%s%s</div>'
-                    '<div class="kp"><img src="%s" alt=""><div><div class="kn">%s %s</div><div class="kh">@%s · %s on TikTok</div></div></div>'
-                    '<div class="kfoc">%s</div><div class="follow">Follow</div>%s'
-                    '<div class="krows">%s</div><div class="home"></div></div>') % (' on' if not g else '', SBAR, BACK, SHARE, avatar(h), name, VER(), h, fl, focus, ct, rr)
+        screens += V2.profile_screen(h, name, fl, focus, tabs, rows, not g)
     tiles, screen = groups, '<div class="kss">%s</div>' % screens
     av = '<span class="av" style="background:%s;color:%s">J</span>' % (TINT[0], ACC[0])
     return ('<section class="hero w" id="top">'
@@ -236,7 +232,7 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1">Stop scrolling for somewhere to eat.</h1>'
-            '<p class="lede">Melbourne’s food creators have reviewed hundreds of places on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place:</span> scored, on a map and searchable, with the video a tap away.</p>'
+            '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place:</span> scored, on a map and searchable, with the video a tap away.</p>'
             '<div class="get" id="get">'
             '<div class="get-l"><a class="badge" href="#" aria-label="Download reccos on the App Store"><small>Download on the</small><span>App Store</span></a>'
             '<p class="ionly">reccos is iPhone only for now.</p>'
@@ -246,7 +242,7 @@ def hero():
             '<ul class="facts"><li>Free on iPhone</li><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
             '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing in reccos as their scored lists: %s">%s%s</div>'
-            '</section>') % (av, PLAY, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
+            '</section>') % (av, 'over a thousand places' if FACTS['places'] >= 1000 else 'hundreds of places', PLAY, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
 
 def ctabs(items):
     out = '<div class="ctabs" role="presentation">'
@@ -275,7 +271,7 @@ def discover():
             '<h2 class="h2">Follow the foodies you trust.</h2>'
             '<p class="lede">Their reviews become one list you can filter and map, with Locals scores beside them and the video a tap away. New reviews land within a couple of days of posting.</p></div>'
             '<div class="cards" data-io>%s</div>'
-            '%s%s</section>') % (wm(label=''), cards, ask(), just_opened())
+            '%s%s%s</section>') % (wm(label=''), cards, V2.guides_block(), V2.ask_block(), just_opened())
 
 def ask():
     a = CONTENT['ask']
@@ -324,8 +320,8 @@ def ask():
             '%s</div>') % (ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, CLOCK, PLAYC, phone(screen))
 
 def just_opened():
-    tk = ''
-    for (n, c, cu, sub, t, d, mo, note, first, soon) in TICKETS:
+    tk = ''.join(V2.ticket(*t) for t in TICKETS)
+    for (n, c, cu, sub, t, d, mo, note, first, soon) in []:
         hue, ground = CAT[c]
         if soon and d:
             stub = '<div class="tk-s" aria-label="Opens %s %s"><span class="k">Opens</span><span class="d">%s</span><span class="mo">%s</span></div>' % (d, mo, d, mo)
@@ -340,11 +336,11 @@ def just_opened():
                '%s<span class="tk-a">%s</span></div>%s</div></a>') % (' soon' if soon else '', ground, mk('lm-' + c, '', 'color:%s' % hue), e(n), e(' · '.join(x for x in (cu, sub) if x)), price(t), ('<p class="tk-note">%s</p>' % e(note)) if note else '', act, stub)
     if not TICKETS: return ''
     if TOTAL_OPEN > len(TICKETS):
-        tk += '<a class="tk all" href="#get" aria-label="See all %d openings in the app"><div class="tk-b"><span class="d tab">%d</span><span class="tk-a">See all →</span></div></a>' % (TOTAL_OPEN, TOTAL_OPEN)
+        tk += '<a class="tk all" href="#get" aria-label="See all %d openings in the app"><div class="tk-b"><span class="d tab">%d</span><span class="tk-a">See all%s</span></div></a>' % (TOTAL_OPEN, TOTAL_OPEN, V2.ONWARD)
     nav = ('<div class="rn-g"><button class="rn prev" type="button" aria-label="Scroll back" disabled>%s</button>'
            '<button class="rn next" type="button" aria-label="Scroll on">%s</button></div>') % (CHL, CHR)
     return ('<div class="jo"><div class="jo-h rv"><div><div class="sh">%s<h3 class="h3">Just opened</h3></div><p class="sh-l">The newest places in Melbourne, from the day they open.</p></div>%s</div>'
-            '<div class="rail" data-loop>%s</div></div>') % (mk('lm-opened'), nav, tk)
+            '<div class="rail" data-loop>%s</div>%s</div>') % (mk('lm-opened'), nav, tk, V2.heading_block())
 
 def mine():
     import math
@@ -353,28 +349,10 @@ def mine():
     conf = ''.join('<b style="--dx:%dpx;--dy:%dpx;--rt:%ddeg;background:%s"></b>' % (round(math.cos(math.radians(a)) * d), round(math.sin(math.radians(a)) * d), r, c)
                    for a, d, r, c in [(-100, 80, 160, '#FFC247'), (-60, 84, -140, '#ECEBFF'), (-130, 92, 200, '#F5303F'), (-20, 66, -120, '#FFC247'), (-165, 64, 150, '#ECEBFF'), (-80, 130, -180, '#F5303F'), (-115, 126, 120, '#FFC247'), (-45, 124, -160, '#ECEBFF')])
     burst = '<span class="ring"></span>' + hearts + conf
-    s1 = ('<div class="scr">%s<div class="tbar">%s</div><div class="hw">'
-          '<div class="hw-h"><span class="mw">%s</span><div><div class="hw-n">Tori no Keiji</div><div class="hw-m">Ramen · CBD · %s</div></div></div>'
-          '<div class="hw-p"><img src="%s" alt=""></div><div class="hw-q">How was it?</div>'
-          '<div class="picks"><div class="pk lv"><div class="mm">%s<span class="burst">%s</span></div><span class="l">Loved it</span></div>'
-          '<div class="pk fn"><div class="mm">%s</div><span class="l">It was fine</span></div>'
-          '<div class="pk ds"><div class="mm">%s</div><span class="l">Didn’t like it</span></div></div>'
-          '</div><p class="hw-note">Then a couple of quick head\u2011to\u2011heads to place it.</p><div class="home"></div></div>') % (
-        SBAR, BACK, mk('lm-restaurants'), price(1), blob('ph-tori'), mk('rx-loved'), burst, mk('rx-fine'), mk('rx-disliked'))
-    s2 = ('<div class="scr">%s<div class="tbar">%s<span style="font-size:14px;line-height:18px;color:#A6A8C8">1 of 2 at most</span><span style="width:24px"></span></div><div class="du">'
-          '<div class="du-t">Which did you prefer?</div><div class="du-c">Placing it among your Loved $ restaurants</div>'
-          '<div class="du-m"><div class="dc nw"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">Just added</span><span class="n">Tori no Keiji</span><span class="m">CBD · $</span></div></div>'
-          '<div class="du-d"><i></i>%s<i></i></div>'
-          '<div class="dc ol"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">On your list</span><span class="n">Ikkoryu Fukuoka Ramen</span><span class="m">CBD · $ · 9.4</span></div></div></div>'
-          '<div class="tie">%sToo close to call</div></div><div class="home"></div></div>') % (SBAR, BACK, blob('ph-tori'), mk('rx-fine'), blob('ph-ikkoryu'), mk('rx-fine-s'))
-    rows = ''.join('<div class="prow%s"><span class="rk">%d</span><div class="tx"><div class="nm">%s</div><div class="cap">%s · %s%s</div></div><span class="sc %s%s"%s>%s</span></div>' % (
-        ' new' if new else '', i + 1, e(n), e(sub), price(t), ' · <span class="lov">Just added</span>' if new else '', band(s), ' cu' if new else '', (' data-to="%s" data-at="1150"' % f1(s)) if new else '', f1(s)) for i, (n, sub, t, s, new) in enumerate(SAM))
-    s3 = ('<div class="scr">%s<div class="ml-h"><div class="lock" role="img" aria-label="my reccos"><span class="lw" aria-hidden="true">my</span><wbr>%s</div></div>%s'
-          '<div class="mlrows">%s</div><div class="home"></div></div>') % (
-        SBAR, wm(label='', live=False), ctabs([('restaurants', 'Restaurants', (5, 6), True), ('cafes', 'Cafés', 3, False), ('bars', 'Bars', 2, False), ('pubs', 'Pubs', 0, False)]), rows)
-    chs = [('Give it a recco.', 'Loved it, it was fine, or didn’t like it. One tap, and reccos celebrates with you.'),
-           ('A couple of quick head\u2011to\u2011heads.', 'Better than Ikkoryu? Pick two or three, and your score works itself out.'),
-           ('Your list sorts itself.', 'Every place lands in order, with your score and what to order. Keep a weekly streak going and unlock the heart-eyes app icon.')]
+    s1, s2, s3 = V2.stack_screens()
+    chs = [('Give it a recco.', 'Loved it, it was alright, or not for you. One tap, right where you are, and reccos celebrates with you.'),
+           ('A couple of quick head\u2011to\u2011heads.', 'Which did you prefer? Three at most, and your score works itself out.'),
+           ('Your list sorts itself.', 'Every place lands in order, with your score and what to order. Then reccos asks: been to any of these?')]
     ch = ''.join(('<button class="ch" type="button"><span class="tl" aria-hidden="true"><i></i></span><span class="se" aria-hidden="true">'
                   '<svg class="a" viewBox="-224.5 -154 449 308"><ellipse cx="-112.5" cy="0" rx="108" ry="150" fill="currentColor"/><ellipse cx="112.5" cy="0" rx="108" ry="150" fill="currentColor"/></svg>'
                   '%s%s</span><span class="ct"><span class="h3">%s</span><span class="p">%s</span></span></button>') % (mk('rx-fine', 'n'), mk('rx-loved', 'd'), t, d) for t, d in chs)
@@ -384,7 +362,7 @@ def mine():
             '<h2 class="h2">Your places, in your order.</h2>'
             '<p class="lede">Been somewhere? Give it a recco, settle it in a couple of head\u2011to\u2011heads, and your list sorts itself. Then you’ve always got an answer when someone asks.</p></div>'
             '<div class="pin"><div class="bars" role="group" aria-label="Steps">%s</div><div class="chs">%s</div>'
-            '<div class="pinside" data-loop>%s</div></div>%s</section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3)), payoff())
+            '<div class="pinside" data-loop>%s</div></div>%s%s</section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3)), payoff(), V2.whereto_block())
 
 def payoff():
     av = lambda c, t: '<span class="av" style="background:%s;color:%s">%s</span>' % (TINT[c], ACC[c], t)
@@ -420,7 +398,7 @@ def creators():
     return ('<section class="w" id="creators"><div class="crt rv">'
             '<div class="crt-t"><span class="eyebrow">%sFor creators</span>'
             '<h2 class="h2">Review Melbourne’s food? Your reccos might be ready.</h2>'
-            '<p>We build your list from your videos. Check it in a few head\u2011to\u2011heads, get the tick, and share one link with your followers.</p>'
+            '<p>We build your list from your videos, and your Top 10s become Guides. Check it in a few head\u2011to\u2011heads, get the tick, and share one link with your followers.</p>'
             '<div class="cta2"><a class="light" href="mailto:hi@getreccos.com">Get in touch</a><span class="mail">hi@getreccos.com</span></div></div>'
             '<div class="strip" data-loop role="img" aria-label="%s"><div class="strip-in" style="--md:%ds">%s</div></div>'
             '</div></section>') % (mk('lm-verified'), label, round(n * 2), sts)
@@ -435,7 +413,7 @@ def faq():
 
 def closing():
     return ('<section class="end w rv"><div><div class="lock" role="img" aria-label="make your own reccos"><span class="lw" aria-hidden="true">make your own</span><wbr>%s</div>'
-            '<p>Discover where Melbourne’s foodies eat, then recommend your own.</p></div>'
+            '<p>Discover where Melbourne’s foodies eat, then recco your own.</p></div>'
             '<a class="tix" href="#get" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
             '</section>'
             '<footer class="ft"><div class="w"><span class="ft-l"><a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), ARROW)
@@ -530,6 +508,8 @@ def build_site():
     print('Terms, Privacy, Guidelines and Help: %s' % updated)
     print('site/index.html: %d bytes; %d foodies, %d reviews, %d places; Just opened %d of %d'
           % (len(page), FACTS['foodies'], FACTS['reviews'], FACTS['places'], len(TICKETS), TOTAL_OPEN))
+
+V2.init(sys.modules[__name__])
 
 if __name__ == '__main__':
     build_site()
