@@ -381,21 +381,24 @@ def mine():
 def payoff():
     av = lambda c, t: '<span class="av" style="background:%s;color:%s">%s</span>' % (TINT[c], ACC[c], t)
     share = ''.join('<li><span class="r">%d</span><span class="n">%s</span><span class="s">%s</span></li>' % (i + 1, e(n), f1(s)) for i, (n, _, _, s, _) in enumerate(SAM[:5]))
+    # The thread plays as a text thread does, the same beats as the hero's chat (anyone? 600ms after the question):
+    # Simon types and sends his link, someone hearts it while the eye is still on it, then Julie and Shayla type and
+    # answer, one at a time, so nothing lands in two places at once (site.js thread()).
     return ('<div class="pay" data-io>'
             '<div class="pay-t"><span class="pay-k">So next time the group chat asks,</span>'
             '<span class="pay-h">check my <span class="hl">reccos</span>.</span>'
             '<p class="lede">One link with your best places, sorted by you, for anyone to open. No app needed to look.</p></div>'
             '<div class="thread" role="img" aria-label="The group chat again. Simon sends a link to simon’s reccos and says check my reccos. Julie: ok Tori no Keiji it is. Shayla: booked for 7:30.">'
             '<div class="msg q on" data-t="0"><span class="av ghost"></span><div class="mcol"><span class="who"><b>Julie</b> · 6:42 pm</span><span class="bub t1">where should we eat tonight?</span></div></div>'
-            '<div class="msg q on" data-t="80">%s<span class="bub t2">anyone?</span></div>'
-            '<div class="typing me" data-t="500" data-u="1250"><span class="dots"><i></i><i></i><i></i></span></div>'
-            '<div class="me"><div class="lwrap"><div class="link q" data-t="1250"><div class="sharec"><div class="hh">Simon’s top 5</div><div class="ss2">restaurants in Melbourne</div><ol>%s</ol>%s</div>'
-            '<div class="link-f"><b>simon’s reccos</b><span>getreccos.com/simon</span></div></div><span class="tap q" data-t="3150">%s</span></div>'
-            '<span class="bub mine m2 q" data-t="1650">check my reccos</span></div>'
-            '<div class="typing" data-t="2200" data-u="2950"><span class="dots"><i></i><i></i><i></i></span></div>'
-            '<div class="msg q" data-t="2950">%s<div class="mcol"><span class="who"><b>Julie</b></span><span class="bub t1">ok Tori no Keiji it is</span></div></div>'
-            '<div class="typing" data-t="3500" data-u="4200"><span class="dots"><i></i><i></i><i></i></span></div>'
-            '<div class="msg q" data-t="4200">%s<div class="mcol"><span class="who"><b>Shayla</b></span><span class="bub t1">booked for 7:30</span></div></div>'
+            '<div class="msg q on" data-t="600">%s<span class="bub t2">anyone?</span></div>'
+            '<div class="typing me" data-t="1000" data-u="1750"><span class="dots"><i></i><i></i><i></i></span></div>'
+            '<div class="me"><div class="lwrap"><div class="link q" data-t="1750"><div class="sharec"><div class="hh">Simon’s top 5</div><div class="ss2">restaurants in Melbourne</div><ol>%s</ol>%s</div>'
+            '<div class="link-f"><b>simon’s reccos</b><span>getreccos.com/simon</span></div></div><span class="tap q" data-t="2700">%s</span></div>'
+            '<span class="bub mine m2 q" data-t="2150">check my reccos</span></div>'
+            '<div class="typing" data-t="3050" data-u="3800"><span class="dots"><i></i><i></i><i></i></span></div>'
+            '<div class="msg q" data-t="3800">%s<div class="mcol"><span class="who"><b>Julie</b></span><span class="bub t1">ok Tori no Keiji it is</span></div></div>'
+            '<div class="typing" data-t="4300" data-u="5000"><span class="dots"><i></i><i></i><i></i></span></div>'
+            '<div class="msg q" data-t="5000">%s<div class="mcol"><span class="who"><b>Shayla</b></span><span class="bub t1">booked for 7:30</span></div></div>'
             '</div></div>') % (av(0, 'J'), share, mk('lm-restaurants', 'wm2'), mk('rx-loved'), av(0, 'J'), av(1, 'S'))
 
 def creators():

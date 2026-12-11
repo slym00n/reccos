@@ -658,8 +658,9 @@ def whereto_block():
               '<div class="then">then %s Simon</div></div><div class="home"></div></div>') % (
         jt, ja, B.SBAR, B.CHL, B.CLOSE, peek(), S)
     # A blind call on the app's head-to-head (DuelPair): Julie's turn at the top, centred; each place with who loved it,
-    # its name and where; the eyes between them on a hairline, looking from one to the other as the app's do; then the head-to-head's two ways out (DuelOuts, on a
-    # screen: navy-800 tiles, the mark over the words), Too close to call and Too different to compare (Simon, 11 Dec).
+    # its name and where; the eyes between them on a hairline, looking from one to the other as the app's do; then the
+    # app's one way out of a call, Too close to call (TieButton: the tie mark beside the words, no box). Where to? has no
+    # Too different to compare: the app is right (Simon, 11 Dec, 11pm).
     def card(cls, r):
         return ('<div class="dc %s"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">Loved by @%s</span>'
                 '<span class="n">%s</span><span class="m">%s · %s</span></div></div>') % (
@@ -668,9 +669,9 @@ def whereto_block():
             '<span class="pips"><i class="d"></i><i class="d"></i><i class="now"></i></span></div>'
             '<div class="wtq">Which tonight?</div><div class="wtc">Call 2 of 3. Go with your gut.</div>'
             '<div class="wduo">%s<div class="du-d"><i></i>%s<i></i></div>%s</div>'
-            '<div class="wouts"><span>%s<b>Too close<br>to call</b></span><span>%s<b>Too different<br>to compare</b></span></div>'
+            '<div class="wtie">%s<b>Too close to call</b></div>'
             '<div class="home"></div></div>') % (
-        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), udeyes(), card('ol', r2), B.mk('rx-close'), B.mk('rx-different'))
+        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), udeyes(), card('ol', r2), B.mk('rx-close'))
     rv = G['rail'][0] if G.get('rail') else None
     # The reveal: everyone's faces meet over "Tonight, it’s", the name lands with a bounce, then where and how far;
     # Whose pick was it? rolls through the wrong guesses and lands on Julie's. Let's go and Plan another sit in the foot.
