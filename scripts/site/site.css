@@ -29,13 +29,13 @@ svg.mk{display:block;flex:none;overflow:visible}
 .brand{display:flex;align-items:center;height:44px;flex:none}
 .brand .wm{height:25px;width:92px}
 .nav{display:flex;gap:2px;margin:0 auto;padding:4px;border-radius:999px}
-.nav a{position:relative;display:block;padding:8px 14px;font-size:15px;line-height:20px;font-weight:500;color:var(--mut);border-radius:999px;transition:color 220ms var(--snap)}
+.nav a{position:relative;display:block;padding:12px 14px;font-size:15px;line-height:20px;font-weight:500;color:var(--mut);border-radius:999px;transition:color 220ms var(--snap)}
 .nav a:hover{color:var(--ink)}
 .nav{align-items:center}
 .nav-sep{width:1px;height:18px;margin:0 12px;border-radius:1px;background:var(--n600);flex:none}
-.nav a::after{content:'';position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:1px;background:var(--red);transform:scaleX(0);transition:transform 320ms var(--bounce)}
+.nav a::after{content:'';position:absolute;left:14px;right:14px;bottom:7px;height:2px;border-radius:1px;background:var(--red);transform:scaleX(0);transition:transform 320ms var(--bounce)}
 .nav a.on{color:var(--ink)}.nav a.on::after{transform:scaleX(1)}
-.gta{position:relative;flex:none;display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 17px 0 7px;border-radius:999px;background:var(--red);color:var(--n950)!important;font-size:15px;line-height:20px;font-weight:700;letter-spacing:-.1px;white-space:nowrap;box-shadow:0 4px 14px rgba(245,48,63,.35);transition:transform 320ms var(--bounce),box-shadow 320ms var(--glide)}
+.gta{position:relative;flex:none;display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 17px 0 7px;border-radius:999px;background:var(--red);color:var(--n950)!important;font-size:15px;line-height:20px;font-weight:700;letter-spacing:-.1px;white-space:nowrap;box-shadow:0 4px 14px rgba(245,48,63,.35);transition:transform 320ms var(--bounce),box-shadow 320ms var(--glide)}
 .gta:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(245,48,63,.5)}
 .gta:active{transform:scale(.94);transition-duration:110ms}
 .chip{position:relative;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink)}
@@ -84,13 +84,18 @@ svg.mk{display:block;flex:none;overflow:visible}
 .hero .lede{margin-top:22px}
 .get{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:34px}
 .get-l{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.badge{display:inline-flex;flex-direction:column;justify-content:center;gap:2px;height:58px;padding:0 22px 0 20px;border-radius:13px;background:#000;color:#fff!important;transition:transform 320ms var(--bounce),box-shadow 320ms var(--glide)}
-.badge:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.badge:active{transform:scale(.96);transition-duration:110ms}
-.badge small{font-size:11px;line-height:12px;font-weight:500;letter-spacing:.1px}
-.badge span{font-size:23px;line-height:24px;font-weight:500;letter-spacing:-.5px}
+/* Get the app in the hero (Simon, 11 Dec: not on the App Store yet, so no App Store badge): the header's red pill at the
+   primary button's 56pt, its chip and eyes scaled with it, and one line under it on how it installs today. Only one is
+   ever on screen (Web profile: the header pill fades out while the hero's is in view; site.js header()). */
+.gta.gbig{height:56px;padding:0 24px 0 9px;gap:12px;font-size:17px;line-height:22px;letter-spacing:-.3px}
+.gbig .chip{width:38px;height:38px}
+.gbig .chip svg{width:25px;height:17px;margin:-8.5px 0 0 -12.5px}
+.jnote{margin:-4px 0 0;font-size:13px;line-height:18px;color:var(--mut)}
 .ionly{display:none;font-size:15px;line-height:20px;color:var(--mut)}
-.android .badge,.android .qr{display:none}.android .ionly{display:block}
+.android .gbig,.android .jnote,.android .qr{display:none}.android .ionly{display:block}
+/* the header's pill steps out while the hero's own is on screen, and back once it has scrolled away (Glide; a fade only) */
+.hd .gta{transition:transform 320ms var(--bounce),box-shadow 320ms var(--glide),opacity 380ms var(--glide),visibility 0s}
+.hd .gta.away{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 260ms var(--glide),visibility 0s 260ms}
 .qr{display:none;align-items:center;gap:14px;padding:9px 18px 9px 9px;border-radius:22px;background:var(--n900)}
 @media (hover:hover) and (pointer:fine){.qr{display:flex}}
 .qr-code{position:relative;width:104px;height:104px;border-radius:15px;background:var(--ink);padding:8px;flex:none}
@@ -102,7 +107,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .rm .qr-mid .eo{opacity:0}.rm .qr-mid .eh{opacity:1}
 @keyframes qrO{0%,11%{opacity:1;transform:none}13%{transform:scaleY(.1)}15%,22%{transform:none}28%,40%{transform:translateX(1.5px)}45%{opacity:1;transform:none}49%,87%{opacity:0;transform:scale(.6)}93%,100%{opacity:1;transform:none}}
 @keyframes qrH{0%,45%{opacity:0;transform:scale(.4)}51%{opacity:1;transform:scale(1.15)}55%{transform:none}62%{transform:scale(1.22)}66%{transform:none}70%{transform:scale(1.12)}74%,85%{opacity:1;transform:none}90%,100%{opacity:0;transform:scale(.4)}}
-.qr-t{display:flex;flex-direction:column;gap:3px;max-width:128px}
+.qr-t{display:flex;flex-direction:column;gap:3px;max-width:150px}
 .qr-t b{font-size:15px;line-height:20px;font-weight:600}
 .qr-t span{font-size:13px;line-height:18px;color:var(--mut)}
 .filmbtn{display:inline-flex;align-items:center;gap:11px;padding:2px 6px 2px 2px;border-radius:999px}
@@ -220,6 +225,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .prompt svg{width:22px;height:22px;flex:none}
 .ask-n{display:flex;flex-direction:column;gap:12px;margin:8px 0 0;padding:0;list-style:none;font-size:16px;line-height:22px;color:var(--mut)}
 .ask-n li{display:flex;gap:12px;align-items:flex-start}
+.ask-n li>span:last-child{text-wrap:pretty}
 .ask-n svg{width:20px;height:20px;margin-top:1px;flex:none}
 
 /* ask screen */
@@ -372,7 +378,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .ch.now .se .n{opacity:1;transform:none}
 .ch.done .se .d{opacity:1;transform:none}
 .ch .ct{display:flex;flex-direction:column;gap:12px;max-width:440px}
-.ch .ct .p{display:block;font-size:19px;line-height:28px;color:var(--mut)}
+.ch .ct .p{display:block;font-size:19px;line-height:28px;color:var(--mut);text-wrap:pretty}
 .pinside{position:sticky;top:110px;align-self:start;height:max-content;padding-top:20px}
 .pinside .phone{--z:var(--pz,.8)}
 .ss{position:absolute;inset:0}
@@ -532,7 +538,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .js .thread .q{opacity:0;transform:translateY(12px) scale(.94)}
 .js .thread .q.on{opacity:1;transform:none;transition:transform 420ms var(--bounce),opacity 200ms linear}
 .thread .me .q{transform-origin:100% 100%}.thread .msg.q{transform-origin:0 100%}
-.js .thread .typing{display:none}
+.thread .typing{display:none}
 .js .thread .typing.on{display:block}
 .js .thread .tap{opacity:0;transform:scale(.4)}
 .js .thread .tap.on{opacity:1;transform:none;transition:transform 420ms var(--bounce),opacity 160ms linear}
@@ -580,7 +586,8 @@ svg.mk{display:block;flex:none;overflow:visible}
 .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--snap)}
 .ans>div{overflow:hidden}
 .ans p{padding:0 48px 24px 0;font-size:17px;line-height:26px;color:var(--mut);opacity:0;transform:translateY(-6px);transition:opacity 160ms linear,transform 220ms var(--snap)}
-.ans p a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--n600);text-underline-offset:3px}
+.ans p a{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--n600);text-decoration-thickness:1.5px;text-underline-offset:3px;padding:12px 0;-webkit-tap-highlight-color:transparent;transition:opacity 160ms linear}
+.ans p a:active{opacity:.6}
 .qa.open .ans{grid-template-rows:1fr}
 .qa.open .ans p{opacity:1;transform:none;transition-delay:60ms}
 
@@ -591,7 +598,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .tix{position:relative;display:block;width:300px;text-align:left;color:var(--n950)!important;rotate:-3deg;filter:drop-shadow(0 12px 22px rgba(245,48,63,.42)) drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:tixBounce 4.2s var(--bounce) 1.2s infinite both;transition:scale 320ms var(--bounce)}
 .tix-in{display:flex;flex-direction:column;gap:6px;padding:16px 20px 18px;border-radius:18px;background:var(--red);-webkit-mask:radial-gradient(circle at left center,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at right center,transparent 9px,#000 9.5px) right/51% 100% no-repeat;mask:radial-gradient(circle at left center,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at right center,transparent 9px,#000 9.5px) right/51% 100% no-repeat;position:relative;overflow:hidden}
 .tix-in::after{content:'';position:absolute;inset:0;background-image:url('@img:grain');background-size:200px;opacity:.35;mix-blend-mode:overlay;pointer-events:none}
-.tix-k{font-size:12px;line-height:15px;font-weight:700;color:rgba(11,12,30,.68)}
+.tix-k{font-size:12px;line-height:15px;font-weight:700;color:var(--n950)}  /* on-accent: 4.8:1 on red (it was 68%, 3.5:1) */
 .tix-r{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tix-h{font-size:27px;line-height:30px;font-weight:700;letter-spacing:-.6px}
 .tix-go{flex:none;width:42px;height:42px;border-radius:50%;background:var(--n950);display:grid;place-items:center;animation:tixArrow 4.2s var(--bounce) 1.2s infinite both}
@@ -605,6 +612,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 @keyframes tixJelly{0%{transform:none;rotate:-3deg}35%{transform:scale(1.08,.93);rotate:2deg}60%{transform:scale(.97,1.04);rotate:-1deg}100%{transform:scale(1.04);rotate:0deg}}
 .ft{margin-top:120px;padding:28px 0 44px}
 .ft-l{display:block;text-align:center;font-size:12px;line-height:16px;color:var(--fnt)}
+.ft-l a{display:inline-block;padding:14px 6px;margin:-14px -6px}  /* a 44pt touch, the line unchanged */
 .ft-l a:hover{color:var(--ink)}
 
 /* ---------- film player (grows from the button) ---------- */
@@ -668,11 +676,13 @@ svg.mk{display:block;flex:none;overflow:visible}
   .ch .se{display:none}
   .ch .ct{align-items:center;text-align:center;max-width:none}
   .bars{display:flex;gap:6px;width:100%;max-width:300px}
-  .bars button{flex:1;height:24px;display:flex;align-items:center}
+  .bars button{position:relative;flex:1;height:24px;display:flex;align-items:center}
+  .bars button::before{content:'';position:absolute;left:0;right:0;top:-10px;bottom:-10px}  /* a 44pt touch on a 24pt row */
   .bars button i{display:block;width:100%;height:3px;border-radius:2px;background:var(--n700);overflow:hidden}
   .bars button i::after{content:'';display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
   .bars button.done i::after{transform:none}
   .bars button.now i::after{animation:fillbar var(--dur,5200ms) linear both}
+  .rm .bars button.now i::after{transform:none}  /* Reduce Motion: no filling, so the step you're on reads full */
   .pay{grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:32px;padding:44px 40px}
   .pay-h{font-size:clamp(46px,7cqi,64px);white-space:normal}
   .crt{grid-template-columns:minmax(0,1fr);padding:48px 0 40px;gap:36px}
@@ -697,8 +707,6 @@ svg.mk{display:block;flex:none;overflow:visible}
   .tile{width:88px;height:156px}
   .facts{font-size:13px;gap:6px 10px}
   .facts li{gap:10px}
-  .facts li:first-child{flex-basis:100%}
-  .facts li:nth-child(2)::before{display:none}
   .prompt{display:none}
   .act{padding-top:120px}
   .lock{--h:44px;margin-bottom:22px}
@@ -1043,7 +1051,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .scr.play.st2 .duc{animation:dropin 520ms var(--bounce) 100ms both}
 .js:not(.rm) .st3 .mlrows .prow.new .sc{opacity:0}
 /* Reduce Motion: the tab's count rests on the new total too */
-.rm .st3 .ctab .bd .b0{opacity:0}.rm .st3 .ctab .bd .b1{opacity:1}
+.rm .st3 .ctab .bd .b0,.rc:not(.js) .st3 .ctab .bd .b0{opacity:0}.rm .st3 .ctab .bd .b1,.rc:not(.js) .st3 .ctab .bd .b1{opacity:1}
 /* My reccos' header: the lockup, then three plain marks (the streak, share, your avatar), 14pt apart */
 .st3 .ml-h{min-height:44px;align-items:center}
 .hmarks{display:flex;align-items:center;gap:14px}
@@ -1058,7 +1066,9 @@ svg.mk{display:block;flex:none;overflow:visible}
 /* Where to?'s list: one icon column, so two faces and a single mark start their words on one line */
 .wt .ask-n li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px}
 .wt .ask-n li>:first-child{justify-self:center}
-.wt .ask-n .pfs .pf{width:17px;height:17px;border-radius:4.8px;font-size:10px}
+.wt .ask-n .pfs .pf{width:16px;height:16px;border-radius:4.5px;font-size:10px}
+/* two faces in the 28pt column: overlapping 4pt, so Julie's J still shows beside Simon's cut-out */
+.wt .ask-n .pfs .pf+.pf{margin-left:-4px}
 .wt .ask-n .pfs{margin-top:2px}
 
 .scr.play.st3 .mlrows .prow.new .sc{animation:pop 420ms var(--bounce) 2600ms both}
@@ -1401,3 +1411,14 @@ svg.mk{display:block;flex:none;overflow:visible}
 .kb .k.fn.rt.kdn{background:#8A8A92}
 .kb-f{display:flex;justify-content:space-between;padding:6px 22px 0;color:#C8C8CE}
 .kb-f svg{width:26px;height:26px}
+
+/* ---------- without JavaScript: every demo rests on its outcome (the page is whole, nothing waits on a script) ---------- */
+.rc:not(.js) .hd::before{opacity:1}  /* the header's glass, which a script shows once you scroll */
+.rc:not(.js) .ch>.se,.rc:not(.js) .ch>.ct{opacity:1}
+.rc:not(.js) .ss .scr.st3{opacity:1;transform:none}
+.rc:not(.js) .wss .scr.wt3{opacity:1}
+.rc:not(.js) .wt3 .whose .wq{opacity:0}.rc:not(.js) .wt3 .whose .wa{opacity:1}
+@container pg (max-width:1000px){
+  .rc:not(.js) .ch:last-child{opacity:1}
+  .rc:not(.js) .bars button i::after{transform:none}
+}
