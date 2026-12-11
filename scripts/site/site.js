@@ -562,7 +562,8 @@ class Component extends DCLogic {
 
   // The payoff thread picks up where the hero's chat left off.
   // The group chat (payoff) plays like the hero's: message by message, with the typing bubbles, as a text thread does;
-  // then it holds, fades and asks again (Simon, 11 Dec). Off screen it waits; Reduce Motion shows it whole.
+  // then it holds, fades and asks again (Simon, 11 Dec). It starts once it's 45% in view; off screen it waits, empty;
+  // Reduce Motion shows it whole.
   thread() {
     const t = this.$('.thread');
     if (!t) return;
@@ -584,23 +585,26 @@ class Component extends DCLogic {
       });
       return last;
     };
-    const HOLD = 6000, OUT = 400, GAP = 700;
-    let vis = this.cv;
-    const round = () => { const last = play(); this.later(next, last + 600 + HOLD); };
+    const HOLD = 6000, OUT = 400, GAP = 700, START = 0.45;
+    // seen: how much of it is on screen (0 when none); running: a round is playing, holding or fading into the next.
+    let seen = this.cv ? 1 : 0, running = false;
+    const round = () => { running = true; const last = play(); this.later(next, last + 600 + HOLD); };
     const next = () => {
-      if (!this.cv && (!vis || document.hidden)) { this.later(next, 800); return; }
+      if (!this.cv && document.hidden) { this.later(next, 800); return; }
+      // Scrolled right away: it empties out of sight and waits, so coming back, it starts again from the top
+      // rather than showing the end and fading as you arrive.
+      if (!this.cv && !seen) { reset(); running = false; return; }
       t.classList.add('fade');
       this.later(() => { reset(); t.classList.remove('fade'); this.later(round, GAP); }, OUT);
     };
     // Until it's in view the chat is empty, so the first thing anyone sees is it starting.
     reset();
     if (this.cv) { round(); return; }
-    let started = false;
     const o = this.io((es) => es.forEach((en) => {
-      vis = en.isIntersecting;
-      if (vis && !started) { started = true; round(); }
-    }), { threshold: 0.45 });
-    if (o) o.observe(t); else { vis = true; started = true; round(); }
+      seen = en.isIntersecting ? en.intersectionRatio : 0;
+      if (seen >= START - 0.01 && !running) round();
+    }), { threshold: [0, START] });
+    if (o) o.observe(t); else { seen = 1; round(); }
   }
 
   // The creators' film strip: each still gets its score slapped on as it passes the middle.
