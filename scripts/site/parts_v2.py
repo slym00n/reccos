@@ -80,14 +80,23 @@ EYES = ('<svg class="eyes" viewBox="-224.5 -154 449 308" aria-hidden="true"><ell
         '<rect x="125" y="-30" width="210" height="60" rx="30" fill="var(--n950,#0B0C1E)" transform="skewX(-10)"/></svg>')
 
 
+_PK = [0]
+
+
 def peek(cls='peek'):
-    """The Peek mark: the cc eyes sneaking a look (a lid cut across, the opening narrowed under it)."""
-    out = '<svg class="%s" viewBox="-235 -165 470 330" aria-hidden="true">' % cls
+    """The Peek mark (WhereToEyes.tsx PeekEyes, at rest): the cc eyes sneaking a look. Two full ovals, each clipped to
+    itself, with a lid line cut across the top and the logo's opening, narrowed, under it; the cuts are painted in the
+    colour behind the mark (--bgp), skewed as the logo's are."""
+    _PK[0] += 1
+    k = 'pk%d' % _PK[0]
+    out = '<svg class="%s" viewBox="-235 -165 470 330" aria-hidden="true"><defs>' % cls
+    out += ''.join('<clipPath id="%s%d"><ellipse cx="%s" rx="108" ry="150"/></clipPath>' % (k, i, cx) for i, cx in enumerate((-112.5, 112.5)))
+    out += '</defs>'
     for i, cx in enumerate((-112.5, 112.5)):
-        out += ('<g><ellipse cx="%s" rx="108" ry="150" fill="currentColor"/>'
+        out += ('<g clip-path="url(#%s%d)"><ellipse cx="%s" rx="108" ry="150" fill="currentColor"/>'
                 '<rect class="lid" x="%s" y="-70" width="420" height="24" rx="12" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/>'
-                '<rect class="op" x="%s" y="-60" width="200" height="76" rx="30" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/></g>'
-                ) % (cx, cx - 200 + 26, cx + 12 + 26)
+                '<rect class="op" x="%s" y="-60" width="344" height="76" rx="30" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/></g>'
+                ) % (k, i, cx, cx - 200, cx + 12)
     return out + '</svg>'
 
 
@@ -616,7 +625,8 @@ def whereto_block():
               '<div class="then">then %s Simon</div></div><div class="home"></div></div>') % (
         jt, ja, B.SBAR, B.CHL, B.CLOSE, peek(), S)
     # A blind call on the app's head-to-head (DuelPair): Julie's turn at the top, centred; each place with who loved it,
-    # its name and where; the eyes between them on a hairline; then the two ways out.
+    # its name and where; the eyes between them on a hairline; then the head-to-head's two ways out (DuelOuts, on a
+    # screen: navy-800 tiles, the mark over the words), Too close to call and Too different to compare (Simon, 11 Dec).
     def card(cls, r):
         return ('<div class="dc %s"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">Loved by @%s</span>'
                 '<span class="n">%s</span><span class="m">%s · %s</span></div></div>') % (
@@ -625,8 +635,9 @@ def whereto_block():
             '<span class="pips"><i class="d"></i><i class="d"></i><i class="now"></i></span></div>'
             '<div class="wtq">Which tonight?</div><div class="wtc">Call 2 of 3. Go with your gut.</div>'
             '<div class="wduo">%s<div class="du-d"><i></i>%s<i></i></div>%s</div>'
-            '<div class="wtie">%s<b>Too close to call</b></div><div class="home"></div></div>') % (
-        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), EYES, card('ol', r2), B.mk('rx-close'))
+            '<div class="wouts"><span>%s<b>Too close<br>to call</b></span><span>%s<b>Too different<br>to compare</b></span></div>'
+            '<div class="home"></div></div>') % (
+        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), EYES, card('ol', r2), B.mk('rx-close'), B.mk('rx-different'))
     rv = G['rail'][0] if G.get('rail') else None
     # The reveal: everyone's faces meet over "Tonight, it’s", the name lands with a bounce, then where and how far;
     # Whose pick was it? rolls through the wrong guesses and lands on Julie's. Let's go and Plan another sit in the foot.
@@ -637,7 +648,7 @@ def whereto_block():
               '<div class="wfoot"><div class="lets">Let’s go</div><div class="again">Plan another</div></div><div class="home"></div></div>') % (
         B.SBAR, B.blob('ph-naples'), J, S, E(rv['v']['name']) if rv else 'Straight Outta Naples', E(rv['v']['suburb']) if rv else 'Maidstone',
         B.price(rv['v']['price_tier'] if rv else 2), E(rv['drive']) if rv else '9 min drive', peek('peek s'),
-        B.mk('rx-fine', 'wo'), B.mk('rx-fine', 'wo'), B.mk('rx-fine', 'wo'), watch_before(rv) if rv else '')
+        B.mk('rx-fine-s', 'wo'), B.mk('rx-fine-s', 'wo'), B.mk('rx-fine-s', 'wo'), watch_before(rv) if rv else '')
     return ('<div class="wt" data-io><div class="wt-t rv">'
             '<span class="wt-face">%s</span>'
             '<h2 class="h2">Out together and can’t decide?</h2>'
@@ -659,7 +670,7 @@ def place_videos(P):
         ac = B.ACC[cr[h]['tint'] % 6]
         tiles += ('<div class="rvt"><img src="%s" alt=""><span class="rvs">%s<b>%s</b></span><span class="rvf" style="--ac:%s">%s</span>'
                   '<i class="rvp">%s</i><span class="rvd">%s<span style="color:%s">@%s</span></span></div>') % (
-            img(B.live.still(v)), B.mk(*(('rx-loved', '', 'color:var(--red)') if sc >= 8 else ('rx-fine', '', 'color:var(--gold)') if sc >= 5 else ('rx-disliked', '', 'color:var(--slate)'))), B.f1(sc), ac, face(h, 'f'),
+            img(B.live.still(v)), B.mk(*(('rx-loved', '', 'color:var(--red)') if sc >= 8 else ('rx-fine-s', '', 'color:var(--gold)') if sc >= 5 else ('rx-disliked', '', 'color:var(--slate)'))), B.f1(sc), ac, face(h, 'f'),
             B.PLAY, ('<b>%s</b>' % E(dish[h])) if dish.get(h) else '', ac, h)
     return ('<div class="rvr">%s</div>' % tiles) if tiles else ''
 
