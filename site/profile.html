@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>reccos</title>
-<meta name="description" content="check my reccos: the places I recommend in Melbourne.">
+<meta name="description" content="check my reccos: where I eat and drink in Melbourne.">
 <meta name="theme-color" content="#0B0C1E">
 <!-- Link previews (Messages, WhatsApp, Instagram DMs). Crawlers don't run the page's script, so every profile link
      shares this card. og:image must be absolute: change it if the page moves to its own domain. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="reccos">
 <meta property="og:title" content="check my reccos">
-<meta property="og:description" content="The places I recommend in Melbourne: restaurants, cafés, bars and pubs.">
+<meta property="og:description" content="My reccos in Melbourne: restaurants, cafés, bars and pubs.">
 <meta property="og:image" content="https://getreccos.com/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -419,7 +419,7 @@ async function main() {
   const pid = placeId();
   if (pid) return placePage(app, pid);
   const name = username();
-  if (!name) { app.innerHTML = `<div class="center"><div><div class="lockup" style="justify-content:center">${wordmark()}</div><p class="note">Recommend where you eat and drink in Melbourne, then share one link.</p><p class="note site-links"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a> · <a href="/support/">Help</a></p></div></div>`; return; }
+  if (!name) { app.innerHTML = `<div class="center"><div><div class="lockup" style="justify-content:center">${wordmark()}</div><p class="note">Recco where you eat and drink in Melbourne, then share one link.</p><p class="note site-links"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a> · <a href="/support/">Help</a></p></div></div>`; return; }
   const [p] = await q(`profiles?select=id,username,display_name,instagram,tiktok,tint,avatar_path,is_creator,creator_verified_at,creator_focus&username=eq.${encodeURIComponent(name.toLowerCase())}`);
   if (!p) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find @${esc(name)}</h2><p class="note">The username may have changed.</p></div></div>`; return; }
   const V = 'venue:venues(id,name,category,suburb,price_tier,splurge,price_known,cuisine,address,address_note,postcode,locality,hours,phone,instagram,website,booking_url,lat,lng,google_place_id,status,status_label,venue_photos(storage_path,sort,credit,credit_required),venue_locations(count))';
@@ -466,7 +466,7 @@ async function main() {
     <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></header>
     <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}</div>
     <div><div class="handle">@${esc(p.username)} ${p.creator_verified_at ? mark('verified', 'var(--verified)', 15) : ''}</div>
-    <div class="meta">${reccos.length} recommended${p.creator_focus ? ' · ' + esc(p.creator_focus) : ''}${p.instagram ? ` · <a href="https://www.instagram.com/${esc(p.instagram)}/">IG @${esc(p.instagram)}</a>` : ''}${p.tiktok ? ` · <a href="https://www.tiktok.com/@${esc(p.tiktok)}">TikTok @${esc(p.tiktok)}</a>` : ''}</div></div></div>`;
+    <div class="meta">${reccos.length} ${reccos.length === 1 ? 'recco' : 'reccos'}${p.creator_focus ? ' · ' + esc(p.creator_focus) : ''}${p.instagram ? ` · <a href="https://www.instagram.com/${esc(p.instagram)}/">IG @${esc(p.instagram)}</a>` : ''}${p.tiktok ? ` · <a href="https://www.tiktok.com/@${esc(p.tiktok)}">TikTok @${esc(p.tiktok)}</a>` : ''}</div></div></div>`;
   const onesHtml = ones.length ? `<div class="ones">${ones.map((r) => { const c = CATS.find((x) => x[0] === r.category); return `<div class="one" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}, ${first}’s number one, ${fmt(r.score)}"><div class="ph">${pic(r.venue)}<div class="badge">#1 ${mark(r.category, c[3], 16)}</div><div class="score ${r.reaction}">${fmt(r.score)}</div></div><div class="body"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)} · ${price(tierOf(r.venue))}</div></div></div>`; }).join('')}</div>` : '';
   function render() {
     const list = by[cat];
@@ -475,7 +475,7 @@ async function main() {
     const rows = list.length ? list.map((r, i) => `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}"><div class="rank">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`).join('') : `<div class="empty">No ${c[1].toLowerCase()} yet.</div>`;
     const ws = wants.filter((w) => w.venue.category === cat);
     const wantHtml = ws.length ? `<h2>${mark('want', 'var(--ink)', 20)} Want to try</h2><div class="tiles">${ws.map((w) => `<div class="tile" data-v="${w.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(w.venue.name)}, on ${first}’s Want to try"><div class="ph">${pic(w.venue)}</div><div class="name" style="margin-top:8px">${esc(w.venue.name)}</div><div class="sub">${esc(w.venue.suburb)} · ${price(tierOf(w.venue))}</div></div>`).join('')}</div>` : '';
-    const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recommend where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></div></div>`;
+    const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></div></div>`;
     app.innerHTML = head + onesHtml + tabs + rows + wantHtml + closing;
     app.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { cat = b.dataset.k; render(); }));
     // Any number one, row or tile opens its place card.
