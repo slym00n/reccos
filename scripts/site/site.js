@@ -561,16 +561,20 @@ class Component extends DCLogic {
   }
 
   // The payoff thread picks up where the hero's chat left off.
+  // The group chat (payoff) plays like the hero's: message by message, with the typing bubbles, as a text thread does;
+  // then it holds, fades and asks again (Simon, 11 Dec). Off screen it waits; Reduce Motion shows it whole.
   thread() {
     const t = this.$('.thread');
     if (!t) return;
     const items = this.$$('[data-t]', t);
     if (this.rm) { items.forEach((e) => { if (!e.classList.contains('typing')) e.classList.add('on'); }); return; }
-    let busy = false;
-    const play = () => {
-      if (busy) return;
-      busy = true;
+    const reset = () => {
+      t.classList.add('still');
       items.forEach((e) => e.classList.remove('on'));
+      void t.offsetHeight;
+      t.classList.remove('still');
+    };
+    const play = () => {
       let last = 0;
       items.forEach((e) => {
         const at = +e.getAttribute('data-t'), un = e.getAttribute('data-u');
@@ -578,11 +582,25 @@ class Component extends DCLogic {
         this.later(() => e.classList.add('on'), at);
         if (un) this.later(() => e.classList.remove('on'), +un);
       });
-      this.later(() => { busy = false; }, last + 200);
+      return last;
     };
-    if (this.cv) { play(); const again = () => this.later(() => { play(); again(); }, 12500); again(); return; }
-    const o = this.io((es) => es.forEach((en) => { if (en.isIntersecting) { play(); o.disconnect(); } }), { threshold: 0.45 });
-    if (o) o.observe(t); else play();
+    const HOLD = 6000, OUT = 400, GAP = 700;
+    let vis = this.cv;
+    const round = () => { const last = play(); this.later(next, last + 600 + HOLD); };
+    const next = () => {
+      if (!this.cv && (!vis || document.hidden)) { this.later(next, 800); return; }
+      t.classList.add('fade');
+      this.later(() => { reset(); t.classList.remove('fade'); this.later(round, GAP); }, OUT);
+    };
+    // Until it's in view the chat is empty, so the first thing anyone sees is it starting.
+    reset();
+    if (this.cv) { round(); return; }
+    let started = false;
+    const o = this.io((es) => es.forEach((en) => {
+      vis = en.isIntersecting;
+      if (vis && !started) { started = true; round(); }
+    }), { threshold: 0.45 });
+    if (o) o.observe(t); else { vis = true; started = true; round(); }
   }
 
   // The creators' film strip: each still gets its score slapped on as it passes the middle.
