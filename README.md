@@ -1,25 +1,43 @@
 # reccos
 
-The public web pages for reccos, served by GitHub Pages.
+The public website for reccos, **getreccos.com**, served by Netlify from this repo's `main` branch. Netlify publishes the `site/` folder as it is (`netlify.toml`); there's no build step on Netlify.
 
-- **Web profile:** `https://slym00n.github.io/reccos/?u=<username>` shows that person's reccos. It's one static page (`index.html`) that reads public data with the app's public (publishable) key. The app's code is in a separate, private repo; this page is a copy of its `web/index.html`.
-- **Landing page:** `site/`, generated from live data, with `site/terms/`, `site/privacy/`, `site/guidelines/` and `site/support/` (Help). It stays out of search (`noindex`) until reccos is in the App Store.
+## What's where
 
-## Landing page
+Everything people can open is in `site/`:
 
-`site/index.html` is built by `scripts/site/build.py` from reccos' public data, the same reads the web profile makes:
+- `index.html`: the landing page, built from live data by `scripts/site/build.py`, with its images in `img/` and `data.json` (what the page shows, so each refresh's diff says what changed).
+- `profile.html`: someone's reccos at `getreccos.com/<username>`, and a shared place at `getreccos.com/p/<venue id>`. The old forms `/?u=<username>` and `/?p=<id>` still work. It's one static page that reads public data with the app's public (publishable) key; its source is the app's `web/index.html` (private repo `reccos-app`).
+- `join/`: the invite page (`/join/?from=<username>`). Until reccos is on the App Store, every Get the app on the site goes here; it walks people through Apple's TestFlight.
+- `terms/`, `privacy/`, `guidelines/` and `support/` (Help): built by `build.py` (through `scripts/site/docs.py`) from the app's own legal text. `/help` goes to `/support/`.
+- `test/`: test pages.
+- `_redirects`: sends the profile links to `profile.html` with a 200, so link previews work. Files and folders that exist are served first.
+- `_headers`: serves Apple's Universal Links file as JSON.
+- `.well-known/apple-app-site-association`: Apple's Universal Links file. People's and places' links open the app; the landing page, its files, `join/`, `test/` and the four pages stay in Safari.
+- `robots.txt` and `sitemap.xml`: the site is open to search engines (since 11 Dec 2026).
 
-- the hero's counts (foodies, reviews, places);
-- the creator cards (photo, followers, reviews, top 3), the hero's sort and the creators strip;
-- Just opened, by the app's rules (`src/lib/openings.ts`): live window, 6 tickets with at most 2 opening soon, "Give it the first recco" until someone has, and See all with the total;
-- Or just ask: the pick's Locals score and the foodies who reviewed it.
+`CNAME` and `.nojekyll` at the root keep the old GitHub Pages address (slym00n.github.io/reccos) forwarding to getreccos.com.
 
-Who and what is featured is chosen in `scripts/site/content.json`; everything else is live. The My reccos steps and the group chat are a scripted story and don't change.
+## The landing page
 
-**Refresh:** `.github/workflows/landing-data.yml` rebuilds the page every hour and commits only when it changed. Run it by hand from the Actions tab ("Landing page data", Run workflow). A failed read fails the run and keeps the last good page. `site/data.json` lists what the page shows, so each commit's diff says what changed.
+`site/index.html` is built by `scripts/site/build.py` from reccos' public data, the same reads the profile page makes:
 
-**Terms, Privacy, Guidelines:** the app's own legal text, rendered like the app's legal reader. `scripts/site/legal.json` is copied from the app's `src/lib/legalText.ts` with `python3 scripts/site/sync_legal.py <path to reccos-app>`; run it whenever the app's legal text changes. **Help** (`site/support/`) is written in `scripts/site/docs.py`; it's the support URL App Store review asks for.
+- the hero's counts (foodies, reviews, places) and its creator profile;
+- the creator cards (photo, followers, reviews, top 3) and the creators strip;
+- Guides, Just opened (by the app's rules in `src/lib/openings.ts`), On this week's Heading to cards, and the Ask demo's place and foodies.
 
-**Build locally:** `python3 scripts/site/build.py` (Python 3.9+, standard library only).
+Who and what is featured is chosen in `scripts/site/content.json`; everything else is live. The page's phone screens are scripted stories drawn to match the app.
 
-**At launch:** remove the `robots` noindex line in `site_page()`, put in Apple's badge artwork and the App Store link, point the QR at the real download link, fill in the contact email, and move the page to the domain's root (keeping `?u=` profile links working).
+**Build locally:** `python3 scripts/site/build.py` (Python 3.9+, standard library only), then open the page through a local server (`cd site && python3 -m http.server`).
+
+**Refresh:** `.github/workflows/landing-data.yml` rebuilds the page each Monday morning and commits only when it changed. Run it by hand from the Actions tab ("Landing page data", Run workflow). A failed or empty read fails the run and keeps the last good page. Between runs, the page hides Heading to events and openings whose date has passed.
+
+**Netlify credits:** the account is on Netlify's free plan, 300 credits a month. Each deploy (each push to `main`) costs 15, and traffic costs about 20 a GB, so keep pushes to `main` few: test on a pull request's deploy preview first (those are free).
+
+**Terms, Privacy, Guidelines and Help:** `scripts/site/legal.json` is copied from the app's `src/lib/legalText.ts` with `python3 scripts/site/sync_legal.py <path to reccos-app>`; run it whenever the app's legal text changes, then `build.py`. Help is written in `scripts/site/docs.py`; it's the support URL App Store review asks for.
+
+## At the App Store launch
+
+- Get the app (landing page, the four pages, the QR) goes to the App Store listing: Apple's badge artwork and link in `build.py`, and `build_all(..., get=...)`.
+- Apple's smart app banner on the landing and profile pages.
+- The profile and invite pages' TestFlight steps become the App Store link (app repo `web/`, then copied here).

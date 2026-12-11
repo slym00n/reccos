@@ -212,7 +212,7 @@ def page(B, key, L, depth='../'):
             'help': 'Help with reccos: signing in, your account, deleting it, reporting, privacy, and getting in touch.'}[key]
     return ('<!doctype html>\n<html lang="en-AU">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            '<title>%s · reccos</title>\n<meta name="description" content="%s">\n<meta name="robots" content="noindex">\n'
+            '<title>%s · reccos</title>\n<meta name="description" content="%s">\n'
             '<meta name="theme-color" content="#0B0C1E">\n<meta name="color-scheme" content="dark">\n'
             '<link rel="icon" href="%sfavicon.svg" type="image/svg+xml">\n<link rel="icon" href="%sfavicon-32.png" sizes="32x32" type="image/png">\n'
             '<link rel="apple-touch-icon" href="%sapple-touch-icon.png">\n'

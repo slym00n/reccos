@@ -1,0 +1,160 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "Q953C8VQND.app.reccos.ios"
+        ],
+        "components": [
+          {
+            "/": "/join/*",
+            "exclude": true,
+            "comment": "The invite page stays on the web: it notes the visit for Who sent you?"
+          },
+          {
+            "/": "/join",
+            "exclude": true,
+            "comment": "The invite page stays on the web"
+          },
+          {
+            "/": "/test/*",
+            "exclude": true,
+            "comment": "Test pages"
+          },
+          {
+            "/": "/terms",
+            "exclude": true,
+            "comment": "Terms of Use stays on the web"
+          },
+          {
+            "/": "/terms/*",
+            "exclude": true,
+            "comment": "Terms of Use stays on the web"
+          },
+          {
+            "/": "/privacy",
+            "exclude": true,
+            "comment": "Privacy Policy stays on the web"
+          },
+          {
+            "/": "/privacy/*",
+            "exclude": true,
+            "comment": "Privacy Policy stays on the web"
+          },
+          {
+            "/": "/guidelines",
+            "exclude": true,
+            "comment": "Community Guidelines stays on the web"
+          },
+          {
+            "/": "/guidelines/*",
+            "exclude": true,
+            "comment": "Community Guidelines stays on the web"
+          },
+          {
+            "/": "/support",
+            "exclude": true,
+            "comment": "Help stays on the web"
+          },
+          {
+            "/": "/support/*",
+            "exclude": true,
+            "comment": "Help stays on the web"
+          },
+          {
+            "/": "/help",
+            "exclude": true,
+            "comment": "Help (goes to /support/) stays on the web"
+          },
+          {
+            "/": "/help/*",
+            "exclude": true,
+            "comment": "Help (goes to /support/) stays on the web"
+          },
+          {
+            "/": "/.well-known/*",
+            "exclude": true,
+            "comment": "This file"
+          },
+          {
+            "/": "/index.html",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/README.md",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/favicon.svg",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/favicon-32.png",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/apple-touch-icon.png",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/og.png",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/profile.html",
+            "exclude": true,
+            "comment": "The profile page's own file"
+          },
+          {
+            "/": "/img/*",
+            "exclude": true,
+            "comment": "The landing page's images"
+          },
+          {
+            "/": "/data.json",
+            "exclude": true,
+            "comment": "What the landing page shows"
+          },
+          {
+            "/": "/robots.txt",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/sitemap.xml",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/",
+            "?": {
+              "u": "?*"
+            },
+            "comment": "Someone's reccos, old form: /?u=<username>[&from=<sharer>]"
+          },
+          {
+            "/": "/",
+            "?": {
+              "p": "?*"
+            },
+            "comment": "A shared place, old form: /?p=<venue id>[&from=<sharer>]"
+          },
+          {
+            "/": "/p/*",
+            "comment": "A shared place: /p/<venue id>[?from=<sharer>]"
+          },
+          {
+            "/": "/?*",
+            "comment": "Someone's reccos: /<username>[?from=<sharer>]"
+          }
+        ]
+      }
+    ]
+  }
+}

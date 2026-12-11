@@ -84,6 +84,45 @@ def load():
         whats_on = get('rpc/whats_on_list?p_days=7&order=next_at')
     except Exception:
         whats_on = []
+    # Heading to, a few weeks ahead. The site is rebuilt weekly (each rebuild is a Netlify deploy), and the page shows,
+    # each day, the soonest three still to come within seven days (site.js). heading_to() only gives the events showing
+    # on Discover now (from two days before), with their places; for later ones, the next day of each series comes from
+    # the public whats_on list, and the creators' places nearest the venue, in its sections' kinds, stand in.
+    try:
+        mel = ZoneInfo('Australia/Melbourne')
+        today = melbourne_today()
+        frm = datetime(today.year, today.month, today.day, tzinfo=mel)
+        later = get('whats_on?select=id,series,name,place_label,suburb,lat,lng,starts_at,ends_at,heading'
+                    '&lane=eq.heading_to&starts_at=gte.%s&starts_at=lt.%s&order=starts_at,id'
+                    % (urllib.parse.quote(frm.isoformat()), urllib.parse.quote((frm + timedelta(days=22)).isoformat())))
+    except Exception:
+        later = []
+    have = {h.get('series') or h['id'] for h in heading}
+    loved = {}
+    for r in reccos:
+        loved[r['venue_id']] = loved.get(r['venue_id'], 0) + 1
+    for w in later:
+        key = w.get('series') or w['id']
+        if key in have or w.get('lat') is None or w.get('lng') is None:
+            continue
+        have.add(key)
+        cats = {c for s in (w.get('heading') or {}).get('sections') or [] for c in (s.get('cats') or [])}
+        lat, lng = w['lat'], w['lng']
+        try:
+            near = get('venues?select=id,lat,lng,category,status&lat=gte.%f&lat=lte.%f&lng=gte.%f&lng=lte.%f&order=id'
+                       % (lat - 0.012, lat + 0.012, lng - 0.016, lng + 0.016))
+        except Exception:
+            near = []
+        def far(v):
+            return ((v['lat'] - lat) * 111.0) ** 2 + ((v['lng'] - lng) * 88.0) ** 2
+        pick = sorted((v for v in near if v['id'] in loved and v.get('status') == 'open'
+                       and (not cats or v['category'] in cats)),
+                      key=lambda v: (-loved[v['id']], far(v), v['id']))[:7]
+        if len(pick) < 3:
+            continue
+        on = datetime.fromisoformat(w['starts_at']).astimezone(mel).date().isoformat()
+        heading.append(dict(w, on_date=on, ahead=True, sections=[{'places': [{'v': v['id']} for v in pick]}]))
+    heading.sort(key=lambda h: (h.get('on_date') or '', h.get('starts_at') or '', h['id']))
 
     want = ({r['venue_id'] for r in reccos} | {o['venue_id'] for o in opened} | {p['venue_id'] for p in gplaces}
             | {pl['v'] for h in heading for sec in h.get('sections') or [] for pl in sec.get('places') or []})

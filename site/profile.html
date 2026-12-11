@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>reccos</title>
+<meta name="description" content="check my reccos: the places I recommend in Melbourne.">
+<meta name="theme-color" content="#0B0C1E">
+<!-- Link previews (Messages, WhatsApp, Instagram DMs). Crawlers don't run the page's script, so every profile link
+     shares this card. og:image must be absolute: change it if the page moves to its own domain. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="reccos">
+<meta property="og:title" content="check my reccos">
+<meta property="og:description" content="The places I recommend in Melbourne: restaurants, cafés, bars and pubs.">
+<meta property="og:image" content="https://getreccos.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The reccos wordmark, with heart eyes all around it">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { --n950:#0B0C1E; --n900:#14162E; --n800:#1D2040; --n700:#2A2E55; --ink:#ECEBFF; --muted:#A6A8C8; --faint:#7C7FA6;
+    --red:#F5303F; --redt:#FF5A66; --gold:#FFD27A; --slate:#C4C6E3; --herb:#9CCE62; --latte:#DEA678; --neon:#AA8CFF; --lagoon:#54C4D6; --verified:#5B8CFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--n950); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 80px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .lockup { display: flex; align-items: flex-end; gap: .2em; font-weight: 100; font-size: clamp(40px, 9vw, 64px); line-height: 1; letter-spacing: -1px; }
+  .lockup svg { height: 1.12em; width: auto; margin-bottom: -.13em; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; background: var(--red); color: var(--n950); font-weight: 600; font-size: 15px; padding: 8px 16px 8px 8px; border-radius: 999px; border: 0; cursor: pointer; white-space: nowrap; }
+  .pill .chip { width: 30px; height: 30px; border-radius: 50%; background: #F4F0E6; display: grid; place-items: center; }
+  .who { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+  .av { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-weight: 700; font-size: 24px; flex: none; overflow: hidden; }
+  .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .handle { font-weight: 500; font-size: 17px; display: flex; align-items: center; gap: 6px; }
+  .meta { color: var(--muted); font-size: 13px; line-height: 18px; margin-top: 2px; }
+  .meta a { color: var(--muted); }
+  .site-links { margin-top: 28px; }
+  .site-links a { color: var(--muted); text-underline-offset: 3px; }
+  .ones { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 28px; }
+  .one { position: relative; border-radius: 22px; overflow: hidden; background: var(--n900); }
+  .one .ph { aspect-ratio: 4 / 3; position: relative; overflow: hidden; }
+  .one .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .one .ph .big { position: absolute; right: -8%; bottom: -8%; width: 58%; }
+  .one .badge { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 12px; background: rgba(29,32,64,.6); backdrop-filter: blur(16px) saturate(180%); border: 1px solid rgba(255,255,255,.14); font-weight: 700; font-size: 13px; }
+  .one .score { position: absolute; right: 10px; top: 10px; padding: 5px 9px; border-radius: 12px; background: rgba(29,32,64,.6); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.14); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .one .body { padding: 12px 14px 14px; }
+  .name { font-weight: 500; font-size: 17px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { color: var(--muted); font-size: 13px; line-height: 18px; }
+  .off1 { opacity: .4 } .off2 { opacity: .2 }
+  .tabs { display: flex; margin-top: 32px; border-bottom: 1px solid var(--n800); }
+  .tab { flex: 1; background: none; border: 0; color: var(--faint); font: inherit; font-size: 12px; font-weight: 600; padding: 8px 0 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+  .tab .mk { height: 30px; opacity: .5; position: relative; }
+  .tab .mk svg { height: 30px; width: auto; }
+  .tab[aria-selected=true] { color: var(--ink); }
+  .tab[aria-selected=true] .mk { opacity: 1; }
+  .tab[aria-selected=true]::after { content: ""; position: absolute; bottom: -1px; width: 28px; height: 3px; border-radius: 2px; background: var(--hue); }
+  .count { position: absolute; top: -4px; right: -14px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hue); color: var(--n950); font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--n800); }
+  .rank { width: 30px; text-align: center; color: var(--faint); font-weight: 300; font-size: 26px; font-variant-numeric: tabular-nums; flex: none; }
+  .row .grow { flex: 1; min-width: 0; }
+  .num { font-weight: 500; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .loved { color: var(--redt) } .fine { color: var(--gold) } .disliked { color: var(--slate) }
+  h2 { font-size: 22px; line-height: 28px; letter-spacing: -.5px; margin: 40px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .tile .ph { aspect-ratio: 1.3; border-radius: 18px; overflow: hidden; position: relative; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .big { position: absolute; right: -6%; bottom: -8%; width: 48%; }
+  .closing { margin-top: 56px; background: var(--n900); border-radius: 22px; padding: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+  .closing .marks { display: flex; gap: 14px; } .closing .marks svg { height: 34px; width: auto; }
+  .closing h3 { font-size: 32px; letter-spacing: -.5px; margin: 0 0 6px; font-weight: 700; }
+  .note { color: var(--muted); font-size: 15px; line-height: 20px; }
+  .empty { color: var(--muted); padding: 28px 4px; }
+  .center { min-height: 70vh; display: grid; place-items: center; text-align: center; }
+  /* Overlays are Frost (design system, Liquid glass; Simon, 27 Nov): on the web, a thick dark blur under a 72% navy fill
+     and the soft wide shadow, no stroke. The page steps back behind them (95.5%, dimmed 28%) instead of going dark. */
+  dialog { background: rgba(24,26,56,.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); color: var(--ink); border: 0; border-radius: 24px; width: min(360px, calc(100vw - 40px)); padding: 24px; box-shadow: 0 16px 48px rgba(0,0,0,.34); }
+  html { scrollbar-gutter: stable; }
+  html.back { overflow: hidden; }
+  #app { transition: transform .32s cubic-bezier(.25,.9,.3,1); }
+  @media (prefers-reduced-motion: no-preference) { html.back #app { transform: scale(.955); transition-duration: .42s; } }
+  dialog :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* Two clear ways on: open it in the app you have, or join the test (Simon, 3 Dec: "Open these reccos in the app" was a
+     link inside a sentence, and the red OK under it looked like the way in, but only closed the box). */
+  dialog .x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(236,235,255,.08); display: grid; place-items: center; cursor: pointer; }
+  dialog .ask { font-weight: 600; font-size: 15px; margin: 20px 0 8px; }
+  dialog .act { display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 999px; font-weight: 600; font-size: 16px; text-decoration: none; background: var(--red); color: var(--n950); transition: transform .32s cubic-bezier(.34,1.56,.64,1), background-color .22s; }
+  dialog .act.light { background: var(--ink); }
+  /* A primary press: squishes on touch (Snap), pops back on release (Bounce). */
+  dialog .act:active { background: #CB2834; transition-duration: .22s; transition-timing-function: cubic-bezier(.2,.9,.3,1); }
+  dialog .act.light:active { background: #D4D3EE; }
+  @media (prefers-reduced-motion: no-preference) { dialog .act:active { transform: scale(1.03, .9); } }
+  dialog .act + .note { margin: 8px 0 0; font-size: 13px; line-height: 18px; }
+  dialog::backdrop { background: rgba(5,6,15,.28); }
+  /* In: the dim and the panel arrive together (a panel drops in from 94% with a small overshoot, Bounce). Out: it glides
+     away (320ms). The phone's sheet slides up (Glide) while its contents land with a small bounce. Reduce Motion
+     crossfades instead. */
+  @keyframes dimIn { from { background: transparent; } } @keyframes dimOut { to { background: transparent; } }
+  @keyframes popIn { from { opacity: 0; transform: translateY(12px) scale(.94); } } @keyframes popOut { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+  @keyframes sheetIn { from { transform: translateY(100%); } } @keyframes sheetOut { to { transform: translateY(100%); } }
+  @keyframes land { from { opacity: 0; transform: translateY(28px); } }
+  @keyframes fadeIn { from { opacity: 0; } } @keyframes fadeOut { to { opacity: 0; } }
+  dialog[open]::backdrop { animation: dimIn .42s ease both; }
+  dialog.shut::backdrop { animation: dimOut .32s ease both; }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] { animation: popIn .44s cubic-bezier(.34,1.56,.64,1); }
+    dialog.shut { animation: popOut .32s cubic-bezier(.25,.9,.3,1) forwards; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
+    dialog#place[open] { animation: sheetIn .38s cubic-bezier(.25,.9,.3,1); }
+    dialog#place[open] > * { animation: land .52s cubic-bezier(.34,1.56,.64,1) .05s both; }
+    dialog#place.shut { animation: sheetOut .32s cubic-bezier(.4,0,1,1) forwards; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open] { animation: fadeIn .2s ease; }
+    dialog.shut { animation: fadeOut .16s ease forwards; }
+  }
+  header { flex-wrap: wrap; }
+  /* The place card (Simon, 5 Dec: the place page's option A+ on the web): a number one, row or tile opens it. Photo with
+     back... close floating on it in glass, the name and meta, the go line (where and when), what they order, the links
+     (Book, Instagram, Website, Call: only the ones the place has), then the way into the app. No "Not listed". */
+  [data-v] { cursor: pointer; }
+  [data-v]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 14px; }
+  .row[data-v] { border-radius: 0; } .row[data-v]:hover .name, .tile[data-v]:hover .name { color: #fff; }
+  dialog#place { padding: 0; width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 28px; }
+  #place .grab { display: none; }
+  #place .pp { position: relative; height: 200px; margin: 10px 10px 0; border-radius: 18px; overflow: hidden; }
+  #place .pp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #place .pp .big { position: absolute; right: -6%; bottom: -10%; width: 46%; }
+  /* Glass on the photo, the web's stand-in (glass-fill, blur-glass, saturate, shadow-float): no stroke (27 Nov). */
+  #place .glass { position: absolute; display: grid; place-items: center; background: rgba(29,32,64,.55); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 10px 30px rgba(0,0,0,.45); border: 0; color: var(--ink); }
+  /* Close: a 40pt glass circle with a 48pt touch, pressing to 0.94 (the app's GlassButton). */
+  #place .cx { top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0; transition: transform .22s cubic-bezier(.2,.9,.3,1); }
+  #place .cx::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+  #place .cx:active { transform: scale(.94); }
+  /* Their score: the reaction mark in its own colour, the number in ink so it reads over any photo (as on video faces). */
+  #place .sc { top: 10px; left: 10px; max-width: calc(100% - 76px); padding: 5px 10px; border-radius: 12px; font-weight: 500; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #place .sc .by { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+  #place .cr { display: block; bottom: 10px; right: 10px; max-width: calc(100% - 20px); padding: 3px 8px; border-radius: 10px; font-size: 11px; line-height: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #place .bd { padding: 14px 20px 20px; }
+  #place .nm { display: flex; align-items: center; gap: 12px; }
+  #place .nm h3 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -.5px; font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
+  #place .mt { color: var(--muted); font-size: 15px; line-height: 20px; font-weight: 600; margin-top: 2px; }
+  #place .go { margin-top: 6px; }
+  /* The go line: 34pt lines with slop to a 44pt touch; the icon sits on the first line when a long street wraps. */
+  #place .fact { position: relative; display: flex; align-items: flex-start; gap: 6px; padding: 7px 0; margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink); background: none; border: 0; font-family: inherit; text-align: left; width: fit-content; max-width: 100%; transition: opacity .22s cubic-bezier(.2,.9,.3,1); }
+  #place .fact svg { flex: none; margin-top: 1.5px; }
+  #place .fact .q { color: var(--muted); }
+  #place .fact.dim { color: var(--muted); }
+  #place a.fact, #place button.fact { cursor: pointer; }
+  #place a.fact::before, #place button.fact::before { content: ""; position: absolute; inset: -5px -6px; }
+  @media (hover: hover) { #place a.fact:hover, #place button.fact:hover { opacity: .75; } }
+  #place a.fact:active, #place button.fact:active { opacity: .6; }
+  #place .fact .chev { margin-top: 2.5px; transition: transform .22s cubic-bezier(.2,.9,.3,1); } #place .fact[aria-expanded=true] .chev { transform: rotate(180deg); }
+  /* The week grows open under the line (Glide) rather than appearing. Muted, not faint: on Frost, faint falls under AA. */
+  #place .wkw { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .38s cubic-bezier(.25,.9,.3,1), visibility 0s .38s; }
+  #place .wkw.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.25,.9,.3,1); }
+  #place .wkw > div { min-height: 0; overflow: hidden; }
+  #place .wk { padding: 2px 0 4px 23px; display: grid; grid-template-columns: 44px 1fr; row-gap: 6px; font-size: 14px; line-height: 19px; font-weight: 500; color: var(--muted); }
+  #place .wk .today { color: var(--ink); font-weight: 700; }
+  #place .order { margin-top: 10px; font-size: 15px; line-height: 20px; } #place .order span { color: var(--muted); }
+  /* Link pills inside glass are soft (10% ink), not navy-800; they press like a secondary button (0.97), 48pt touch. */
+  #place .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  #place .lk { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px 0 12px; border-radius: 18px; background: rgba(236,235,255,.1); color: var(--ink); font-size: 15px; line-height: 19px; font-weight: 500; transition: transform .22s cubic-bezier(.2,.9,.3,1), background-color .22s; }
+  #place .lk::before { content: ""; position: absolute; inset: -6px -4px; }
+  @media (hover: hover) { #place .lk:hover { background: rgba(236,235,255,.16); } }
+  #place .lk:active { transform: scale(.97); background: rgba(236,235,255,.07); }
+  #place .act { margin-top: 18px; width: 100%; border: 0; cursor: pointer; font-family: inherit; }
+  @media (prefers-reduced-motion: reduce) { #place .wkw, #place .wkw.open, #place .fact .chev, #place .lk, #place .cx { transition: none; } #place .lk:active, #place .cx:active { transform: none; } }
+  /* The shared place link (8 Dec): the card is the page, on navy-900, with who's reccoed it and the two ways in. */
+  header.ph { max-width: 440px; margin: 0 auto; flex-wrap: nowrap; justify-content: flex-start; gap: 14px; }
+  header.ph .lockup { font-size: 30px; }
+  .sent { margin: 0; padding-top: 4px; }
+  #place.page .pp { height: 180px; }
+  #place.page .ctas { display: flex; gap: 10px; margin-top: 16px; }
+  #place.page .ctas .act { flex: 1; min-width: 0; padding: 0 10px; white-space: nowrap; }
+  #place.page .ctan { margin: 8px 0 2px; font-size: 13px; line-height: 18px; }
+  #place.page { max-width: 440px; margin: 16px auto 0; background: var(--n900); border-radius: 28px; overflow: hidden; }
+  #place.page .ask { font-weight: 600; font-size: 15px; margin: 22px 0 8px; }
+  #place.page .act { display: flex; align-items: center; justify-content: center; height: 48px; margin-top: 0; border-radius: 999px; font-weight: 600; font-size: 16px; background: var(--red); color: var(--n950); transition: transform .32s cubic-bezier(.34,1.56,.64,1), background-color .22s; }
+  #place.page .act.light { background: var(--ink); }
+  #place.page .act:active { background: #CB2834; transition-duration: .22s; }
+  #place.page .act.light:active { background: #D4D3EE; }
+  @media (prefers-reduced-motion: no-preference) { #place.page .act:active { transform: scale(1.03, .9); } }
+  #place.page .act + .note { margin: 8px 0 0; font-size: 13px; line-height: 18px; }
+  #place .whos .wr { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  #place .whos .av { width: 36px; height: 36px; border-radius: 11px; font-size: 15px; }
+  #place .whos .grow { flex: 1; min-width: 0; }
+  #place .whos .handle { font-size: 15px; }
+  #place .whos .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #place .whos .num { display: flex; align-items: center; gap: 6px; font-size: 17px; }
+  #place .whos .note { margin: 6px 0 0; font-size: 13px; }
+  @media (max-width: 640px) {
+    /* A sheet on phones: 28pt top corners and a 28% ink handle; a swipe down closes it. */
+    dialog#place { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 28px 28px 0 0; max-height: 92dvh; }
+    #place .grab { display: block; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgba(236,235,255,.28); }
+    #place .pp { margin-top: 16px; }
+    #place .bd { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+    .ones { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 24px -20px 0; padding: 0 20px 6px; scrollbar-width: none; }
+    .ones::-webkit-scrollbar { display: none; }
+    .one { flex: 0 0 72vw; scroll-snap-align: center; }
+    .lockup { font-size: 13vw; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .one { transition: transform .25s cubic-bezier(.34,1.56,.64,1); } .one:hover { transform: translateY(-4px) rotate(-.6deg); } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="center"><div class="note">Loading…</div></div></div>
+<dialog id="get"><button class="x" aria-label="Close" onclick="shut(this.closest('dialog'))"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#A6A8C8" stroke-width="2" stroke-linecap="round"/></svg></button><h3 style="margin:0 48px 6px 0">reccos is in testing</h3><p class="note" id="getline">It’s on iPhone for now, through Apple’s TestFlight app.</p><div id="openline" style="display:none"><div class="ask">Already have reccos?</div><a id="openapp" class="act light" href="#">Open in the app</a><p class="note">We’ll know who sent you.</p></div><div class="ask">New to reccos?</div><a id="joinlink" class="act" href="https://testflight.apple.com/join/uKRSKRaE">Join the test</a><p class="note">With Apple’s TestFlight app, on your iPhone.</p><p class="note" id="wholine" style="display:none;margin-top:10px">When reccos asks who sent you, type <b id="whoname"></b>.</p></dialog>
+<dialog id="place" aria-labelledby="pl-name"></dialog>
+<script>
+const SUPABASE_URL = 'https://hlwwmqttvnimvvfjofrh.supabase.co';
+const KEY = 'sb_publishable_GdTbYMGmWCygM9LpnRC-Dg_YrrOFSJW';
+const MARKS = {"loved": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-224.5 -154.0 449.0 308\"><defs><clipPath id=\"rxk0-__U__\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><clipPath id=\"rxk1-__U__\"><ellipse cx=\"112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><mask id=\"rxloved0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk0-__U__)\"><path d=\"M12 21.3s-7.6-4.7-9.9-9.5C.5 8 2.9 3.8 6.9 3.8c2.2 0 3.8 1.2 5.1 3.1 1.3-1.9 2.9-3.1 5.1-3.1 4 0 6.4 4.2 4.8 8-2.3 4.8-9.9 9.5-9.9 9.5z\" fill=\"#000\" transform=\"translate(-108.5 -6) scale(6.4) translate(-12 -12.5)\"></path></g></mask><mask id=\"rxloved1-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk1-__U__)\"><path d=\"M12 21.3s-7.6-4.7-9.9-9.5C.5 8 2.9 3.8 6.9 3.8c2.2 0 3.8 1.2 5.1 3.1 1.3-1.9 2.9-3.1 5.1-3.1 4 0 6.4 4.2 4.8 8-2.3 4.8-9.9 9.5-9.9 9.5z\" fill=\"#000\" transform=\"translate(116.5 -6) scale(6.4) translate(-12 -12.5)\"></path></g></mask></defs><g fill=\"currentColor\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxloved0-__U__)\"></ellipse><ellipse cx=\"112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxloved1-__U__)\"></ellipse></g></svg>", "fine": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-224.5 -154.0 449.0 308\"><defs><clipPath id=\"rxk0-__U__\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><clipPath id=\"rxk1-__U__\"><ellipse cx=\"112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><mask id=\"rxfine0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk0-__U__)\"><rect fill=\"#000\" x=\"-156.5\" y=\"-80.0\" width=\"344\" height=\"160\" rx=\"60\" transform=\"translate(-112.5 0) skewX(-10) translate(112.5 0)\"></rect></g></mask><mask id=\"rxfine1-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk1-__U__)\"><rect fill=\"#000\" x=\"68.5\" y=\"-80.0\" width=\"344\" height=\"160\" rx=\"60\" transform=\"translate(112.5 0) skewX(-10) translate(-112.5 0)\"></rect></g></mask></defs><g fill=\"currentColor\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxfine0-__U__)\"></ellipse><ellipse cx=\"112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxfine1-__U__)\"></ellipse></g></svg>", "disliked": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-224.5 -154.0 449.0 308\"><defs><clipPath id=\"rxk0-__U__\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><clipPath id=\"rxk1-__U__\"><ellipse cx=\"112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><mask id=\"rxdisliked0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk0-__U__)\"><rect x=\"-146.5\" y=\"-7.0\" width=\"344\" height=\"34\" rx=\"17.0\" fill=\"#000\" transform=\"translate(-112.5 10) skewX(-10) translate(112.5 -10)\"></rect></g></mask><mask id=\"rxdisliked1-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk1-__U__)\"><rect x=\"78.5\" y=\"-7.0\" width=\"344\" height=\"34\" rx=\"17.0\" fill=\"#000\" transform=\"translate(112.5 10) skewX(-10) translate(-112.5 -10)\"></rect></g></mask></defs><g fill=\"currentColor\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxdisliked0-__U__)\"></ellipse><ellipse cx=\"112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxdisliked1-__U__)\"></ellipse></g></svg>", "restaurants": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmsrestaurants1e0-__U__\"><ellipse cx=\"124.6\" cy=\"160.0\" rx=\"23.8\" ry=\"31.4\"></ellipse></clipPath><clipPath id=\"lmsrestaurants1e1-__U__\"><ellipse cx=\"175.4\" cy=\"160.0\" rx=\"23.8\" ry=\"31.4\"></ellipse></clipPath><mask id=\"lmsrestaurants1-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"124.6\" cy=\"160.0\" rx=\"19.4\" ry=\"27.0\"></ellipse><g clip-path=\"url(#lmsrestaurants1e0-__U__)\"><rect fill=\"#fff\" x=\"115.6\" y=\"149.2\" width=\"54.0\" height=\"21.6\" rx=\"9.0\" transform=\"translate(124.6 160.0) skewX(-10) translate(-124.6 -160.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"175.4\" cy=\"160.0\" rx=\"19.4\" ry=\"27.0\"></ellipse><g clip-path=\"url(#lmsrestaurants1e1-__U__)\"><rect fill=\"#fff\" x=\"166.4\" y=\"149.2\" width=\"54.0\" height=\"21.6\" rx=\"9.0\" transform=\"translate(175.4 160.0) skewX(-10) translate(-175.4 -160.0)\"></rect></g></g></g></mask></defs><g fill=\"currentColor\"><g><rect x=\"18\" y=\"216\" width=\"264\" height=\"26\" rx=\"13\"></rect></g><g><g mask=\"url(#lmsrestaurants1-__U__)\"><path d=\"M36 208 A114 114 0 0 1 264 208 Z\"></path><ellipse cx=\"150\" cy=\"82\" rx=\"20\" ry=\"16\"></ellipse></g></g></g></svg>", "cafes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmscafes0e0-__U__\"><ellipse cx=\"101.3\" cy=\"152.0\" rx=\"23.1\" ry=\"30.4\"></ellipse></clipPath><clipPath id=\"lmscafes0e1-__U__\"><ellipse cx=\"150.7\" cy=\"152.0\" rx=\"23.1\" ry=\"30.4\"></ellipse></clipPath><mask id=\"lmscafes0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"101.3\" cy=\"152.0\" rx=\"18.7\" ry=\"26.0\"></ellipse><g clip-path=\"url(#lmscafes0e0-__U__)\"><rect fill=\"#fff\" x=\"92.6\" y=\"141.6\" width=\"52.0\" height=\"20.8\" rx=\"8.7\" transform=\"translate(101.3 152.0) skewX(-10) translate(-101.3 -152.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"150.7\" cy=\"152.0\" rx=\"18.7\" ry=\"26.0\"></ellipse><g clip-path=\"url(#lmscafes0e1-__U__)\"><rect fill=\"#fff\" x=\"142.1\" y=\"141.6\" width=\"52.0\" height=\"20.8\" rx=\"8.7\" transform=\"translate(150.7 152.0) skewX(-10) translate(-150.7 -152.0)\"></rect></g></g></g></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmscafes0-__U__)\"><path fill-rule=\"evenodd\" d=\"M204 108 a52 60 0 1 1 0 120 a52 60 0 1 1 0 -120 Z M204 140 a24 28 0 1 0 0 56 a24 28 0 1 0 0 -56 Z\"></path><path d=\"M38 88 H214 V146 A88 106 0 0 1 38 146 Z\"></path></g></g><g><ellipse cx=\"126\" cy=\"264\" rx=\"106\" ry=\"14\"></ellipse></g><g><rect x=\"94\" y=\"20\" width=\"20\" height=\"54\" rx=\"10\" transform=\"rotate(-10 104 47)\"></rect><rect x=\"140\" y=\"10\" width=\"20\" height=\"62\" rx=\"10\" transform=\"rotate(-10 150 41)\"></rect></g></g></svg>", "bars": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmsbars0e0-__U__\"><ellipse cx=\"129.9\" cy=\"114.0\" rx=\"19.5\" ry=\"25.4\"></ellipse></clipPath><clipPath id=\"lmsbars0e1-__U__\"><ellipse cx=\"170.1\" cy=\"114.0\" rx=\"19.5\" ry=\"25.4\"></ellipse></clipPath><mask id=\"lmsbars0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"129.9\" cy=\"114.0\" rx=\"15.1\" ry=\"21.0\"></ellipse><g clip-path=\"url(#lmsbars0e0-__U__)\"><rect fill=\"#fff\" x=\"122.9\" y=\"105.6\" width=\"42.0\" height=\"16.8\" rx=\"7.0\" transform=\"translate(129.9 114.0) skewX(-10) translate(-129.9 -114.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"170.1\" cy=\"114.0\" rx=\"15.1\" ry=\"21.0\"></ellipse><g clip-path=\"url(#lmsbars0e1-__U__)\"><rect fill=\"#fff\" x=\"163.1\" y=\"105.6\" width=\"42.0\" height=\"16.8\" rx=\"7.0\" transform=\"translate(170.1 114.0) skewX(-10) translate(-170.1 -114.0)\"></rect></g></g></g></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmsbars0-__U__)\"><path d=\"M26 78 H274 A124 86 0 0 1 26 78 Z\"></path><rect x=\"139\" y=\"152\" width=\"22\" height=\"90\" rx=\"11\"></rect><ellipse cx=\"150\" cy=\"248\" rx=\"68\" ry=\"15\"></ellipse></g></g></g></svg>", "pubs": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmspubs0e0-__U__\"><ellipse cx=\"108.6\" cy=\"206.0\" rx=\"23.8\" ry=\"31.4\"></ellipse></clipPath><clipPath id=\"lmspubs0e1-__U__\"><ellipse cx=\"159.4\" cy=\"206.0\" rx=\"23.8\" ry=\"31.4\"></ellipse></clipPath><mask id=\"lmspubs0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"108.6\" cy=\"206.0\" rx=\"19.4\" ry=\"27.0\"></ellipse><g clip-path=\"url(#lmspubs0e0-__U__)\"><rect fill=\"#fff\" x=\"99.6\" y=\"195.2\" width=\"54.0\" height=\"21.6\" rx=\"9.0\" transform=\"translate(108.6 206.0) skewX(-10) translate(-108.6 -206.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"159.4\" cy=\"206.0\" rx=\"19.4\" ry=\"27.0\"></ellipse><g clip-path=\"url(#lmspubs0e1-__U__)\"><rect fill=\"#fff\" x=\"150.4\" y=\"195.2\" width=\"54.0\" height=\"21.6\" rx=\"9.0\" transform=\"translate(159.4 206.0) skewX(-10) translate(-159.4 -206.0)\"></rect></g></g></g><rect fill=\"#000\" x=\"30\" y=\"126\" width=\"210\" height=\"10\"></rect><g><circle fill=\"#000\" cx=\"102\" cy=\"258\" r=\"7\"></circle><circle fill=\"#000\" cx=\"166\" cy=\"266\" r=\"5\"></circle><circle fill=\"#000\" cx=\"148\" cy=\"250\" r=\"4\"></circle></g></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmspubs0-__U__)\"><path fill-rule=\"evenodd\" d=\"M206 140 a50 58 0 1 1 0 116 a50 58 0 1 1 0 -116 Z M206 170 a22 28 0 1 0 0 56 a22 28 0 1 0 0 -56 Z\"></path><path d=\"M58 134 H210 L202 264 Q200 282 182 282 H86 Q68 282 66 264 Z\"></path></g></g><g><g><path d=\"M44 128 Q42 98 66 88 Q72 58 102 62 Q120 40 146 52 Q174 42 188 66 Q218 66 220 98 Q226 112 222 128 Z\"></path></g><g><rect x=\"46\" y=\"112\" width=\"24\" height=\"58\" rx=\"12\"></rect></g></g></g></svg>", "want": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmswant0e0-__U__\"><ellipse cx=\"123.1\" cy=\"120.0\" rx=\"25.3\" ry=\"33.4\"></ellipse></clipPath><clipPath id=\"lmswant0e1-__U__\"><ellipse cx=\"176.9\" cy=\"120.0\" rx=\"25.3\" ry=\"33.4\"></ellipse></clipPath><mask id=\"lmswant0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"123.1\" cy=\"120.0\" rx=\"20.9\" ry=\"29.0\"></ellipse><g clip-path=\"url(#lmswant0e0-__U__)\"><rect fill=\"#fff\" x=\"113.5\" y=\"108.4\" width=\"58.0\" height=\"23.2\" rx=\"9.7\" transform=\"translate(123.1 120.0) skewX(-10) translate(-123.1 -120.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"176.9\" cy=\"120.0\" rx=\"20.9\" ry=\"29.0\"></ellipse><g clip-path=\"url(#lmswant0e1-__U__)\"><rect fill=\"#fff\" x=\"167.2\" y=\"108.4\" width=\"58.0\" height=\"23.2\" rx=\"9.7\" transform=\"translate(176.9 120.0) skewX(-10) translate(-176.9 -120.0)\"></rect></g></g></g></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmswant0-__U__)\"><path d=\"M90 34 H210 Q228 34 228 52 V272 L150 222 L72 272 V52 Q72 34 90 34 Z\"></path></g></g></g></svg>", "verified": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><mask id=\"lmsverified0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><path d=\"M98 154 L136 192 L206 112\" fill=\"none\" stroke=\"#000\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmsverified0-__U__)\"><ellipse cx=\"150\" cy=\"150\" rx=\"112\" ry=\"128\"></ellipse></g></g></g></svg>"};
+const CATS = [['restaurants', 'Restaurants', 'Restaurant', '#9CCE62', '#242C34'], ['cafes', 'Cafés', 'Café', '#DEA678', '#2C2737'], ['bars', 'Bars', 'Bar', '#AA8CFF', '#262447'], ['pubs', 'Pubs', 'Pub', '#54C4D6', '#1C2B42']];
+const TINTS = ['#4A2232', '#22305A', '#24402F', '#4A3A1F', '#352C5C', '#1F4048'];
+const ACCENTS = ['#FF8BA7', '#7DA2FF', '#74D394', '#F2BE6B', '#B39BFF', '#5FD0DC'];
+let uid = 0;
+const mark = (n, color, h) => `<span style="color:${color};display:inline-flex;height:${h}px">${MARKS[n].replaceAll('__U__', 'u' + (++uid)).replace('<svg ', `<svg style="height:${h}px;width:auto" fill="currentColor" `)}</span>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (x) => (Math.round(x * 10 + 1e-9) / 10).toFixed(1);
+const price = (t) => '$'.repeat(t) + (t < 3 ? '<span class="off1">$</span>' : '') + (t < 2 ? '<span class="off2">$</span>' : '');
+// $$$$ is a $$$ place marked splurge (over $150 a head; 6 Dec).
+const tierOf = (v) => (v.price_tier === 3 && v.splurge ? 4 : v.price_tier);
+// The reccos wordmark, the design system's reccos-wordmark.svg (23 Nov 2026), with true cut-outs.
+const WORDMARK_D = 'M52 46.66L52 40L0 40L0 260L52 260C52 223.33 52 186.67 52 150C52 136.69 54.34 123.09 59.9 110.94C65.2 99.35 75.01 86.74 88.83 86.03C90.63 85.94 92.43 86.06 94.19 86.39C96.57 86.83 98.87 87.65 101.03 88.76C104.03 90.29 106.74 92.35 109.13 94.71C112.94 98.44 115.98 102.9 118.46 107.6C123.55 89.77 131.93 72.89 143.74 58.55C128.3 43.95 108.14 35.08 86.69 36.08C81.32 36.33 75.99 37.19 70.82 38.62C64.23 40.44 57.88 43.17 52 46.66ZM283.25 226.63L246.39 189.77C244.07 194.69 241.19 199.38 237.54 203.43C235.05 206.19 232.2 208.65 228.98 210.52C226.66 211.87 224.14 212.9 221.5 213.47C219.67 213.87 217.8 214.05 215.92 213.99C201.39 213.54 191.25 199.96 185.96 187.81C184.85 185.26 183.89 182.65 183.06 180L303.45 180C312.25 139.24 302.75 91.3 272.86 61C266.19 54.24 258.52 48.44 250.04 44.15C243.5 40.84 236.5 38.43 229.28 37.13C223.47 36.09 217.54 35.76 211.65 36.17C206.85 36.51 202.08 37.34 197.44 38.62C168.05 46.74 146.79 71.76 135.98 99.37C120 140.22 124.32 191.19 150.31 227.07C157 236.31 165.18 244.53 174.68 250.87C181.04 255.11 187.98 258.49 195.29 260.75C200.78 262.45 206.47 263.51 212.21 263.86C216.8 264.15 221.43 263.99 225.99 263.38C249.67 260.24 269.53 245.69 283.25 226.63ZM253.95 138L179.3 138C179.77 133.8 180.5 129.62 181.51 125.51C182.27 122.43 183.18 119.4 184.27 116.43C185.07 114.25 185.96 112.1 186.95 110.01C192.34 98.68 202.11 86.58 215.69 86.02C217.64 85.94 219.6 86.11 221.5 86.53C224.22 87.12 226.81 88.2 229.2 89.61C232.67 91.66 235.7 94.39 238.31 97.45C241.91 101.67 244.75 106.51 247 111.56C250.73 119.91 252.93 128.93 253.95 138ZM519.98 230C490.16 230 460.34 230 430.52 230C421.32 230 412.09 227.84 404.07 223.26C400.83 221.41 397.81 219.18 395.1 216.61C382.37 204.58 378.11 186.93 381.1 170C383.45 156.67 385.8 143.33 388.15 130C388.56 127.65 389.11 125.31 389.79 123.02C395.08 104.98 407.84 89.43 423.95 79.91C434.44 73.72 446.51 70 458.73 70C479.15 70 499.56 70 519.98 70C513.47 55.64 504.88 42.1 494.02 30.62C485.98 22.13 476.66 14.77 466.25 9.4C458.39 5.34 449.92 2.44 441.18 1.02C434.19 -0.12 427.06 -0.3 420.02 0.48C414.91 1.04 409.86 2.12 404.96 3.64C372.1 13.89 348.71 42.98 335.65 73.68C333.48 78.76 331.57 83.95 329.89 89.21C327.53 96.61 325.64 104.15 324.19 111.77C317.77 145.58 319.88 181.52 330.99 214.13C337.24 232.48 346.45 250.01 359.09 264.78C366.81 273.8 375.84 281.78 386.07 287.87C393.56 292.33 401.68 295.75 410.16 297.79C416.63 299.35 423.29 300.1 429.95 299.99C435.05 299.9 440.14 299.31 445.12 298.24C480.11 290.73 505.76 261.4 519.98 230ZM744.98 230C715.16 230 685.34 230 655.52 230C646.32 230 637.09 227.84 629.07 223.26C625.83 221.41 622.81 219.18 620.1 216.61C607.37 204.58 603.11 186.93 606.1 170C608.45 156.67 610.8 143.33 613.15 130C613.56 127.65 614.11 125.31 614.79 123.02C620.08 104.98 632.84 89.43 648.95 79.91C659.44 73.72 671.51 70 683.73 70C704.15 70 724.56 70 744.98 70C738.47 55.64 729.88 42.1 719.02 30.62C710.98 22.13 701.66 14.77 691.25 9.4C683.39 5.34 674.92 2.44 666.18 1.02C659.19 -0.12 652.06 -0.3 645.02 0.48C639.91 1.04 634.86 2.12 629.96 3.64C597.1 13.89 573.71 42.98 560.65 73.68C558.48 78.76 556.57 83.95 554.89 89.21C552.53 96.61 550.64 104.15 549.19 111.77C542.77 145.58 544.88 181.52 555.99 214.13C562.24 232.48 571.45 250.01 584.09 264.78C591.81 273.8 600.84 281.78 611.07 287.87C618.56 292.33 626.68 295.75 635.16 297.79C641.63 299.35 648.29 300.1 654.95 299.99C660.05 299.9 665.14 299.31 670.12 298.24C705.11 290.73 730.76 261.4 744.98 230ZM947.62 149.3C947.59 142.32 947.05 135.35 946 128.45C940.77 94.07 921.89 58.93 889.5 43.39C885.25 41.35 880.81 39.69 876.26 38.47C870.01 36.8 863.54 35.95 857.07 36C850.59 36.05 844.13 37 837.9 38.77C833.36 40.06 828.94 41.79 824.72 43.89C792.5 59.92 773.94 95.32 769.04 129.82C768.06 136.73 767.59 143.72 767.62 150.7C767.66 157.68 768.2 164.65 769.25 171.55C774.47 205.93 793.35 241.07 825.75 256.61C830 258.65 834.43 260.31 838.98 261.53C845.23 263.2 851.7 264.05 858.17 264C864.65 263.95 871.11 263 877.34 261.23C881.88 259.94 886.3 258.21 890.53 256.11C922.74 240.08 941.3 204.68 946.2 170.18C947.18 163.27 947.65 156.28 947.62 149.3ZM895.62 150.39C895.6 154.95 895.3 159.51 894.7 164.02C894.21 167.67 893.53 171.29 892.64 174.85C891.93 177.69 891.09 180.49 890.1 183.24C889.27 185.53 888.34 187.79 887.29 189.99C881.75 201.64 871.5 214.14 857.39 214C843.37 213.85 833.27 201.31 827.81 189.68C826.77 187.47 825.85 185.2 825.03 182.9C824 180.03 823.14 177.09 822.43 174.13C821.56 170.55 820.91 166.91 820.45 163.26C819.88 158.73 819.61 154.17 819.62 149.61C819.64 145.05 819.94 140.49 820.55 135.98C821.03 132.33 821.71 128.71 822.6 125.15C823.31 122.31 824.16 119.51 825.15 116.76C825.98 114.47 826.91 112.21 827.95 110.01C833.49 98.36 843.74 85.86 857.86 86C871.88 86.15 881.98 98.69 887.44 110.32C888.47 112.53 889.4 114.8 890.22 117.1C891.24 119.97 892.1 122.91 892.82 125.87C893.68 129.45 894.34 133.09 894.8 136.74C895.37 141.27 895.64 145.83 895.62 150.39ZM1008.74 194.5L960.65 194.5C960.68 202.37 962.17 210.18 965.05 217.51C967.46 223.63 970.8 229.36 974.88 234.52C978.23 238.76 982.07 242.6 986.27 246C1015.71 269.77 1060.61 269.97 1090.32 246.56C1094.92 242.94 1099.1 238.79 1102.7 234.17C1106.91 228.76 1110.33 222.73 1112.71 216.3C1114.8 210.67 1116.09 204.75 1116.5 198.76C1116.85 193.79 1116.59 188.79 1115.74 183.88C1110.84 155.66 1087.83 135 1060.84 127.87C1057 126.86 1053.09 126.11 1049.15 125.63C1046.62 125.33 1044.07 125.13 1041.52 125.05C1038.38 124.94 1035.55 125.01 1032.44 124.49C1022.52 122.85 1012.19 116.73 1009.34 106.51C1006.47 96.18 1012.8 86.9 1021.68 82.12C1032.17 76.48 1045.85 76.58 1056.23 82.45C1063.81 86.75 1069.5 94.46 1068.54 103.5L1116.65 103.5C1116.63 96.12 1115.24 88.81 1112.56 81.93C1110.28 76.08 1107.11 70.6 1103.24 65.66C1097.34 58.12 1089.88 51.88 1081.59 47.15C1054.89 31.91 1020.01 32.3 993.74 48.31C985.74 53.19 978.6 59.51 973.01 67.04C969.37 71.95 966.4 77.37 964.29 83.11C962.34 88.46 961.13 94.09 960.77 99.77C960.47 104.46 960.74 109.19 961.57 113.81C966.54 141.64 989.96 161.41 1016.47 168.21C1021.23 169.44 1026.1 170.26 1031.01 170.67C1032.91 170.84 1034.82 170.94 1036.74 170.98C1039.1 171.03 1041.43 171.03 1043.78 171.38C1051.99 172.59 1059.95 176.83 1064.66 183.8C1066.07 185.88 1067.16 188.18 1067.84 190.61C1068.36 192.47 1068.64 194.41 1068.65 196.34C1068.73 207.52 1060.4 216.38 1050.3 220C1039.21 223.97 1025.82 222.03 1016.92 214.08C1014.02 211.49 1011.66 208.27 1010.22 204.65C1008.95 201.43 1008.43 197.95 1008.74 194.5Z';
+const wordmark = (ink = '#ECEBFF') => `<svg viewBox="0 -2 1116.65 304" role="img" aria-label="reccos"><path fill="${ink}" fill-rule="evenodd" d="${WORDMARK_D}"/></svg>`;
+async function q(path) { const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) throw new Error(await r.text()); return r.json(); }
+const photoOf = (v) => { const p = (v.venue_photos || []).sort((a, b) => a.sort - b.sort)[0]; return p ? `${SUPABASE_URL}/storage/v1/object/public/venue-photos/${p.storage_path}` : null; };
+const pic = (v, cls) => { const url = photoOf(v); const c = CATS.find((x) => x[0] === v.category); return url ? `<img src="${url}" alt="${esc(v.name)}" loading="lazy">` : `<div style="position:absolute;inset:0;background:${c[4]}"></div><div class="big">${mark(v.category, c[3], 120)}</div>`; };
+// The place card's line icons, as the app draws them (Icons.tsx): 24-unit boxes, 2pt round strokes.
+const ICONS = {
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  at: '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.3 3.5 5.1 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.1-3.5-8.5s1.2-6.2 3.5-8.5z"/>',
+  phone: '<path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a11.5 11.5 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
+  cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+};
+const icon = (n, size, color, cls = '') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${n === 'close' ? 2.2 : 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+// The street people find a place by (the app's streetOf, src/lib/sites.ts): no shop, unit or level.
+const UNIT = /^(?:shop|level|lvl|suite|unit|kiosk|stall|tenancy|basement|ground floor|ground|upstairs|rear(?: of)?|cnr|l|g|b|t)\b\.?\s*/i;
+const dashes = (s) => s.replace(/(\d[A-Za-z]?)\s*-\s*(?=\d)/g, '$1–');
+function streetOf(address) {
+  const parts = address.split(',').map((x) => x.trim()).filter(Boolean);
+  let s = parts[parts.length - 1] || address.trim();
+  const slash = s.match(/^(?:[A-Za-z]+\s*)?[A-Za-z]*\d+[A-Za-z]?(?:[-–]\d+[A-Za-z]?)?\s*\/\s*(?=\d)/);
+  if (slash) s = s.slice(slash[0].length);
+  else if (/^rear(?: of)?\s+\d/i.test(s)) s = s.replace(/^rear(?: of)?\s+/i, '');
+  if (UNIT.test(s) && !/\d+[A-Za-z]?\s+\p{L}/u.test(s.replace(UNIT, ''))) return dashes(address.trim());
+  const prev = parts[parts.length - 2];
+  if (s && !/\d/.test(s) && prev && !/\d/.test(prev) && !UNIT.test(prev)) s = `${prev}, ${s}`;
+  return dashes(s || address.trim());
+}
+const fmtAway = (km) => km < 1 ? `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+const kmBetween = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const fmtPhone = (e) => { const n = e.replace(/^\+61/, '0'); if (/^0[2378]\d{8}$/.test(n)) return `(${n.slice(0, 2)}) ${n.slice(2, 6)} ${n.slice(6)}`; if (/^0[45]\d{8}$/.test(n) || /^1[38]00\d{6}$/.test(n)) return `${n.slice(0, 4)} ${n.slice(4, 7)} ${n.slice(7)}`; return n; };
+// Opening hours in Melbourne time (the app's hours.ts): a week of [open, close] minute pairs, Monday first; 9999 = late.
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], LATE = 9999;
+function melNow() {
+  try { const p = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Melbourne', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+    const g = (t) => (p.find((x) => x.type === t) || {}).value || ''; const d = DOW.indexOf(g('weekday').slice(0, 3));
+    if (d >= 0) return { d, m: (parseInt(g('hour'), 10) % 24) * 60 + parseInt(g('minute'), 10) }; } catch (e) { /* local time */ }
+  const n = new Date(); return { d: (n.getDay() + 6) % 7, m: n.getHours() * 60 + n.getMinutes() };
+}
+const tParts = (m) => { m %= 1440; const h = Math.floor(m / 60), mi = m % 60; return { n: (h % 12 || 12) + (mi ? ':' + String(mi).padStart(2, '0') : ''), ap: h < 12 ? 'am' : 'pm' }; };
+const fmtT = (m) => m === LATE ? 'late' : m % 1440 === 0 ? 'midnight' : (({ n, ap }) => n + ap)(tParts(m));
+const fmtRange = ([o, c]) => { if (o === 0 && c >= 1440 && c !== LATE) return 'Open 24 hours'; if (c !== LATE && c < 1440 && c > o) { const a = tParts(o), b = tParts(c); if (a.ap === b.ap) return a.n + '–' + b.n + b.ap; } return fmtT(o) + '–' + fmtT(c); };
+const fmtDay = (day) => day.length ? day.map(fmtRange).join(', ') : 'Closed';
+function hoursNow(week, now = melNow()) {
+  const W = 7 * 1440, t = now.d * 1440 + now.m, spans = [];
+  week.forEach((day, i) => day.forEach(([o, c]) => spans.push({ o: i * 1440 + o, c: i * 1440 + (c === LATE ? 1560 : c), close: c })));
+  if (!spans.length) return { now: 'Closed', sub: '', open: false };
+  let next = null;
+  for (const s of spans) for (let k = -1; k <= 1; k++) {
+    const o = s.o + k * W, c = s.c + k * W;
+    if (t >= o && t < c) return { now: s.close !== LATE && c - t <= 60 ? 'Closes soon' : 'Open now', sub: s.close === LATE ? 'until late' : 'until ' + fmtT(s.close), open: true };
+    if (o > t && (next === null || o < next)) next = o;
+  }
+  if (next === null) return { now: 'Closed', sub: '', open: false };
+  const nd = Math.floor(next / 1440) % 7, at = fmtT(next % 1440), dd = Math.floor(next / 1440) - now.d;
+  return { now: 'Closed', sub: 'opens ' + (dd === 0 ? at : dd === 1 ? 'tomorrow ' + at : DOW[nd] + ' ' + at), open: false };
+}
+// Where the person is, only if they've already let this site know (the card never asks).
+let here = null;
+try { navigator.permissions && navigator.permissions.query({ name: 'geolocation' }).then((st) => { if (st.state === 'granted') navigator.geolocation.getCurrentPosition((p) => { here = { lat: p.coords.latitude, lng: p.coords.longitude }; }, () => {}, { maximumAge: 600000, timeout: 8000 }); }).catch(() => {}); } catch (e) { /* no permissions API */ }
+
+// Overlays (the place card, Get the app). The page steps back while one is up; it glides away on ×, Escape, a tap
+// outside or (the phone's sheet) a swipe down, and focus goes back to what opened it.
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+function openSheet(dlg) {
+  document.getElementById('app').style.transformOrigin = `50% ${Math.round(scrollY + innerHeight / 2)}px`;
+  document.documentElement.classList.add('back');
+  dlg.classList.remove('shut'); dlg.style.transform = ''; dlg.style.transition = '';
+  if (!dlg.open) dlg.showModal();
+}
+// then: what opens next (the card handing on to Get the app), so the page stays stepped back between them.
+function shut(dlg, then) {
+  if (!dlg.open || dlg.classList.contains('shut')) return;
+  dlg.classList.add('shut');
+  if (!then) document.documentElement.classList.remove('back');
+  setTimeout(() => { dlg.classList.remove('shut'); dlg.style.transform = ''; dlg.style.transition = ''; dlg.close(); if (then) then(); }, RM.matches ? 160 : 320);
+}
+document.querySelectorAll('dialog').forEach((d) => {
+  d.addEventListener('cancel', (e) => { e.preventDefault(); shut(d); });
+  d.addEventListener('click', (e) => { if (e.target !== d) return; const b = d.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) shut(d); });
+});
+document.addEventListener('touchstart', () => {}, { passive: true }); // lets iOS Safari show :active presses
+// The phone's sheet: a swipe down from its top closes it, as iOS sheets do; a short one springs back.
+(() => {
+  const d = document.getElementById('place'); let y0 = null, dy = 0, t0 = 0, drag = false;
+  d.addEventListener('touchstart', (e) => { y0 = innerWidth <= 640 && d.scrollTop <= 0 && !d.classList.contains('shut') ? e.touches[0].clientY : null; dy = 0; drag = false; t0 = e.timeStamp; }, { passive: true });
+  d.addEventListener('touchmove', (e) => {
+    if (y0 == null) return; dy = e.touches[0].clientY - y0;
+    if (!drag) { if (dy < -4) { y0 = null; return; } if (dy > 8) { drag = true; d.style.transition = 'none'; } }
+    if (drag) { e.preventDefault(); d.style.transform = `translateY(${Math.max(0, dy - 8)}px)`; }
+  }, { passive: false });
+  const end = (e) => {
+    if (!drag) { y0 = null; return; }
+    drag = false; y0 = null;
+    if (dy > 110 || (dy > 30 && dy / Math.max(1, e.timeStamp - t0) > 0.5)) shut(d);
+    else { d.style.transition = RM.matches ? 'none' : 'transform .32s cubic-bezier(.25,.9,.3,1)'; d.style.transform = ''; }
+  };
+  d.addEventListener('touchend', end); d.addEventListener('touchcancel', end);
+})();
+
+const RX = { loved: ['Loved', '#F5303F'], fine: ['Alright', '#FFC247'], disliked: ['Not for me', '#8E91B8'] };
+// The place card. `r` is this person's recco for it (their score, reaction and dish), or null for a Want to try.
+// page: the shared place link (?p=<id>, 8 Dec), where the card is the page: no close, no sheet handle. page.top goes
+// under the name (Open in reccos / Join the test, seen without scrolling: Simon, 2:20pm) and page.end at the bottom
+// (who's reccoed it) in place of "See it in reccos".
+function placeHtml(v, r, first, page) {
+  const c = CATS.find((x) => x[0] === v.category);
+  const more = (v.venue_locations && v.venue_locations[0] && v.venue_locations[0].count) || 0;
+  const street = v.address ? streetOf(v.address) : v.address_note;
+  const km = here && v.lat != null ? kmBetween(here.lat, here.lng, v.lat, v.lng) : null;
+  const away = km == null ? null : fmtAway(km);
+  const line = `${v.locality || (v.suburb === 'CBD' ? 'Melbourne' : v.suburb)} VIC${v.postcode ? ' ' + v.postcode : ''}`;
+  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([v.name, v.address, line].filter(Boolean).join(', '))}${v.google_place_id ? '&query_place_id=' + encodeURIComponent(v.google_place_id) : ''}`;
+  const h = v.hours ? hoursNow(v.hours) : null;
+  let when = null;
+  if (v.status === 'opening_soon') when = { lead: v.status_label || 'Opening soon', rest: '' };
+  else if (v.status === 'closed') when = { lead: 'Permanently closed', rest: '', dim: true };
+  else if (v.status === 'unconfirmed') when = { lead: 'May have closed', rest: '· check first', dim: true };
+  else if (h) when = h.now === 'Closes soon' ? { lead: 'Closes soon', rest: '· ' + h.sub.replace(/^until /, '') } : h.open ? { lead: 'Open', rest: h.sub } : { lead: 'Closed', rest: h.sub ? '· ' + h.sub : '' };
+  const weekable = !!(v.hours && h && v.status !== 'closed');
+  const today = melNow().d;
+  // Book first, then Instagram, Website, Call (the app's order, 6 Dec). Book sits beside Website; a booking page that
+  // is the website shows once, as Book.
+  const full = (u) => u && (/^https?:\/\//i.test(u) ? u : 'https://' + u);
+  const book = v.booking_url || null;
+  const web = v.website && v.website !== book ? v.website : null;
+  const links = [
+    book ? `<a class="lk" href="${esc(full(book))}" target="_blank" rel="noopener" aria-label="Book a table at ${esc(v.name)}">${icon('cal', 17, 'var(--muted)')}Book</a>` : '',
+    v.instagram ? `<a class="lk" href="https://www.instagram.com/${esc(v.instagram)}/" target="_blank" rel="noopener" aria-label="Instagram, @${esc(v.instagram)}">${icon('at', 17, 'var(--muted)')}Instagram</a>` : '',
+    web ? `<a class="lk" href="${esc(full(web))}" target="_blank" rel="noopener" aria-label="${esc(v.name)}’s website">${icon('globe', 17, 'var(--muted)')}Website</a>` : '',
+    v.phone ? `<a class="lk" href="tel:${esc(v.phone)}" aria-label="Call ${esc(v.name)}, ${esc(fmtPhone(v.phone))}">${icon('phone', 17, 'var(--muted)')}Call</a>` : '',
+  ].join('');
+  const photo = photoOf(v);
+  const ph = photo ? `<img src="${photo}" alt="">` : `<div style="position:absolute;inset:0;background:${c[4]}"></div><div class="big">${mark(v.category, c[3], 160)}</div>`;
+  // The credit chip only where the photo's licence asks for it (as the app's place page): a venue's own photo needs no
+  // "Photo: <its name>" right over its name.
+  const credit = (v.venue_photos || []).sort((a, b) => a.sort - b.sort)[0];
+  // Price only once reccos is sure of it (the app's PriceAfter); nothing left dangling when a part is missing.
+  const meta = [esc(v.cuisine || ''), esc(v.suburb || ''), v.price_known === false || !v.price_tier ? '' : price(tierOf(v))].filter(Boolean).join(' · ');
+  const chip = !r && page ? ''
+    : r
+    ? `<div class="glass sc" role="img" aria-label="${esc(first)}: ${RX[r.reaction][0]}, ${fmt(r.score)}">${mark(r.reaction, RX[r.reaction][1], 14)}${fmt(r.score)}<span class="by">${esc(first)}</span></div>`
+    : `<div class="glass sc" role="img" aria-label="On ${esc(first)}’s Want to try">${mark('want', 'var(--ink)', 15)}<span class="by">${esc(first)} wants to try</span></div>`;
+  const whenText = when ? `${icon('clock', 17, 'var(--faint)')}<span>${esc(when.lead)}${when.rest ? `<span class="q"> ${esc(when.rest)}</span>` : ''}</span>` : '';
+  return `${page ? '' : '<div class="grab" aria-hidden="true"></div>'}<div class="pp">${ph}
+      ${chip}
+      ${photo && credit && credit.credit && credit.credit_required ? `<div class="glass cr">Photo: ${esc(credit.credit)}</div>` : ''}
+      ${page ? '' : `<button class="glass cx" aria-label="Close">${icon('close', 20, 'var(--ink)')}</button>`}</div>
+    <div class="bd">
+      <div class="nm">${mark(v.category, c[3], 34)}<div style="min-width:0"><h3 id="pl-name">${esc(v.name)}</h3>
+        ${meta ? `<div class="mt">${meta}</div>` : ''}</div></div>
+      ${page ? page.top : ''}
+      <div class="go">
+        ${street || away ? `<a class="fact" href="${mapsHref}" target="_blank" rel="noopener" aria-label="${esc(v.address ? 'Address: ' + v.address + ', ' + line : street || '')}${away ? ', ' + away + ' away' : ''}${more ? `, and ${more} more ${more === 1 ? 'location' : 'locations'}` : ''}. Opens in Google Maps">${icon('pin', 17, 'var(--faint)')}<span>${esc(street || away + ' away')}${street && away ? `<span class="q"> · ${away}</span>` : ''}${more ? `<span class="q"> · ${more} more</span>` : ''}</span></a>` : ''}
+        ${when && weekable ? `<button class="fact${when.dim ? ' dim' : ''}" aria-expanded="false" aria-controls="pl-week" aria-label="Opening hours: ${esc(when.lead)}${when.rest ? ', ' + esc(when.rest.replace(/^· /, '')) : ''}. Show the week">${whenText}${icon('down', 15, 'var(--faint)', 'chev')}</button>
+          <div class="wkw" id="pl-week"><div><div class="wk">${v.hours.map((d, i) => `<span class="d${i === today ? ' today' : ''}">${DOW[i]}</span><span class="t${i === today ? ' today' : ''}">${fmtDay(d)}</span>`).join('')}</div></div></div>`
+        : when ? `<p class="fact${when.dim ? ' dim' : ''}">${whenText}</p>` : ''}
+      </div>
+      ${r && r.dish ? `<div class="order"><span>Order this: </span>${esc(r.dish)}</div>` : ''}
+      ${links ? `<div class="links">${links}</div>` : ''}
+      ${page ? page.end : '<button class="act">See it in reccos</button>'}
+    </div>`;
+}
+// The week of hours folds open under the hours line.
+function wireWeek(root) {
+  const wb = root.querySelector('button.fact[aria-expanded]');
+  if (wb) wb.addEventListener('click', () => { const open = wb.getAttribute('aria-expanded') !== 'true'; wb.setAttribute('aria-expanded', String(open)); wb.setAttribute('aria-label', wb.getAttribute('aria-label').replace(/(Show|Hide) the week$/, open ? 'Hide the week' : 'Show the week')); root.querySelector('.wkw').classList.toggle('open', open); });
+}
+function placeCard(v, r, first, opener) {
+  const dlg = document.getElementById('place');
+  dlg.innerHTML = placeHtml(v, r, first);
+  dlg.querySelector('.cx').addEventListener('click', () => shut(dlg));
+  wireWeek(dlg);
+  dlg.querySelector('.act').addEventListener('click', () => shut(dlg, () => openSheet(document.getElementById('get'))));
+  dlg.onclose = () => { if (opener && document.contains(opener) && !document.getElementById('get').open) opener.focus(); };
+  dlg.scrollTop = 0;
+  openSheet(dlg);
+  dlg.querySelector('.cx').focus();
+}
+
+// Links look like getreccos.com/simon and getreccos.com/p/123; the old ?u= and ?p= forms still work.
+const SEGS = location.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+function username() { const u = new URLSearchParams(location.search).get('u'); if (u) return u; const seg = SEGS.length === 1 ? SEGS[0].replace(/^@/, '') : null; return seg && seg !== 'index.html' && /^[a-z0-9._]{1,30}$/i.test(seg) ? seg : null; }
+function placeId() { const p = new URLSearchParams(location.search).get('p'); if (p) return p; return SEGS.length === 2 && SEGS[0] === 'p' && /^\d+$/.test(SEGS[1]) ? SEGS[1] : null; }
+async function main() {
+  const app = document.getElementById('app');
+  const pid = placeId();
+  if (pid) return placePage(app, pid);
+  const name = username();
+  if (!name) { app.innerHTML = `<div class="center"><div><div class="lockup" style="justify-content:center">${wordmark()}</div><p class="note">Recommend where you eat and drink in Melbourne, then share one link.</p><p class="note site-links"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a> · <a href="/support/">Help</a></p></div></div>`; return; }
+  const [p] = await q(`profiles?select=id,username,display_name,instagram,tiktok,tint,avatar_path,is_creator,creator_verified_at,creator_focus&username=eq.${encodeURIComponent(name.toLowerCase())}`);
+  if (!p) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find @${esc(name)}</h2><p class="note">The username may have changed.</p></div></div>`; return; }
+  const V = 'venue:venues(id,name,category,suburb,price_tier,splurge,price_known,cuisine,address,address_note,postcode,locality,hours,phone,instagram,website,booking_url,lat,lng,google_place_id,status,status_label,venue_photos(storage_path,sort,credit,credit_required),venue_locations(count))';
+  const [reccos, wants] = await Promise.all([
+    q(`reccos?select=venue_id,category,reaction,score,dish,${V}&user_id=eq.${p.id}&order=score.desc`),
+    q(`want_to_try?select=venue_id,created_at,${V}&user_id=eq.${p.id}&order=created_at.desc`),
+  ]);
+  // Whose reccos: a person's first name; a creator's one-word name, or their handle when the name is longer.
+  const words = (p.display_name || '').trim().split(/\s+/).filter(Boolean);
+  const first = p.is_creator ? (words.length === 1 ? words[0] : p.username) : (words[0] || p.username);
+  const lockSize = `clamp(28px, ${Math.min(12, 175 / (first.length + 10)).toFixed(1)}vw, 64px)`; // the reccos wordmark is about 4.1em wide
+  const avatar = p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="">` : esc(first[0].toUpperCase());
+  document.title = `${first}’s reccos`;
+  document.getElementById('getline').textContent = `${first} invited you.`;
+  // Opening the app from here before onboarding counts as an invite: the app remembers who sent you.
+  document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}`;
+  document.getElementById('openline').style.display = '';
+  // Join goes through the invite page (join/, 1 Dec), which notes the visit so onboarding fills in who sent you.
+  document.getElementById('joinlink').href = `/join/?from=${encodeURIComponent(p.username)}`;
+  // Shared by someone else (3 Dec: "Share Julie's reccos" carries &from=<sharer>): the credit goes to the sharer. Join
+  // the test goes through the sharer's invite page, naming this profile too, so a new person's "Who sent you?" names the
+  // sharer and they start out following both; Open in the app carries it, so a follow from there counts for the sharer.
+  // The visit is counted (invite_tap with p_view: only who shared whose reccos, for the weekly review). It's never
+  // matched to a new person: the Join page notes that (migration 056).
+  const sharer = (new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase();
+  if (/^[a-z0-9._]{2,30}$/.test(sharer) && sharer !== p.username) {
+    document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}?from=${encodeURIComponent(sharer)}`;
+    document.getElementById('joinlink').href = `/join/?from=${encodeURIComponent(sharer)}&u=${encodeURIComponent(p.username)}`;
+    q(`profiles?select=display_name,username&username=eq.${encodeURIComponent(sharer)}`).then(([s]) => {
+      if (!s) return;
+      const sw = (s.display_name || '').trim().split(/\s+/).filter(Boolean)[0] || s.username;
+      document.getElementById('getline').textContent = `${sw} sent you ${first}’s reccos.`;
+    }).catch(() => {});
+    const seen = 'reccos.shared.' + sharer + '.' + p.username;
+    let first_ = true;
+    try { first_ = !sessionStorage.getItem(seen); sessionStorage.setItem(seen, '1'); } catch (e) { /* private browsing */ }
+    if (first_) fetch(`${SUPABASE_URL}/rest/v1/rpc/invite_tap`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_from: sharer, p_profile: p.username, p_view: true }) }).catch(() => {});
+  }
+  const by = Object.fromEntries(CATS.map(([k]) => [k, reccos.filter((r) => r.category === k)]));
+  const ones = CATS.map(([k]) => by[k][0]).filter(Boolean);
+  let cat = (CATS.find(([k]) => by[k].length) || CATS[0])[0];
+  const head = `<header><div class="lockup" style="font-size:${lockSize}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</div>
+    <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></header>
+    <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}</div>
+    <div><div class="handle">@${esc(p.username)} ${p.creator_verified_at ? mark('verified', 'var(--verified)', 15) : ''}</div>
+    <div class="meta">${reccos.length} recommended${p.creator_focus ? ' · ' + esc(p.creator_focus) : ''}${p.instagram ? ` · <a href="https://www.instagram.com/${esc(p.instagram)}/">IG @${esc(p.instagram)}</a>` : ''}${p.tiktok ? ` · <a href="https://www.tiktok.com/@${esc(p.tiktok)}">TikTok @${esc(p.tiktok)}</a>` : ''}</div></div></div>`;
+  const onesHtml = ones.length ? `<div class="ones">${ones.map((r) => { const c = CATS.find((x) => x[0] === r.category); return `<div class="one" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}, ${first}’s number one, ${fmt(r.score)}"><div class="ph">${pic(r.venue)}<div class="badge">#1 ${mark(r.category, c[3], 16)}</div><div class="score ${r.reaction}">${fmt(r.score)}</div></div><div class="body"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)} · ${price(tierOf(r.venue))}</div></div></div>`; }).join('')}</div>` : '';
+  function render() {
+    const list = by[cat];
+    const c = CATS.find((x) => x[0] === cat);
+    const tabs = `<div class="tabs" role="tablist">${CATS.map(([k, label, , hue]) => `<button class="tab" role="tab" aria-selected="${k === cat}" style="--hue:${hue}" data-k="${k}"><span class="mk">${mark(k, hue, 30)}${by[k].length ? `<span class="count">${by[k].length}</span>` : ''}</span>${label}</button>`).join('')}</div>`;
+    const rows = list.length ? list.map((r, i) => `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}"><div class="rank">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`).join('') : `<div class="empty">No ${c[1].toLowerCase()} yet.</div>`;
+    const ws = wants.filter((w) => w.venue.category === cat);
+    const wantHtml = ws.length ? `<h2>${mark('want', 'var(--ink)', 20)} Want to try</h2><div class="tiles">${ws.map((w) => `<div class="tile" data-v="${w.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(w.venue.name)}, on ${first}’s Want to try"><div class="ph">${pic(w.venue)}</div><div class="name" style="margin-top:8px">${esc(w.venue.name)}</div><div class="sub">${esc(w.venue.suburb)} · ${price(tierOf(w.venue))}</div></div>`).join('')}</div>` : '';
+    const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recommend where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></div></div>`;
+    app.innerHTML = head + onesHtml + tabs + rows + wantHtml + closing;
+    app.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { cat = b.dataset.k; render(); }));
+    // Any number one, row or tile opens its place card.
+    app.querySelectorAll('[data-v]').forEach((el) => {
+      const id = Number(el.dataset.v);
+      const go = () => { const r = reccos.find((x) => x.venue.id === id); const w = wants.find((x) => x.venue.id === id); const v = (r || w).venue; placeCard(v, r || null, first, el); };
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+  }
+  render();
+}
+// A shared place (8 Dec: the place page's share button sends ?p=<venue id>&from=<sharer>). The place card as the page,
+// who's reccoed it, then the way in: Open in reccos goes straight to the place in the app (reccos://place/<id>), and
+// Join the test goes through the sharer's invite page. Until Universal Links are on our own domain, this page is the
+// step between a shared link and the app.
+const V_COLS = 'id,name,category,suburb,price_tier,splurge,price_known,cuisine,address,address_note,postcode,locality,hours,phone,instagram,website,booking_url,lat,lng,google_place_id,status,status_label,venue_photos(storage_path,sort,credit,credit_required),venue_locations(count)';
+async function placePage(app, pid) {
+  document.getElementById('place').remove(); // the card is the page here; #place is the section below
+  const id = /^\d{1,9}$/.test(pid) ? Number(pid) : null;
+  const sharer = (new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase();
+  const okSharer = /^[a-z0-9._]{2,30}$/.test(sharer) ? sharer : null;
+  const [v] = id ? await q(`venues?select=${V_COLS}&id=eq.${id}`) : [];
+  if (!v) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find that place</h2><p class="note">It may have closed or moved on reccos.</p></div></div>`; return; }
+  const [rows, sp] = await Promise.all([
+    q(`reccos?select=user_id,score,reaction,dish,profile:profiles(id,username,display_name,is_creator,creator_verified_at,avatar_path,tint,onboarded_at)&venue_id=eq.${v.id}&order=score.desc&limit=50`),
+    okSharer ? q(`profiles?select=id,username,display_name&username=eq.${encodeURIComponent(okSharer)}`).then((x) => x[0] || null).catch(() => null) : Promise.resolve(null),
+  ]);
+  // Only people who show on reccos (signed up, not hidden); creators first, then by score.
+  const who = rows.filter((r) => r.profile && r.profile.onboarded_at).sort((a, b) => (b.profile.is_creator - a.profile.is_creator) || (b.score - a.score));
+  const sw = sp ? ((sp.display_name || '').trim().split(/\s+/).filter(Boolean)[0] || sp.username) : null;
+  const mine = sp ? rows.find((r) => r.user_id === sp.id) || null : null; // the sharer's own recco, on the photo
+  const fromQ = sp ? `?from=${encodeURIComponent(sp.username)}` : '';
+  const openHref = `reccos://place/${v.id}${fromQ}`;
+  const joinHref = sp ? `/join/?from=${encodeURIComponent(sp.username)}` : GET_APP;
+  const av = (p) => p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="">` : esc((p.display_name || p.username)[0].toUpperCase());
+  const whoHtml = who.length ? `<div class="whos"><div class="ask">Reccoed by</div>${who.slice(0, 6).map((r) => `<div class="wr"><div class="av" style="background:${TINTS[r.profile.tint % 6]};color:${ACCENTS[r.profile.tint % 6]}">${av(r.profile)}</div><div class="grow"><div class="handle">@${esc(r.profile.username)} ${r.profile.creator_verified_at ? mark('verified', 'var(--verified)', 14) : ''}</div>${r.dish ? `<div class="sub">${esc(r.dish)}</div>` : ''}</div><div class="num ${r.reaction}">${mark(r.reaction, RX[r.reaction][1], 13)} ${fmt(r.score)}</div></div>`).join('')}${who.length > 6 ? `<p class="note">and ${who.length - 6} more in the app</p>` : ''}</div>` : '';
+  // The two ways in sit under the name, side by side like the app's Want to try / Been? row, so they show on the
+  // first screen even in an in-app browser (WhatsApp's, 2:20pm).
+  const top = `<div class="ctas"><a class="act light" href="${openHref}">Open in reccos</a><a class="act" href="${esc(joinHref)}">Join the test</a></div>
+      <p class="note ctan">Got reccos? Open it. New? Join the test, with Apple’s TestFlight on iPhone.</p>`;
+  document.title = `${v.name} · reccos`;
+  app.innerHTML = `<header class="ph"><div class="lockup">${wordmark()}</div>${sw ? `<p class="note sent">${esc(sw)} sent you a place</p>` : ''}</header>
+    <section id="place" class="page" aria-labelledby="pl-name">${placeHtml(v, mine, sw || '', { top, end: whoHtml })}</section>`;
+  wireWeek(app);
+  // The Get the app sheet (kept wired, in case the page grows a way to open it) has the same two ways in.
+  document.getElementById('getline').textContent = sw ? `${sw} sent you ${v.name}.` : 'It’s on iPhone for now, through Apple’s TestFlight app.';
+  document.getElementById('openapp').href = openHref;
+  document.getElementById('openline').style.display = '';
+  document.getElementById('joinlink').href = joinHref;
+}
+const GET_APP = 'https://testflight.apple.com/join/uKRSKRaE';
+main().catch((e) => { document.getElementById('app').innerHTML = `<div class="center"><p class="note">Couldn’t load these reccos. Try again in a moment.</p></div>`; console.error(e); });
+</script>
+</body>
+</html>

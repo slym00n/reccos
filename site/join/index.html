@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You're invited to reccos</title>
+<meta name="description" content="Every food TikTok rec you've saved and forgotten, finally in one place.">
+<meta name="theme-color" content="#0B0C1E">
+<!-- The invite page (Simon, 1 Dec). Each person's invite link is /join/?from=<username>. It says who invited you,
+     shows a few of their reccos, walks through TestFlight, and notes the visit so the app can fill in "Who sent you?"
+     on first open (public.invite_tap and claim_invite, migration 047). Crawlers don't run the script, so link
+     previews use this card. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="reccos">
+<meta property="og:title" content="You're invited to reccos 👀">
+<meta property="og:description" content="Every food TikTok rec you've saved and forgotten, finally in one place.">
+<meta property="og:image" content="https://getreccos.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root { --n950:#0B0C1E; --n900:#14162E; --n800:#1D2040; --n700:#2A2E55; --ink:#ECEBFF; --muted:#A6A8C8; --faint:#7C7FA6;
+    --red:#F5303F; --redtint:#411B31; --redt:#FF5A66; --gold:#FFD27A; --slate:#C4C6E3; --herb:#9CCE62;
+    --spring: cubic-bezier(.34,1.56,.64,1); --out: cubic-bezier(.2,.8,.2,1); }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; background: var(--n950); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; -webkit-tap-highlight-color: transparent; }
+  .wrap { max-width: 460px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom)); }
+  .logo svg { height: 26px; width: auto; display: block; }
+  .logo .shut { display: none; } .logo.shut .open { display: none; } .logo.shut .shut { display: inline; }
+  .hero { margin-top: 34px; text-align: center; }
+  .avw { position: relative; width: 88px; height: 88px; margin: 0 auto; }
+  .av { width: 88px; height: 88px; border-radius: 25px; display: grid; place-items: center; font-weight: 700; font-size: 36px; overflow: hidden; background: var(--n800); }
+  .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge { position: absolute; right: -8px; bottom: -6px; width: 42px; height: 42px; border-radius: 50%; background: var(--red); display: grid; place-items: center; border: 3px solid var(--n950); }
+  .badge .e { display: grid; place-items: center; transform-origin: 50% 55%; }
+  .burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+  .burst span { position: absolute; color: var(--red); opacity: 0; }
+  h1 { font-size: 30px; line-height: 34px; letter-spacing: -.8px; margin: 18px 0 8px; font-weight: 700; text-wrap: balance; }
+  .lede { color: var(--muted); font-size: 16px; line-height: 22px; margin: 0 auto; max-width: 330px; text-wrap: balance; }
+  /* The highlighter: the app's own stroke (YourWeek.tsx), a rough red swipe rising to the right, drawn on from the left. */
+  .hl { position: relative; display: inline-block; z-index: 0; }
+  .hl > svg { position: absolute; left: -5px; right: -3px; bottom: .03em; width: calc(100% + 8px); height: .58em; z-index: -1; overflow: visible; }
+  /* Their top three as dealt cards (Your week's tiles): a slight tilt each, landing with the app's bounce. */
+  .peek { margin-top: 26px; background: var(--n900); border-radius: 24px; padding: 16px 16px 18px; }
+  .peek .lbl { font-size: 13px; line-height: 17px; font-weight: 700; color: var(--redt); }
+  .peek .lbl2 { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -.4px; margin-top: 4px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .tile { transform: rotate(var(--tilt)); }
+  .tile .ph { aspect-ratio: 1 / 1.05; border-radius: 18px; overflow: hidden; position: relative; background: var(--n800); }
+  .tile .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .score { position: absolute; right: 6px; top: 6px; padding: 3px 7px; border-radius: 10px; background: rgba(24,26,56,.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .tile .name { font-weight: 700; font-size: 13px; line-height: 17px; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .sub { color: var(--muted); font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grow { flex: 1; }
+  .loved { color: var(--redt) } .fine { color: var(--gold) }
+  .steps { margin-top: 28px; }
+  .steps h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.3px; }
+  .steps .note { color: var(--muted); font-size: 14px; line-height: 19px; margin: 0 0 6px; }
+  .step { display: flex; gap: 14px; align-items: flex-start; background: var(--n900); border-radius: 20px; padding: 16px; margin-top: 10px; transition: background .3s, opacity .3s; }
+  .step.done { opacity: .78; }
+  .n { width: 30px; height: 30px; border-radius: 50%; background: var(--n800); color: var(--ink); font-weight: 700; font-size: 15px; display: grid; place-items: center; flex: none; transition: background .25s, color .25s; }
+  .step.now .n { background: var(--red); color: var(--n950); }
+  .step.done .n { background: var(--redtint); color: var(--redt); }
+  .step .t { font-weight: 600; font-size: 16px; line-height: 21px; }
+  .step .d { color: var(--muted); font-size: 14px; line-height: 19px; margin-top: 3px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; min-height: 48px; border-radius: 24px; font-weight: 700; font-size: 16px; text-decoration: none; transition: transform .35s var(--spring), background .25s; }
+  .btn:active { transform: scale(.95); transition-duration: .08s; }
+  .btn.red { background: var(--red); color: var(--n950); }
+  .btn.ghost { background: var(--n800); color: var(--ink); }
+  .notios { display: none; margin-top: 16px; background: var(--n900); border-radius: 16px; padding: 12px 14px; color: var(--muted); font-size: 14px; line-height: 19px; text-align: center; }
+  .fine-print { color: var(--faint); font-size: 12px; line-height: 17px; text-align: center; margin: 26px auto 0; max-width: 340px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .in { animation: up .55s var(--out) both; animation-delay: calc(var(--i, 0) * 70ms + 120ms); }
+    .avw.in { animation: pop .7s var(--spring) both; }
+    @keyframes up { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes pop { from { opacity: 0; transform: scale(.55) rotate(-8deg); } }
+    .badge .e.blink { animation: blink .22s ease-in-out; }
+    @keyframes blink { 50% { transform: scaleY(.08); } }
+    .badge .e.glance { animation: glance 1.4s var(--out); }
+    @keyframes glance { 30%, 70% { transform: translateX(-3px); } }
+    .badge.love { animation: love .6s var(--spring); }
+    @keyframes love { 40% { transform: scale(1.3) rotate(-8deg); } }
+    .burst span.go { animation: float 1.1s var(--out) forwards; }
+    @keyframes float { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--r)); } }
+    .n.bump { animation: bump .55s var(--spring); }
+    .hl > svg { clip-path: inset(0 100% 0 0); animation: swipe .42s cubic-bezier(.3,.6,.4,1) forwards; animation-delay: var(--hd, .8s); }
+    @keyframes swipe { to { clip-path: inset(0 0 0 0); } }
+    .tile.deal { animation: deal .56s var(--spring) both; animation-delay: calc(var(--k) * 80ms + 420ms); }
+    @keyframes deal { from { opacity: 0; transform: translateY(30px) rotate(calc(var(--tilt) * 3)); } }
+    .tile:active { transform: rotate(var(--tilt)) scale(.94); transition: transform .08s; }
+    @keyframes bump { 45% { transform: scale(1.35); } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo in" style="--i:0" id="logo"></div>
+  <div class="hero">
+    <div class="avw in"><div class="av" id="av"></div><span class="badge" id="badge"><span class="e" id="eyes"></span><span class="burst" id="burst"></span></span></div>
+    <h1 class="in" style="--i:2" id="title">You're invited to <span class="hl">reccos</span> 👀</h1>
+    <p class="lede in" style="--i:3">Every food TikTok rec you've saved and forgotten, finally in one place. Plus your mates' go-tos.</p>
+  </div>
+
+  <div class="peek in" style="--i:4" id="peek" hidden>
+    <div class="lbl" id="peeklbl">Their top reccos rn</div>
+    <div class="lbl2">Lowkey goated.</div>
+    <div class="tiles" id="rows"></div>
+  </div>
+
+  <div class="steps">
+    <h2 class="in" style="--i:5">Takes <span class="hl" style="--hd:1.5s">2 mins</span>, no cap</h2>
+    <p class="note in" style="--i:5">reccos is still in beta, so it comes through TestFlight, Apple's free app for apps that aren't out yet.</p>
+    <div class="step in" style="--i:6" data-s="1">
+      <div class="n">1</div>
+      <div class="grow">
+        <div class="t">Get TestFlight</div>
+        <div class="d">Already got it? Skip to step 2.</div>
+        <a class="btn ghost" data-go="1" href="https://apps.apple.com/app/testflight/id899247664">Get TestFlight</a>
+      </div>
+    </div>
+    <div class="step in" style="--i:7" data-s="2">
+      <div class="n">2</div>
+      <div class="grow">
+        <div class="t">Join reccos</div>
+        <div class="d">Tap below, then Accept → Install.</div>
+        <a class="btn red" data-go="2" href="https://testflight.apple.com/join/uKRSKRaE">Join the beta</a>
+      </div>
+    </div>
+    <div class="step in" style="--i:8" data-s="3">
+      <div class="n">3</div>
+      <div class="grow">
+        <div class="t">Open reccos</div>
+        <div class="d" id="s3d">We'll already know who sent you. No typing, we're not monsters.</div>
+      </div>
+    </div>
+    <div class="notios" id="notios">reccos is iPhone only for now. Open this link on your iPhone to join.</div>
+  </div>
+
+  <p class="fine-print in" style="--i:9">Opening this link notes your visit, so reccos knows who invited you. It's deleted once matched, or after 7 days.</p>
+</div>
+<script>
+{
+const SUPABASE_URL = 'https://hlwwmqttvnimvvfjofrh.supabase.co';
+const KEY = 'sb_publishable_GdTbYMGmWCygM9LpnRC-Dg_YrrOFSJW';
+const PREVIEW = null; // set only in the design preview: the inviter, drawn without any requests
+const MARKS = {"loved": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-224.5 -154.0 449.0 308\"><defs><clipPath id=\"rxk0-__U__\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><clipPath id=\"rxk1-__U__\"><ellipse cx=\"112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><mask id=\"rxloved0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk0-__U__)\"><path d=\"M12 21.3s-7.6-4.7-9.9-9.5C.5 8 2.9 3.8 6.9 3.8c2.2 0 3.8 1.2 5.1 3.1 1.3-1.9 2.9-3.1 5.1-3.1 4 0 6.4 4.2 4.8 8-2.3 4.8-9.9 9.5-9.9 9.5z\" fill=\"#000\" transform=\"translate(-108.5 -6) scale(6.4) translate(-12 -12.5)\"></path></g></mask><mask id=\"rxloved1-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk1-__U__)\"><path d=\"M12 21.3s-7.6-4.7-9.9-9.5C.5 8 2.9 3.8 6.9 3.8c2.2 0 3.8 1.2 5.1 3.1 1.3-1.9 2.9-3.1 5.1-3.1 4 0 6.4 4.2 4.8 8-2.3 4.8-9.9 9.5-9.9 9.5z\" fill=\"#000\" transform=\"translate(116.5 -6) scale(6.4) translate(-12 -12.5)\"></path></g></mask></defs><g fill=\"currentColor\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxloved0-__U__)\"></ellipse><ellipse cx=\"112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxloved1-__U__)\"></ellipse></g></svg>", "fine": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-224.5 -154.0 449.0 308\"><defs><clipPath id=\"rxk0-__U__\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><clipPath id=\"rxk1-__U__\"><ellipse cx=\"112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><mask id=\"rxfine0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk0-__U__)\"><rect fill=\"#000\" x=\"-156.5\" y=\"-80.0\" width=\"344\" height=\"160\" rx=\"60\" transform=\"translate(-112.5 0) skewX(-10) translate(112.5 0)\"></rect></g></mask><mask id=\"rxfine1-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk1-__U__)\"><rect fill=\"#000\" x=\"68.5\" y=\"-80.0\" width=\"344\" height=\"160\" rx=\"60\" transform=\"translate(112.5 0) skewX(-10) translate(-112.5 0)\"></rect></g></mask></defs><g fill=\"currentColor\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxfine0-__U__)\"></ellipse><ellipse cx=\"112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxfine1-__U__)\"></ellipse></g></svg>", "disliked": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-224.5 -154.0 449.0 308\"><defs><clipPath id=\"rxk0-__U__\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><clipPath id=\"rxk1-__U__\"><ellipse cx=\"112.5\" cy=\"0\" rx=\"168\" ry=\"210\"></ellipse></clipPath><mask id=\"rxdisliked0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk0-__U__)\"><rect x=\"-146.5\" y=\"-7.0\" width=\"344\" height=\"34\" rx=\"17.0\" fill=\"#000\" transform=\"translate(-112.5 10) skewX(-10) translate(112.5 -10)\"></rect></g></mask><mask id=\"rxdisliked1-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\"><rect x=\"-224.5\" y=\"-154.0\" width=\"449.0\" height=\"308\" fill=\"#fff\"></rect><g clip-path=\"url(#rxk1-__U__)\"><rect x=\"78.5\" y=\"-7.0\" width=\"344\" height=\"34\" rx=\"17.0\" fill=\"#000\" transform=\"translate(112.5 10) skewX(-10) translate(-112.5 -10)\"></rect></g></mask></defs><g fill=\"currentColor\"><ellipse cx=\"-112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxdisliked0-__U__)\"></ellipse><ellipse cx=\"112.5\" cy=\"0\" rx=\"108\" ry=\"150\" mask=\"url(#rxdisliked1-__U__)\"></ellipse></g></svg>", "restaurants": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmsrestaurants1e0-__U__\"><ellipse cx=\"124.6\" cy=\"160.0\" rx=\"23.8\" ry=\"31.4\"></ellipse></clipPath><clipPath id=\"lmsrestaurants1e1-__U__\"><ellipse cx=\"175.4\" cy=\"160.0\" rx=\"23.8\" ry=\"31.4\"></ellipse></clipPath><mask id=\"lmsrestaurants1-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"124.6\" cy=\"160.0\" rx=\"19.4\" ry=\"27.0\"></ellipse><g clip-path=\"url(#lmsrestaurants1e0-__U__)\"><rect fill=\"#fff\" x=\"115.6\" y=\"149.2\" width=\"54.0\" height=\"21.6\" rx=\"9.0\" transform=\"translate(124.6 160.0) skewX(-10) translate(-124.6 -160.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"175.4\" cy=\"160.0\" rx=\"19.4\" ry=\"27.0\"></ellipse><g clip-path=\"url(#lmsrestaurants1e1-__U__)\"><rect fill=\"#fff\" x=\"166.4\" y=\"149.2\" width=\"54.0\" height=\"21.6\" rx=\"9.0\" transform=\"translate(175.4 160.0) skewX(-10) translate(-175.4 -160.0)\"></rect></g></g></g></mask></defs><g fill=\"currentColor\"><g><rect x=\"18\" y=\"216\" width=\"264\" height=\"26\" rx=\"13\"></rect></g><g><g mask=\"url(#lmsrestaurants1-__U__)\"><path d=\"M36 208 A114 114 0 0 1 264 208 Z\"></path><ellipse cx=\"150\" cy=\"82\" rx=\"20\" ry=\"16\"></ellipse></g></g></g></svg>", "cafes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmscafes0e0-__U__\"><ellipse cx=\"101.3\" cy=\"152.0\" rx=\"23.1\" ry=\"30.4\"></ellipse></clipPath><clipPath id=\"lmscafes0e1-__U__\"><ellipse cx=\"150.7\" cy=\"152.0\" rx=\"23.1\" ry=\"30.4\"></ellipse></clipPath><mask id=\"lmscafes0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"101.3\" cy=\"152.0\" rx=\"18.7\" ry=\"26.0\"></ellipse><g clip-path=\"url(#lmscafes0e0-__U__)\"><rect fill=\"#fff\" x=\"92.6\" y=\"141.6\" width=\"52.0\" height=\"20.8\" rx=\"8.7\" transform=\"translate(101.3 152.0) skewX(-10) translate(-101.3 -152.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"150.7\" cy=\"152.0\" rx=\"18.7\" ry=\"26.0\"></ellipse><g clip-path=\"url(#lmscafes0e1-__U__)\"><rect fill=\"#fff\" x=\"142.1\" y=\"141.6\" width=\"52.0\" height=\"20.8\" rx=\"8.7\" transform=\"translate(150.7 152.0) skewX(-10) translate(-150.7 -152.0)\"></rect></g></g></g></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmscafes0-__U__)\"><path fill-rule=\"evenodd\" d=\"M204 108 a52 60 0 1 1 0 120 a52 60 0 1 1 0 -120 Z M204 140 a24 28 0 1 0 0 56 a24 28 0 1 0 0 -56 Z\"></path><path d=\"M38 88 H214 V146 A88 106 0 0 1 38 146 Z\"></path></g></g><g><ellipse cx=\"126\" cy=\"264\" rx=\"106\" ry=\"14\"></ellipse></g><g><rect x=\"94\" y=\"20\" width=\"20\" height=\"54\" rx=\"10\" transform=\"rotate(-10 104 47)\"></rect><rect x=\"140\" y=\"10\" width=\"20\" height=\"62\" rx=\"10\" transform=\"rotate(-10 150 41)\"></rect></g></g></svg>", "bars": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmsbars0e0-__U__\"><ellipse cx=\"129.9\" cy=\"114.0\" rx=\"19.5\" ry=\"25.4\"></ellipse></clipPath><clipPath id=\"lmsbars0e1-__U__\"><ellipse cx=\"170.1\" cy=\"114.0\" rx=\"19.5\" ry=\"25.4\"></ellipse></clipPath><mask id=\"lmsbars0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"129.9\" cy=\"114.0\" rx=\"15.1\" ry=\"21.0\"></ellipse><g clip-path=\"url(#lmsbars0e0-__U__)\"><rect fill=\"#fff\" x=\"122.9\" y=\"105.6\" width=\"42.0\" height=\"16.8\" rx=\"7.0\" transform=\"translate(129.9 114.0) skewX(-10) translate(-129.9 -114.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"170.1\" cy=\"114.0\" rx=\"15.1\" ry=\"21.0\"></ellipse><g clip-path=\"url(#lmsbars0e1-__U__)\"><rect fill=\"#fff\" x=\"163.1\" y=\"105.6\" width=\"42.0\" height=\"16.8\" rx=\"7.0\" transform=\"translate(170.1 114.0) skewX(-10) translate(-170.1 -114.0)\"></rect></g></g></g></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmsbars0-__U__)\"><path d=\"M26 78 H274 A124 86 0 0 1 26 78 Z\"></path><rect x=\"139\" y=\"152\" width=\"22\" height=\"90\" rx=\"11\"></rect><ellipse cx=\"150\" cy=\"248\" rx=\"68\" ry=\"15\"></ellipse></g></g></g></svg>", "pubs": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmspubs0e0-__U__\"><ellipse cx=\"108.6\" cy=\"206.0\" rx=\"23.8\" ry=\"31.4\"></ellipse></clipPath><clipPath id=\"lmspubs0e1-__U__\"><ellipse cx=\"159.4\" cy=\"206.0\" rx=\"23.8\" ry=\"31.4\"></ellipse></clipPath><mask id=\"lmspubs0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"108.6\" cy=\"206.0\" rx=\"19.4\" ry=\"27.0\"></ellipse><g clip-path=\"url(#lmspubs0e0-__U__)\"><rect fill=\"#fff\" x=\"99.6\" y=\"195.2\" width=\"54.0\" height=\"21.6\" rx=\"9.0\" transform=\"translate(108.6 206.0) skewX(-10) translate(-108.6 -206.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"159.4\" cy=\"206.0\" rx=\"19.4\" ry=\"27.0\"></ellipse><g clip-path=\"url(#lmspubs0e1-__U__)\"><rect fill=\"#fff\" x=\"150.4\" y=\"195.2\" width=\"54.0\" height=\"21.6\" rx=\"9.0\" transform=\"translate(159.4 206.0) skewX(-10) translate(-159.4 -206.0)\"></rect></g></g></g><rect fill=\"#000\" x=\"30\" y=\"126\" width=\"210\" height=\"10\"></rect><g><circle fill=\"#000\" cx=\"102\" cy=\"258\" r=\"7\"></circle><circle fill=\"#000\" cx=\"166\" cy=\"266\" r=\"5\"></circle><circle fill=\"#000\" cx=\"148\" cy=\"250\" r=\"4\"></circle></g></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmspubs0-__U__)\"><path fill-rule=\"evenodd\" d=\"M206 140 a50 58 0 1 1 0 116 a50 58 0 1 1 0 -116 Z M206 170 a22 28 0 1 0 0 56 a22 28 0 1 0 0 -56 Z\"></path><path d=\"M58 134 H210 L202 264 Q200 282 182 282 H86 Q68 282 66 264 Z\"></path></g></g><g><g><path d=\"M44 128 Q42 98 66 88 Q72 58 102 62 Q120 40 146 52 Q174 42 188 66 Q218 66 220 98 Q226 112 222 128 Z\"></path></g><g><rect x=\"46\" y=\"112\" width=\"24\" height=\"58\" rx=\"12\"></rect></g></g></g></svg>", "want": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><clipPath id=\"lmswant0e0-__U__\"><ellipse cx=\"123.1\" cy=\"120.0\" rx=\"25.3\" ry=\"33.4\"></ellipse></clipPath><clipPath id=\"lmswant0e1-__U__\"><ellipse cx=\"176.9\" cy=\"120.0\" rx=\"25.3\" ry=\"33.4\"></ellipse></clipPath><mask id=\"lmswant0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><g><g><ellipse fill=\"#000\" cx=\"123.1\" cy=\"120.0\" rx=\"20.9\" ry=\"29.0\"></ellipse><g clip-path=\"url(#lmswant0e0-__U__)\"><rect fill=\"#fff\" x=\"113.5\" y=\"108.4\" width=\"58.0\" height=\"23.2\" rx=\"9.7\" transform=\"translate(123.1 120.0) skewX(-10) translate(-123.1 -120.0)\"></rect></g></g><g><ellipse fill=\"#000\" cx=\"176.9\" cy=\"120.0\" rx=\"20.9\" ry=\"29.0\"></ellipse><g clip-path=\"url(#lmswant0e1-__U__)\"><rect fill=\"#fff\" x=\"167.2\" y=\"108.4\" width=\"58.0\" height=\"23.2\" rx=\"9.7\" transform=\"translate(176.9 120.0) skewX(-10) translate(-176.9 -120.0)\"></rect></g></g></g></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmswant0-__U__)\"><path d=\"M90 34 H210 Q228 34 228 52 V272 L150 222 L72 272 V52 Q72 34 90 34 Z\"></path></g></g></g></svg>", "verified": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\"><defs><mask id=\"lmsverified0-__U__\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"380\" height=\"380\"><rect x=\"-40\" y=\"-40\" width=\"380\" height=\"380\" fill=\"#fff\"></rect><path d=\"M98 154 L136 192 L206 112\" fill=\"none\" stroke=\"#000\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></mask></defs><g fill=\"currentColor\"><g><g mask=\"url(#lmsverified0-__U__)\"><ellipse cx=\"150\" cy=\"150\" rx=\"112\" ry=\"128\"></ellipse></g></g></g></svg>"};
+const SWIPE = 'M4 7.6 C24 6.8 48 5.2 70 3.9 C80 3.3 89 2.8 97 2.4 L100 5.4 L97.4 8.6 L99.6 12.4 C88 13.2 74 14.2 60 15.1 C40 16.5 22 17.7 2 18.6 L0 15.2 L2.6 11.8 L0.8 9.4 Z';
+const PASS = 'M8 12.6 C34 11.4 64 9.4 95 7.8 L95.8 10.4 C64 12.2 34 14.4 8.6 15.6 Z';
+const HL = `<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><g class="sw"><path d="${SWIPE}" fill="#F5303F" opacity=".7"/><path d="${PASS}" fill="#FF5A66" opacity=".35"/></g></svg>`;
+const TILT = [-2.5, 2, -1.5];
+const TINTS = ['#4A2232', '#22305A', '#24402F', '#4A3A1F', '#352C5C', '#1F4048'];
+const ACCENTS = ['#FF8BA7', '#7DA2FF', '#74D394', '#F2BE6B', '#B39BFF', '#5FD0DC'];
+const CATS = { restaurants: ['#9CCE62', '#242C34'], cafes: ['#DEA678', '#2C2737'], bars: ['#AA8CFF', '#262447'], pubs: ['#54C4D6', '#1C2B42'] };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let uid = 0;
+const mark = (n, color, h) => `<span style="color:${color};display:inline-flex;height:${h}px">${MARKS[n].replaceAll('__U__', 'u' + (++uid)).replace('<svg ', `<svg style="height:${h}px;width:auto" fill="currentColor" `)}</span>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (x) => (Math.round(x * 10 + 1e-9) / 10).toFixed(1);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const $ = (id) => document.getElementById(id);
+async function q(path) { const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) throw new Error(await r.text()); return r.json(); }
+
+document.querySelectorAll('.hl').forEach((h) => h.insertAdjacentHTML('beforeend', HL));
+// The wordmark as the app draws it (Wordmark.tsx): r, e, o and s from the master outline, and the two c's drawn as
+// eyes so they blink, every 7 to 11 seconds, sometimes twice. The first blink comes soon after landing.
+const LETTERS = 'M52 46.66L52 40L0 40L0 260L52 260C52 223.33 52 186.67 52 150C52 136.69 54.34 123.09 59.9 110.94C65.2 99.35 75.01 86.74 88.83 86.03C90.63 85.94 92.43 86.06 94.19 86.39C96.57 86.83 98.87 87.65 101.03 88.76C104.03 90.29 106.74 92.35 109.13 94.71C112.94 98.44 115.98 102.9 118.46 107.6C123.55 89.77 131.93 72.89 143.74 58.55C128.3 43.95 108.14 35.08 86.69 36.08C81.32 36.33 75.99 37.19 70.82 38.62C64.23 40.44 57.88 43.17 52 46.66ZM283.25 226.63L246.39 189.77C244.07 194.69 241.19 199.38 237.54 203.43C235.05 206.19 232.2 208.65 228.98 210.52C226.66 211.87 224.14 212.9 221.5 213.47C219.67 213.87 217.8 214.05 215.92 213.99C201.39 213.54 191.25 199.96 185.96 187.81C184.85 185.26 183.89 182.65 183.06 180L303.45 180C312.25 139.24 302.75 91.3 272.86 61C266.19 54.24 258.52 48.44 250.04 44.15C243.5 40.84 236.5 38.43 229.28 37.13C223.47 36.09 217.54 35.76 211.65 36.17C206.85 36.51 202.08 37.34 197.44 38.62C168.05 46.74 146.79 71.76 135.98 99.37C120 140.22 124.32 191.19 150.31 227.07C157 236.31 165.18 244.53 174.68 250.87C181.04 255.11 187.98 258.49 195.29 260.75C200.78 262.45 206.47 263.51 212.21 263.86C216.8 264.15 221.43 263.99 225.99 263.38C249.67 260.24 269.53 245.69 283.25 226.63ZM253.95 138L179.3 138C179.77 133.8 180.5 129.62 181.51 125.51C182.27 122.43 183.18 119.4 184.27 116.43C185.07 114.25 185.96 112.1 186.95 110.01C192.34 98.68 202.11 86.58 215.69 86.02C217.64 85.94 219.6 86.11 221.5 86.53C224.22 87.12 226.81 88.2 229.2 89.61C232.67 91.66 235.7 94.39 238.31 97.45C241.91 101.67 244.75 106.51 247 111.56C250.73 119.91 252.93 128.93 253.95 138ZM947.62 149.3C947.59 142.32 947.05 135.35 946 128.45C940.77 94.07 921.89 58.93 889.5 43.39C885.25 41.35 880.81 39.69 876.26 38.47C870.01 36.8 863.54 35.95 857.07 36C850.59 36.05 844.13 37 837.9 38.77C833.36 40.06 828.94 41.79 824.72 43.89C792.5 59.92 773.94 95.32 769.04 129.82C768.06 136.73 767.59 143.72 767.62 150.7C767.66 157.68 768.2 164.65 769.25 171.55C774.47 205.93 793.35 241.07 825.75 256.61C830 258.65 834.43 260.31 838.98 261.53C845.23 263.2 851.7 264.05 858.17 264C864.65 263.95 871.11 263 877.34 261.23C881.88 259.94 886.3 258.21 890.53 256.11C922.74 240.08 941.3 204.68 946.2 170.18C947.18 163.27 947.65 156.28 947.62 149.3ZM895.62 150.39C895.6 154.95 895.3 159.51 894.7 164.02C894.21 167.67 893.53 171.29 892.64 174.85C891.93 177.69 891.09 180.49 890.1 183.24C889.27 185.53 888.34 187.79 887.29 189.99C881.75 201.64 871.5 214.14 857.39 214C843.37 213.85 833.27 201.31 827.81 189.68C826.77 187.47 825.85 185.2 825.03 182.9C824 180.03 823.14 177.09 822.43 174.13C821.56 170.55 820.91 166.91 820.45 163.26C819.88 158.73 819.61 154.17 819.62 149.61C819.64 145.05 819.94 140.49 820.55 135.98C821.03 132.33 821.71 128.71 822.6 125.15C823.31 122.31 824.16 119.51 825.15 116.76C825.98 114.47 826.91 112.21 827.95 110.01C833.49 98.36 843.74 85.86 857.86 86C871.88 86.15 881.98 98.69 887.44 110.32C888.47 112.53 889.4 114.8 890.22 117.1C891.24 119.97 892.1 122.91 892.82 125.87C893.68 129.45 894.34 133.09 894.8 136.74C895.37 141.27 895.64 145.83 895.62 150.39ZM1008.74 194.5L960.65 194.5C960.68 202.37 962.17 210.18 965.05 217.51C967.46 223.63 970.8 229.36 974.88 234.52C978.23 238.76 982.07 242.6 986.27 246C1015.71 269.77 1060.61 269.97 1090.32 246.56C1094.92 242.94 1099.1 238.79 1102.7 234.17C1106.91 228.76 1110.33 222.73 1112.71 216.3C1114.8 210.67 1116.09 204.75 1116.5 198.76C1116.85 193.79 1116.59 188.79 1115.74 183.88C1110.84 155.66 1087.83 135 1060.84 127.87C1057 126.86 1053.09 126.11 1049.15 125.63C1046.62 125.33 1044.07 125.13 1041.52 125.05C1038.38 124.94 1035.55 125.01 1032.44 124.49C1022.52 122.85 1012.19 116.73 1009.34 106.51C1006.47 96.18 1012.8 86.9 1021.68 82.12C1032.17 76.48 1045.85 76.58 1056.23 82.45C1063.81 86.75 1069.5 94.46 1068.54 103.5L1116.65 103.5C1116.63 96.12 1115.24 88.81 1112.56 81.93C1110.28 76.08 1107.11 70.6 1103.24 65.66C1097.34 58.12 1089.88 51.88 1081.59 47.15C1054.89 31.91 1020.01 32.3 993.74 48.31C985.74 53.19 978.6 59.51 973.01 67.04C969.37 71.95 966.4 77.37 964.29 83.11C962.34 88.46 961.13 94.09 960.77 99.77C960.47 104.46 960.74 109.19 961.57 113.81C966.54 141.64 989.96 161.41 1016.47 168.21C1021.23 169.44 1026.1 170.26 1031.01 170.67C1032.91 170.84 1034.82 170.94 1036.74 170.98C1039.1 171.03 1041.43 171.03 1043.78 171.38C1051.99 172.59 1059.95 176.83 1064.66 183.8C1066.07 185.88 1067.16 188.18 1067.84 190.61C1068.36 192.47 1068.64 194.41 1068.65 196.34C1068.73 207.52 1060.4 216.38 1050.3 220C1039.21 223.97 1025.82 222.03 1016.92 214.08C1014.02 211.49 1011.66 208.27 1010.22 204.65C1008.95 201.43 1008.43 197.95 1008.74 194.5Z';
+const eye = (cx, id) => `<ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#${id})">`
+  + `<rect class="open" fill="#0B0C1E" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/>`
+  + `<rect class="shut" fill="#0B0C1E" x="${cx - 34}" y="143" width="344" height="22" rx="11" transform="translate(${cx} 154) skewX(-10) translate(${-cx} -154)"/></g>`;
+$('logo').innerHTML = `<svg viewBox="0 -2 1116.65 304" role="img" aria-label="reccos"><defs><clipPath id="wc1"><ellipse cx="428.6" cy="150" rx="111" ry="153"/></clipPath><clipPath id="wc2"><ellipse cx="653.6" cy="150" rx="111" ry="153"/></clipPath></defs><path fill="#ECEBFF" fill-rule="evenodd" d="${LETTERS}"/>${eye(428.6, 'wc1')}${eye(653.6, 'wc2')}</svg>`;
+{
+  const logo = $('logo');
+  const shut = (on) => logo.classList.toggle('shut', on);
+  const blink = () => { shut(true); setTimeout(() => { shut(false); if (Math.random() < .25) setTimeout(() => { shut(true); setTimeout(() => shut(false), 120); }, 160); }, 120); };
+  const loop = (ms) => setTimeout(() => { blink(); loop(7000 + Math.random() * 4000); }, ms);
+  if (!still) loop(1600);
+}
+// The reccos eyes (the two c's of the wordmark), drawn plain at this size so they read as eyes.
+// Heart eyes from the start (Simon, 1 Dec): they love the place they're sending you to. Join adds the burst.
+const EYES = mark('loved', '#0B0C1E', 15);
+$('eyes').innerHTML = EYES;
+const ios = /iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (!ios && !PREVIEW) $('notios').style.display = 'block';
+const from = (PREVIEW ? PREVIEW.username : new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase();
+// Someone else's reccos the sender shared (web profile, &u=<them>, 3 Dec): noted with the visit, so onboarding follows them too.
+const shared = (new URLSearchParams(location.search).get('u') || '').trim().replace(/^@/, '').toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 30);
+
+// The eyes look about like the app's: a blink now and then, a glance to the side.
+if (!still) {
+  const e = $('eyes');
+  const look = () => { e.classList.remove('blink', 'glance'); void e.offsetWidth; e.classList.add(Math.random() < .7 ? 'blink' : 'glance'); setTimeout(look, 2200 + Math.random() * 2600); };
+  setTimeout(look, 1400);
+}
+
+// Steps: the one you're up to is red, the ones you've tapped turn green. Tapping a button is all the page can see,
+// so it's kept on this phone for when you come back from the App Store.
+const SKEY = 'reccos.join.' + from;
+let at = 1;
+try { at = Math.min(3, Math.max(1, +localStorage.getItem(SKEY) || 1)); } catch { /* private mode */ }
+function paint(bump) {
+  document.querySelectorAll('.step').forEach((el) => {
+    const s = +el.dataset.s;
+    el.classList.toggle('done', s < at); el.classList.toggle('now', s === at);
+    const n = el.querySelector('.n'); n.textContent = s < at ? '✓' : s;
+    if (bump && (s === at || s === at - 1) && !still) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
+  });
+}
+function hearts() {
+  const b = $('badge');
+  if (still) return;
+  b.classList.remove('love'); void b.offsetWidth; b.classList.add('love');
+  const burst = $('burst'); burst.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const s = document.createElement('span'); const a = -Math.PI / 2 + (i - 3) * .42;
+    s.style.setProperty('--dx', `${Math.cos(a) * (46 + i % 3 * 12)}px`); s.style.setProperty('--dy', `${Math.sin(a) * (50 + i % 2 * 16)}px`); s.style.setProperty('--r', `${(i - 3) * 14}deg`);
+    s.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.3s-7.6-4.7-9.9-9.5C.5 8 2.9 3.8 6.9 3.8c2.2 0 3.8 1.2 5.1 3.1 1.3-1.9 2.9-3.1 5.1-3.1 4 0 6.4 4.2 4.8 8-2.3 4.8-9.9 9.5-9.9 9.5z"/></svg>';
+    s.style.animationDelay = `${i * 40}ms`; burst.appendChild(s); requestAnimationFrame(() => s.classList.add('go'));
+  }
+}
+paint(false);
+document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (ev) => {
+  if (PREVIEW) ev.preventDefault(); // the preview shows the steps moving on instead of leaving for the App Store
+  const next = +a.dataset.go + 1;
+  if (next > at) { at = next; try { localStorage.setItem(SKEY, String(at)); } catch { /* none */ } paint(true); if (at === 3) hearts(); }
+}));
+
+function render(p, picked) {
+  const words = (p.display_name || '').trim().split(/\s+/).filter(Boolean);
+  const first = cap(words[0] || p.username);
+  document.title = `${first} invited you to reccos`;
+  $('title').innerHTML = `${esc(first)} invited you to <span class="hl">reccos${HL}</span> 👀`;
+  $('s3d').textContent = `We'll already know ${first} sent you. No typing, we're not monsters.`;
+  const av = $('av');
+  av.style.background = TINTS[p.tint % 6]; av.style.color = ACCENTS[p.tint % 6];
+  av.innerHTML = p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(first[0]);
+  if (!picked.length) return;
+  $('peeklbl').textContent = `${first}'s top reccos rn`;
+  $('rows').innerHTML = picked.map((r, i) => {
+    const c = CATS[r.category] || CATS.restaurants;
+    const img = r.photo ? `<img src="${esc(r.photo)}" alt="">` : `<div style="position:absolute;inset:0;background:${c[1]};display:grid;place-items:center">${mark(r.category, c[0], 28)}</div>`;
+    return `<div class="tile${still ? '' : ' deal'}" style="--tilt:${TILT[i]}deg;--k:${i}"><div class="ph">${img}<div class="score ${r.reaction}">${fmt(r.score)}</div></div><div class="name">${esc(r.name)}</div><div class="sub">${esc(r.suburb)}</div></div>`;
+  }).join('');
+  $('peek').hidden = false;
+}
+
+async function load() {
+  if (!/^[a-z0-9._]{2,30}$/.test(from)) return;
+  const [p] = await q(`profiles?select=id,username,display_name,tint,avatar_path&username=eq.${encodeURIComponent(from)}`);
+  if (!p) return;
+  const rs = await q(`reccos?select=score,reaction,category,venue:venues(name,category,suburb,venue_photos(storage_path,sort))&user_id=eq.${p.id}&reaction=eq.loved&order=score.desc&limit=30`);
+  // Three of their best, one per category where they can.
+  const picked = []; const seen = new Set();
+  for (const r of rs) { if (!seen.has(r.category)) { picked.push(r); seen.add(r.category); } if (picked.length === 3) break; }
+  for (const r of rs) { if (picked.length === 3) break; if (!picked.includes(r)) picked.push(r); }
+  render({ ...p, avatar: p.avatar_path ? `${SUPABASE_URL}/storage/v1/object/public/avatars/${p.avatar_path}` : null }, picked.map((r) => {
+    const ph = (r.venue.venue_photos || []).sort((a, b) => a.sort - b.sort)[0];
+    return { name: r.venue.name, suburb: r.venue.suburb, category: r.venue.category, reaction: r.reaction, score: r.score,
+      photo: ph ? `${SUPABASE_URL}/storage/v1/object/public/venue-photos/${ph.storage_path}` : null };
+  }));
+}
+if (PREVIEW) {
+  render(PREVIEW, PREVIEW.picked);
+  const r = document.createElement('p'); r.className = 'fine-print';
+  r.innerHTML = 'Preview: the buttons move the steps on here instead of opening the App Store. <a href="#" id="replay" style="font-weight:700">Start again</a>';
+  document.querySelector('.wrap').appendChild(r);
+  $('replay').addEventListener('click', (ev) => { ev.preventDefault(); at = 1; try { localStorage.removeItem(SKEY); } catch { /* none */ } $('eyes').innerHTML = EYES; paint(true); });
+}
+else {
+  load().catch((e) => console.error(e));
+  // The visit, for "Who sent you?" (public.invite_tap). Only on an iPhone, the only place reccos installs.
+  if (ios && /^[a-z0-9._]{2,30}$/.test(from)) {
+    fetch(`${SUPABASE_URL}/rest/v1/rpc/invite_tap`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_from: from, p_ua: navigator.userAgent, p_profile: shared || null }) }).catch(() => {});
+  }
+}
+}
+</script>
+</body>
+</html>

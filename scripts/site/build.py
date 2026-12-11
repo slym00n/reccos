@@ -452,15 +452,16 @@ DESC = ('Melbourne’s food creators have reviewed hundreds of places on TikTok.
         'scored, on a map and searchable, with the video a tap away. Free on iPhone.')
 
 def site_page():
-    """The real page. noindex until launch day (see README): the site stays down until reccos is in the App Store."""
+    """The real page, at the root of getreccos.com (since 11 Dec: Simon put it live and open to search before the App Store
+    launch; until then its Get the app goes to the invite page, /join/)."""
     return ('<!doctype html>\n<html lang="en-AU">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            '<title>%s</title>\n<meta name="description" content="%s">\n<meta name="robots" content="noindex">\n'
+            '<title>%s</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="https://getreccos.com/">\n'
             '<meta name="theme-color" content="#0B0C1E">\n<meta name="color-scheme" content="dark">\n'
             '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">\n'
             '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
             '<meta property="og:type" content="website">\n<meta property="og:title" content="reccos">\n<meta property="og:description" content="%s">\n'
-            '<meta property="og:image" content="https://slym00n.github.io/reccos/og.png">\n<meta name="twitter:card" content="summary_large_image">\n'
+            '<meta property="og:url" content="https://getreccos.com/">\n<meta property="og:image" content="https://getreccos.com/og.png">\n<meta name="twitter:card" content="summary_large_image">\n'
             '<style>\nhtml,body{margin:0;padding:0;background:#0B0C1E}\n%s\n</style>\n</head>\n<body>\n%s\n'
             '<script>\nclass DCLogic { constructor(props) { this.props = props || {}; } }\n%s\nnew Component({}).rootRef(document.querySelector(\'.rc\'));\n</script>\n'
             '</body>\n</html>\n') % (e(TITLE), e(DESC), e(DESC), css(), body(site=True), JS)
@@ -501,7 +502,8 @@ def build_site():
         json.dump(shown(), f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write('\n')
     import docs, shutil
-    updated = docs.build_all(sys.modules[__name__], ROOT)
+    # Before the App Store launch, the four pages' Get the app goes to the invite page too (Simon, 11 Dec).
+    updated = docs.build_all(sys.modules[__name__], ROOT, get='/join/')
     # The site carries its own icons, so it works the same here and at the root of its own domain.
     for f in ('favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'):
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(ROOT, 'site', f))
