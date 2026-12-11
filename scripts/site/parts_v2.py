@@ -200,9 +200,11 @@ def prepare(D):
     # Creators' Guides beside it.
     G['picks'] = [card(gs[i]) for i in want.get('creators', []) if i in gs and len(places.get(i, [])) >= 4]
 
-    # Heading to: the moments Discover shows now, each with three place photos.
+    # Heading to: the moments Discover shows now and the next few weeks' (the site is rebuilt weekly), each with three
+    # place photos. The page shows the soonest three from today to six days on; site.js keeps that right between builds.
     G['heading'] = []
-    for m in D['heading'][:3]:
+    for m in D['heading']:
+        if len(G['heading']) >= 8: break
         hd = m.get('heading') or {}
         pics = []
         for sec in m.get('sections') or []:
@@ -519,7 +521,7 @@ def ask_player(P):
 
 
 # ---------- Just opened: ticket T2, and Heading to ----------
-def ticket(n, c, cu, sub, t, d, mo, note, first, soon):
+def ticket(n, c, cu, sub, t, d, mo, note, first, soon, on=''):
     hue, ground = B.CAT[c]
     if soon and d:
         stub = '<div class="tk-s" aria-label="Opens %s %s"><span class="k">Opens</span><span class="d">%s</span><span class="mo">%s</span></div>' % (d, mo, d, mo)
@@ -535,9 +537,10 @@ def ticket(n, c, cu, sub, t, d, mo, note, first, soon):
         act = '<span class="tk-a">%s%s</span>' % ('Give it the first recco' if first else 'Give it a recco', ONWARD)
         # Save, on the body's top corner level with the name (T2): the app's WantToggle, 20pt in ink, a 44pt target.
         corner = '<span class="tk-w" aria-hidden="true">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
-    return ('<a class="tk%s" href="#get"><div class="tk-b" style="background:%s"><div class="tk-m"><div class="tk-h"><span class="mw">%s</span>'
+    # A dated Opens ticket carries its day, so the page drops it once the place has opened (site.js), between builds.
+    return ('<a class="tk%s" href="#get"%s><div class="tk-b" style="background:%s"><div class="tk-m"><div class="tk-h"><span class="mw">%s</span>'
             '<div class="t"><div class="tk-n">%s</div><div class="cap">%s · %s</div></div>%s</div>%s%s</div>%s</div></a>') % (
-        ' soon' if soon else '', ground, B.mk('lm-' + c, '', 'color:%s' % hue), E(n), E(' · '.join(x for x in (cu, sub) if x)), B.price(t),
+        ' soon' if soon else '', (' data-on="%s"' % on) if soon and d and on else '', ground, B.mk('lm-' + c, '', 'color:%s' % hue), E(n), E(' · '.join(x for x in (cu, sub) if x)), B.price(t),
         corner, ('<p class="tk-note">%s</p>' % E(note)) if note else '', act, stub)
 
 
@@ -548,7 +551,10 @@ DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 def heading_block():
     hs = G.get('heading') or []
     if not hs: return ''
-    from datetime import date
+    from datetime import date, timedelta
+    # As built: the soonest three from the build's day to six days on (site.js redoes this on the visitor's day).
+    today = date.fromisoformat(B.D['today'])
+    show = [m for m in hs if today <= date.fromisoformat(m['on']) <= today + timedelta(days=6)][:3]
     cards = ''
     for m in hs:
         dd = date.fromisoformat(m['on'])
@@ -558,12 +564,13 @@ def heading_block():
         title = 'Heading to %s<span class="hlw">%s</span>?' % ('the ' if m['the'] else '', E(m['short']))
         pics = ''.join('<img src="%s" alt="" loading="lazy" decoding="async">' % img(u) for u in m['pics'])
         # No X: it's Not for me, which needs an account ("not shown signed out", Events › Heading to).
-        cards += ('<a class="hcard" href="#get"><span class="hp">%s</span>'
+        cards += ('<a class="hcard%s" href="#get" data-on="%s"><span class="hp">%s</span>'
                   '<span class="ht">%s</span><span class="hc k-%s">%s<span>%s · eat and drink near %s</span></span></a>') % (
-            pics, title, m['kind'] if m['kind'] in KIND else 'on', B.mk(KIND.get(m['kind'], 'lm-on')), when, E(m['near']))
-    return ('<div class="hto"><div class="ht-h"><div class="sh">%s<h3 class="h3">On this week</h3></div>'
+            '' if m in show else ' hc-off', m['on'], pics, title, m['kind'] if m['kind'] in KIND else 'on',
+            B.mk(KIND.get(m['kind'], 'lm-on')), when, E(m['near']))
+    return ('<div class="hto%s"><div class="ht-h"><div class="sh">%s<h3 class="h3">On this week</h3></div>'
             '<p class="sh-l">Heading to a big game or a gig? See where the foodies eat nearby, then decide together.</p></div>'
-            '<div class="hrail" data-io>%s</div></div>') % (B.mk('lm-on'), cards)
+            '<div class="hrail" data-io>%s</div></div>') % ('' if show else ' hto-off', B.mk('lm-on'), cards)
 
 
 # ---------- My reccos: the recco stack ----------

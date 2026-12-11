@@ -46,6 +46,32 @@ class Component extends DCLogic {
     return o;
   }
 
+  // The page is rebuilt weekly (each rebuild is a Netlify deploy), so its dated parts keep themselves right in between,
+  // on Melbourne's day: On this week shows the soonest three Heading to events from today to six days on (none: the
+  // block steps out), and an Opens ticket whose day has come steps out until the next build shows it opened.
+  dated() {
+    let today = '';
+    try {
+      today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) { return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return;
+    const t = new Date(today + 'T00:00:00Z');
+    t.setUTCDate(t.getUTCDate() + 6);
+    const last = t.toISOString().slice(0, 10);
+    const hto = this.$('.hto');
+    if (hto) {
+      let n = 0;
+      this.$$('.hcard[data-on]', hto).forEach((c) => {
+        const on = c.dataset.on;
+        const show = on >= today && on <= last && n < 3;
+        c.classList.toggle('hc-off', !show);
+        if (show) n++;
+      });
+      hto.classList.toggle('hto-off', !n);
+    }
+    this.$$('.tk[data-on]').forEach((k) => k.classList.toggle('tk-off', k.dataset.on <= today));
+  }
+
   up(root) {
     this.root = root;
     let rm = false;
@@ -57,6 +83,7 @@ class Component extends DCLogic {
     this.cv = se.scrollHeight <= window.innerHeight + 60 || window.innerHeight > 2400;
     root.classList.toggle('cv', this.cv);
     try { if (/Android/i.test(navigator.userAgent)) root.classList.add('android'); } catch (e) {}
+    this.dated();
     this.reveal();
     this.header();
     this.blink();

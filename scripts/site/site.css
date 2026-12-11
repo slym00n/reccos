@@ -1119,6 +1119,9 @@ svg.mk{display:block;flex:none;overflow:visible}
 .scr.play.st3 .gs:nth-child(2){animation-delay:2300ms}.scr.play.st3 .gs:nth-child(3){animation-delay:2380ms}.scr.play.st3 .gs:nth-child(4){animation-delay:2460ms}
 @keyframes deal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
+/* Dated parts the page has stepped out (site.js dated(): past events and openings, between the weekly builds). */
+.hto.hto-off,.hcard.hc-off,.tk.tk-off{display:none}
+
 /* ---------- Where to? ---------- */
 .wt{margin-top:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:72px;align-items:center}
 .wt .phone{--z:.7436;justify-self:center}

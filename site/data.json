@@ -35,7 +35,7 @@
   {
    "creator": "eatwithkevin",
    "followers": "36k",
-   "reviews": 299,
+   "reviews": 301,
    "top": [
     [
      "Backstreet Burgers",
@@ -54,7 +54,7 @@
   {
    "creator": "eatwithhendri",
    "followers": "48.1k",
-   "reviews": 146,
+   "reviews": 147,
    "top": [
     [
      "Banh Cuon Ba Nguyen",
@@ -73,7 +73,7 @@
   {
    "creator": "melbfoodieee",
    "followers": "374.1k",
-   "reviews": 184,
+   "reviews": 185,
    "top": [
     [
      "Hua Lu",
@@ -111,7 +111,7 @@
   {
    "creator": "forksake",
    "followers": "7.4k",
-   "reviews": 77,
+   "reviews": 78,
    "top": [
     [
      "Marmelo",
@@ -129,7 +129,7 @@
   },
   {
    "creator": "girlaboutmelb",
-   "followers": "46.1k",
+   "followers": "46.2k",
    "reviews": 125,
    "top": [
     [
@@ -149,8 +149,8 @@
  ],
  "facts": {
   "foodies": 28,
-  "places": 1298,
-  "reviews": 2341
+  "places": 1321,
+  "reviews": 2402
  },
  "just_opened": {
   "rail": [
@@ -217,14 +217,6 @@
     [
      "Pockets",
      "9.9"
-    ],
-    [
-     "Nobel Greek Tavern",
-     "9.9"
-    ],
-    [
-     "Ikkoryu Fukuoka Ramen",
-     "9.9"
     ]
    ]
   },
@@ -251,20 +243,12 @@
     [
      "Juk Jut",
      "9.9"
-    ],
-    [
-     "Hinoya Curry",
-     "9.9"
-    ],
-    [
-     "Marmelo",
-     "9.9"
     ]
    ]
   },
   {
    "creator": "brosonbites",
-   "followers": "18.4k",
+   "followers": "18.6k",
    "rows": [
     [
      "A1 Bakery",
@@ -283,16 +267,8 @@
      "9.8"
     ],
     [
-     "Barry’s Garage",
+     "Quarter Two Cafe",
      "9.7"
-    ],
-    [
-     "Hugo’s Deli",
-     "9.7"
-    ],
-    [
-     "Sebby’s Scrolls",
-     "9.6"
     ]
    ]
   }

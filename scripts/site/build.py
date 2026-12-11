@@ -165,7 +165,7 @@ def prepare(data):
     for t in rail:
         v, o = t['v'], t['o']
         d, mo = t['dm'] if t['dm'] else ('', '')
-        TICKETS.append((v['name'], v['category'], v['cuisine'] or '', v['suburb'] or '', v['price_tier'] or 1, d, mo, o['note'] or '', t['first'], t['soon']))
+        TICKETS.append((v['name'], v['category'], v['cuisine'] or '', v['suburb'] or '', v['price_tier'] or 1, d, mo, o['note'] or '', t['first'], t['soon'], o['opened_on'] or ''))
 
     # The creators strip: each still with that creator's own score for the place.
     STRIP = []
