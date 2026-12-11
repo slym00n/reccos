@@ -1,18 +1,43 @@
 # reccos
 
-The public web pages for reccos, served by Netlify at `https://getreccos.com`:
+The public website for reccos, **getreccos.com**, served by Netlify from this repo's `main` branch. Netlify publishes the `site/` folder as it is (`netlify.toml`); there's no build step on Netlify.
 
-- `getreccos.com/<username>` shows that person's reccos (old form `/?u=<username>` still works).
-- `getreccos.com/p/<venue id>` shows a shared place (old form `/?p=<id>`).
-- `getreccos.com/join/?from=<username>` is the invite page.
-- `getreccos.com/terms/`, `/privacy/`, `/guidelines/` and `/support/` (Help) are the legal pages and Help. `/help` goes to `/support/`.
+## What's where
 
-`_redirects` sends every other path to `index.html` with a 200, so link previews work. `_headers` serves Apple's Universal Links file as JSON. That file keeps `/join`, `/test` and the four pages above in Safari; everything else opens the app.
+Everything people can open is in `site/`:
 
-`index.html` is one static page that reads public data with the app's public (publishable) key. The app's code is in a separate, private repo; this page is a copy of its `web/index.html`, and the whole site is a copy of its `web/` folder.
+- `index.html`: the landing page, built from live data by `scripts/site/build.py`, with its images in `img/` and `data.json` (what the page shows, so each refresh's diff says what changed).
+- `profile.html`: someone's reccos at `getreccos.com/<username>`, and a shared place at `getreccos.com/p/<venue id>`. The old forms `/?u=<username>` and `/?p=<id>` still work. It's one static page that reads public data with the app's public (publishable) key; its source is the app's `web/index.html` (private repo `reccos-app`).
+- `join/`: the invite page (`/join/?from=<username>`). Until reccos is on the App Store, every Get the app on the site goes here; it walks people through Apple's TestFlight.
+- `terms/`, `privacy/`, `guidelines/` and `support/` (Help): built by `build.py` (through `scripts/site/docs.py`) from the app's own legal text. `/help` goes to `/support/`.
+- `test/`: test pages.
+- `_redirects`: sends the profile links to `profile.html` with a 200, so link previews work. Files and folders that exist are served first.
+- `_headers`: serves Apple's Universal Links file as JSON.
+- `.well-known/apple-app-site-association`: Apple's Universal Links file. People's and places' links open the app; the landing page, its files, `join/`, `test/` and the four pages stay in Safari.
+- `robots.txt` and `sitemap.xml`: the site is open to search engines (since 11 Dec 2026).
 
-The four pages are made on the `landing` branch, from the app's own legal text. When the legal text changes:
+`CNAME` and `.nojekyll` at the root keep the old GitHub Pages address (slym00n.github.io/reccos) forwarding to getreccos.com.
 
-1. Run `python3 scripts/site/sync_legal.py <path to reccos-app>` on that branch.
-2. Run `python3 scripts/site/docs.py <a main checkout> --get /join/`. Before the App Store launch, Get the app points at the invite page.
-3. Copy the four folders into the app's `web/` folder too.
+## The landing page
+
+`site/index.html` is built by `scripts/site/build.py` from reccos' public data, the same reads the profile page makes:
+
+- the hero's counts (foodies, reviews, places) and its creator profile;
+- the creator cards (photo, followers, reviews, top 3) and the creators strip;
+- Guides, Just opened (by the app's rules in `src/lib/openings.ts`), On this week's Heading to cards, and the Ask demo's place and foodies.
+
+Who and what is featured is chosen in `scripts/site/content.json`; everything else is live. The page's phone screens are scripted stories drawn to match the app.
+
+**Build locally:** `python3 scripts/site/build.py` (Python 3.9+, standard library only), then open the page through a local server (`cd site && python3 -m http.server`).
+
+**Refresh:** `.github/workflows/landing-data.yml` rebuilds the page each Monday morning and commits only when it changed. Run it by hand from the Actions tab ("Landing page data", Run workflow). A failed or empty read fails the run and keeps the last good page. Between runs, the page hides Heading to events and openings whose date has passed.
+
+**Netlify credits:** the account is on Netlify's free plan, 300 credits a month. Each deploy (each push to `main`) costs 15, and traffic costs about 20 a GB, so keep pushes to `main` few: test on a pull request's deploy preview first (those are free).
+
+**Terms, Privacy, Guidelines and Help:** `scripts/site/legal.json` is copied from the app's `src/lib/legalText.ts` with `python3 scripts/site/sync_legal.py <path to reccos-app>`; run it whenever the app's legal text changes, then `build.py`. Help is written in `scripts/site/docs.py`; it's the support URL App Store review asks for.
+
+## At the App Store launch
+
+- Get the app (landing page, the four pages, the QR) goes to the App Store listing: Apple's badge artwork and link in `build.py`, and `build_all(..., get=...)`.
+- Apple's smart app banner on the landing and profile pages.
+- The profile and invite pages' TestFlight steps become the App Store link (app repo `web/`, then copied here).

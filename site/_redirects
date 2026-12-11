@@ -1,0 +1,20 @@
+# Netlify publishes this folder (site/, see netlify.toml). Files that exist are served first: the landing page (index.html),
+# its images (img/) and data.json, the four pages (terms/, privacy/, guidelines/, support/), join/, test/, .well-known/.
+/join          /join/           301
+/test          /test/           301
+/terms         /terms/          301
+/privacy       /privacy/        301
+/guidelines    /guidelines/     301
+/support       /support/        301
+/help          /support/        301
+/help/         /support/        301
+# The old query links (/?u=<username>, /?p=<id>, each maybe with &from=<sharer>) show someone's reccos or a place.
+# Forced (!), because / is the landing page; listed with and without from= so the extra parameter can't stop a match.
+/  u=:u  from=:from  /profile.html  200!
+/  p=:p  from=:from  /profile.html  200!
+/  u=:u             /profile.html  200!
+/  p=:p             /profile.html  200!
+# Everything else is a reccos link, shown by the profile page with a 200 so link previews work.
+/p/:id         /profile.html    200
+/:username     /profile.html    200
+/:username/    /profile.html    200

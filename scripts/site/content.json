@@ -1,0 +1,110 @@
+{
+  "_about": "The landing page's hand-picked parts. Who and what is featured is chosen here; names, scores, counts, follower numbers and Just opened come live from Supabase on every build (data.py). Venue and creator ids are the database's.",
+  "cards": [
+    "eatwithkevin",
+    "eatwithhendri",
+    "melbfoodieee",
+    "gwensies",
+    "forksake",
+    "girlaboutmelb"
+  ],
+  "sort": [
+    {
+      "handle": "eatwithkevin",
+      "category": "restaurants"
+    },
+    {
+      "handle": "melbfoodieee",
+      "category": "restaurants"
+    },
+    {
+      "handle": "brosonbites",
+      "category": "cafes"
+    }
+  ],
+  "ask": {
+    "query": "Neapolitan pizza out west tonight",
+    "intro": "Three pizza spots out west, open tonight.",
+    "kind": "Pizza",
+    "pick": {
+      "venue": 255,
+      "line": "is the Neapolitan one",
+      "photo": "ph-naples",
+      "credit": "girlaboutmelb",
+      "drive": "9 min drive"
+    },
+    "others": [
+      {
+        "venue": 254,
+        "drive": "22 min drive"
+      },
+      {
+        "venue": 423,
+        "drive": "8 min drive"
+      }
+    ],
+    "videos": {
+      "delishdump": "nv-delish",
+      "girlaboutmelb": "nv-girl",
+      "brosonbites": "nv-bros",
+      "eatwithkevin": "nv-kevin"
+    },
+    "map": {
+      "title": "Pizza out west, tonight",
+      "image": "ask-map",
+      "center": [144.80691915, -37.78850713847391],
+      "zoom": 10.545,
+      "note": "site/img/ask-map.jpg is the app's own map style (src/lib/mapStyle.ts, OpenFreeMap tiles) rendered at this centre and zoom, 390x844 at 2x. The centre and zoom are the app's opening frame (AskMap: fitBounds on every place, 56pt each side, the header + 32 + 36 over them and the cards + 12 + 24 under them), so nothing sits at the screen's edge"
+    }
+  },
+  "strip": [
+    [
+      "eatwithkevin",
+      219,
+      "still-meatmaiden"
+    ],
+    [
+      "melbfoodieee",
+      271,
+      "st-hualu"
+    ],
+    [
+      "brosonbites",
+      54,
+      "st-a1"
+    ],
+    [
+      "delishdump",
+      255,
+      "nv-delish"
+    ],
+    [
+      "girlaboutmelb",
+      255,
+      "nv-girl"
+    ],
+    [
+      "eatwithkevin",
+      217,
+      "still-kebabs"
+    ],
+    [
+      "melbfoodieee",
+      272,
+      "st-kasumi"
+    ],
+    [
+      "brosonbites",
+      468,
+      "st-calle"
+    ]
+  ],
+  "guides": {
+    "consensus": 144,
+    "creators": [
+      18,
+      69,
+      66
+    ]
+  }
+}

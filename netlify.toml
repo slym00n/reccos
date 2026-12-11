@@ -1,0 +1,4 @@
+# getreccos.com: Netlify publishes site/ as it is (no build step). The landing page in it is built from live data by
+# scripts/site/build.py (by hand, or each Monday by .github/workflows/landing-data.yml); everything else is files.
+[build]
+  publish = "site"

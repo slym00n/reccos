@@ -107,6 +107,31 @@
             "comment": "A file on the site"
           },
           {
+            "/": "/profile.html",
+            "exclude": true,
+            "comment": "The profile page's own file"
+          },
+          {
+            "/": "/img/*",
+            "exclude": true,
+            "comment": "The landing page's images"
+          },
+          {
+            "/": "/data.json",
+            "exclude": true,
+            "comment": "What the landing page shows"
+          },
+          {
+            "/": "/robots.txt",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
+            "/": "/sitemap.xml",
+            "exclude": true,
+            "comment": "A file on the site"
+          },
+          {
             "/": "/",
             "?": {
               "u": "?*"

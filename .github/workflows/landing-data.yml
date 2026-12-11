@@ -1,0 +1,37 @@
+# Keeps getreccos.com's landing page current: each Monday morning (Melbourne) it rebuilds site/ from reccos' public data
+# (scripts/site/build.py) and commits only when the page changed. Each commit to main is one Netlify deploy, which costs
+# credits on Netlify's free plan (300 a month, 15 a deploy), so it runs weekly, not hourly; the page hides events and
+# openings that have passed by itself in the browser between runs. A failed or empty read fails the run and leaves the
+# last good page. Run it by hand from the Actions tab ("Landing page data", Run workflow) after big data changes.
+name: Landing page data
+
+on:
+  schedule:
+    - cron: '23 18 * * 0'   # Monday 5:23am in Melbourne in summer (4:23am in winter)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: landing-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the page from live data
+        run: python3 scripts/site/build.py
+
+      - name: Commit if the page changed
+        run: |
+          if [ -z "$(git status --porcelain site)" ]; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site
+          git commit -m "Landing page: weekly refresh of live data"
+          git push
