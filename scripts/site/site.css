@@ -434,14 +434,21 @@ svg.mk{display:block;flex:none;overflow:visible}
 .du-d{display:flex;align-items:center;gap:14px}
 .du-d i{flex:1;height:1px;background:var(--n800)}
 .du-d svg{width:44px;height:30px;color:var(--ink)}
+/* The head-to-head's eyes (LiveMark, Alright, look 'ud'): the openings look from one place to the other and back
+   (eyesUD, 2.8s, ease-in-out, ±46 in the mark's units) and blink twice every 9s (reccoBlink); at rest they look up.
+   Only the openings move, cut out of their eyes. */
+.ude .ude-y,.ude .ude-b{transform-box:view-box;transform-origin:0 0}
+.ude .ude-y{transform:translateY(-46px)}
+@keyframes udeY{0%,8%{transform:translateY(-46px)}42%,58%{transform:translateY(46px)}92%,100%{transform:translateY(-46px)}}
+@keyframes udeB{0%,28%{transform:scaleY(1)}29.2%{transform:scaleY(.06)}30.4%,80%{transform:scaleY(1)}81.2%{transform:scaleY(.06)}82.4%{transform:scaleY(1)}83.6%{transform:scaleY(.06)}84.8%,100%{transform:scaleY(1)}}
+.scr.play .du-d .ude-y{animation:udeY 2.8s ease-in-out infinite}
+.scr.play .du-d .ude-b{animation:udeB 9s ease infinite}
 .tie{margin:8px 0 52px;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;line-height:20px;font-weight:600}
 .tie svg{width:15px;height:10px;color:var(--gold)}
 .scr.play .dc.nw{animation:din 620ms var(--bounce) 80ms both}
 .scr.play .dc.ol{animation:dinb 620ms var(--bounce) 170ms both}
 @keyframes din{from{opacity:0;transform:translateY(-40px) rotate(-3deg) scale(.92)}to{opacity:1;transform:none}}
 @keyframes dinb{from{opacity:0;transform:translateY(40px) rotate(3deg) scale(.92)}to{opacity:1;transform:none}}
-.scr.play .du-d svg{animation:lookud 2.4s ease-in-out 500ms 1 both}
-@keyframes lookud{0%,100%{transform:none}25%,40%{transform:translateY(-5px)}60%,75%{transform:translateY(5px)}}
 .scr.play .dc.nw .in{animation:win 700ms var(--bounce) 2100ms both}
 .scr.play .dc.nw .n{animation:winc 1ms linear 2180ms both}
 .scr.play .dc.ol .in{animation:lose 520ms var(--glide) 2100ms both}
@@ -1024,7 +1031,9 @@ svg.mk{display:block;flex:none;overflow:visible}
 .duc .dc{min-height:0;flex:none;padding:12px 8px;gap:4px}
 .duc .dc .ph{width:112px;height:74px}
 .duc .dc .n{font-size:26px;line-height:29px;letter-spacing:-.7px}
-.duc .du-d{margin:2px 0}
+.duc .du-d{margin:2px 0;gap:12px}
+.duc .du-d i{background:rgba(236,235,255,.08)}
+.duc .du-d svg{width:38px;height:26px}
 .ties{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ties span{padding:8px 10px;border-radius:16px;background:rgba(236,235,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
 .ties b{font-size:15px;line-height:20px;font-weight:500}
@@ -1104,6 +1113,9 @@ svg.mk{display:block;flex:none;overflow:visible}
 .wt{margin-top:120px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:72px;align-items:center}
 .wt .phone{--z:.7436;justify-self:center}
 .wt-t{display:flex;flex-direction:column;align-items:flex-start;gap:20px;max-width:520px}
+/* The face beside the heading on desktop (Simon's canvas edit, 11 Dec); over it at tablet and phone widths. */
+.wt-hd{display:flex;align-items:center;gap:20px}
+.wt-hd .wt-face{flex:none}
 /* Where to?'s face (CrowdEyes): a navy-800 circle; each pair pops in, chatters, looks, pops out on the app's 8s loop.
    With Reduce Motion they rest: all in, at their own tilt, looking ahead. */
 .crowd{position:relative;display:block;width:72px;height:72px;border-radius:50%;background:#1D2040;overflow:hidden}
@@ -1180,10 +1192,22 @@ svg.mk{display:block;flex:none;overflow:visible}
 
 .scr.on.wt2 .dc.nw{animation:din 620ms var(--bounce) 80ms both}
 .scr.on.wt2 .dc.ol{animation:dinb 620ms var(--bounce) 170ms both}
-.scr.on.wt2 .du-d svg{animation:lookud 2.4s ease-in-out 400ms 1 both}
 .scr.on.wt2 .dc.ol .in{animation:wwin 440ms var(--bounce) 2000ms both}
 .scr.on.wt2 .dc.ol .n{animation:winc 1ms linear 2060ms both}
 .scr.on.wt2 .dc.nw .in{animation:lose 440ms var(--glide) 2000ms both}
+/* The call is scripted, so its eyes are timed to it: they start 1.6s into their loop, turn to Julie's pick as it's
+   picked (2s) and blink at it, and are back at rest, looking up, as the screen leaves (4s). */
+.scr.on.wt2 .du-d .ude-y{animation:udeY 2.8s ease-in-out -1.6s infinite}
+.scr.on.wt2 .du-d .ude-b{animation:udeB 9s ease infinite}
+/* Leaving for the reveal, the call keeps its pick while it fades, rather than snapping back to before it. One rule
+   each, so a browser without :has() drops only these. */
+.wss:has(>.wt3.on)>.wt2 .dc.nw{animation:din 620ms var(--bounce) 80ms both}
+.wss:has(>.wt3.on)>.wt2 .dc.ol{animation:dinb 620ms var(--bounce) 170ms both}
+.wss:has(>.wt3.on)>.wt2 .dc.ol .in{animation:wwin 440ms var(--bounce) 2000ms both}
+.wss:has(>.wt3.on)>.wt2 .dc.ol .n{animation:winc 1ms linear 2060ms both}
+.wss:has(>.wt3.on)>.wt2 .dc.nw .in{animation:lose 440ms var(--glide) 2000ms both}
+.wss:has(>.wt3.on)>.wt2 .du-d .ude-y{animation:udeY 2.8s ease-in-out -1.6s infinite}
+.wss:has(>.wt3.on)>.wt2 .du-d .ude-b{animation:udeB 9s ease infinite}
 @keyframes wwin{0%{transform:none}45%{transform:scale(1.12)}100%{transform:scale(1.06)}}
 
 /* the reveal: the faces meet, the name lands; where and how far on two lines; Whose pick was it? rolls through the
@@ -1256,6 +1280,7 @@ svg.mk{display:block;flex:none;overflow:visible}
   .hcard{flex:0 0 340px;scroll-snap-align:start}
   .wt{grid-template-columns:1fr;gap:40px}
   .wt-t{max-width:none}
+  .wt-hd{flex-direction:column;align-items:flex-start}
 }
 @container pg (max-width:700px){
   .guides{margin-top:110px}

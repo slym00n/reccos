@@ -80,6 +80,28 @@ EYES = ('<svg class="eyes" viewBox="-224.5 -154 449 308" aria-hidden="true"><ell
         '<rect x="125" y="-30" width="210" height="60" rx="30" fill="var(--n950,#0B0C1E)" transform="skewX(-10)"/></svg>')
 
 
+_UD = [0]
+
+
+def udeyes():
+    """The head-to-head's eyes between the two places (LiveMark, Alright, look 'ud', cut): the Alright mark's openings
+    look from one place to the other, up then down, every 2.8s (ease-in-out, held a beat at each end), with a double
+    blink every 9s; at rest they look up. Each opening is the mark's own (344 x 160, corners 60, skewed -10 about the
+    eyes' middle line), cut out of its own eye by a mask and moved inside it, so what's behind shows through and no
+    hairline is left where an opening leaves its eye."""
+    _UD[0] += 1
+    n = _UD[0]
+
+    def cut(s, x):
+        return ('<mask id="ud%s%d" maskUnits="userSpaceOnUse" x="-224.5" y="-154" width="449" height="308">'
+                '<rect x="-224.5" y="-154" width="449" height="308" fill="#fff"/><g transform="skewX(-10)"><g class="ude-y">'
+                '<g class="ude-b"><rect x="%s" y="-80" width="344" height="160" rx="60" fill="#000"/></g></g></g></mask>') % (s, n, x)
+    return ('<svg class="ude" viewBox="-224.5 -154 449 308" aria-hidden="true"><defs>%s%s</defs>'
+            '<ellipse cx="-112.5" rx="108" ry="150" fill="currentColor" mask="url(#udL%d)"/>'
+            '<ellipse cx="112.5" rx="108" ry="150" fill="currentColor" mask="url(#udR%d)"/></svg>') % (
+        cut('L', -156.5), cut('R', 68.5), n, n)
+
+
 _PK = [0]
 
 
@@ -584,7 +606,7 @@ def stack_screens():
           '<div class="du-d"><i></i>%s<i></i></div>'
           '<div class="dc ol"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">On your list</span><span class="n">Ikkoryu Fukuoka Ramen</span><span class="m">CBD · %s · 9.4</span></div></div>'
           '<div class="ties"><span>%s<b>Too close<br>to call</b></span><span>%s<b>Too different<br>to compare</b></span></div></div></div><div class="home"></div></div>') % (
-        B.SBAR, page, card.replace('@CHIP@', chip), UNDO, tori, B.price(1), B.mk('rx-fine'), B.blob('ph-ikkoryu'), B.price(1), B.mk('rx-close'), B.mk('rx-different'))
+        B.SBAR, page, card.replace('@CHIP@', chip), UNDO, tori, B.price(1), udeyes(), B.blob('ph-ikkoryu'), B.price(1), B.mk('rx-close'), B.mk('rx-different'))
     rows = ''.join('<div class="prow%s"><span class="rk">%d</span><div class="tx"><div class="nm">%s</div><div class="cap">%s · %s</div></div><span class="sc %s%s"%s>%s</span></div>' % (
         ' new' if new else '', i + 1, E(n), E(sub), B.price(t), B.band(s), ' cu' if new else '', (' data-to="%s" data-at="900"' % B.f1(s)) if new else '', B.f1(s))
         for i, (n, sub, t, s, new) in enumerate(B.SAM))
@@ -625,7 +647,7 @@ def whereto_block():
               '<div class="then">then %s Simon</div></div><div class="home"></div></div>') % (
         jt, ja, B.SBAR, B.CHL, B.CLOSE, peek(), S)
     # A blind call on the app's head-to-head (DuelPair): Julie's turn at the top, centred; each place with who loved it,
-    # its name and where; the eyes between them on a hairline; then the head-to-head's two ways out (DuelOuts, on a
+    # its name and where; the eyes between them on a hairline, looking from one to the other as the app's do; then the head-to-head's two ways out (DuelOuts, on a
     # screen: navy-800 tiles, the mark over the words), Too close to call and Too different to compare (Simon, 11 Dec).
     def card(cls, r):
         return ('<div class="dc %s"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">Loved by @%s</span>'
@@ -637,7 +659,7 @@ def whereto_block():
             '<div class="wduo">%s<div class="du-d"><i></i>%s<i></i></div>%s</div>'
             '<div class="wouts"><span>%s<b>Too close<br>to call</b></span><span>%s<b>Too different<br>to compare</b></span></div>'
             '<div class="home"></div></div>') % (
-        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), EYES, card('ol', r2), B.mk('rx-close'), B.mk('rx-different'))
+        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), udeyes(), card('ol', r2), B.mk('rx-close'), B.mk('rx-different'))
     rv = G['rail'][0] if G.get('rail') else None
     # The reveal: everyone's faces meet over "Tonight, it’s", the name lands with a bounce, then where and how far;
     # Whose pick was it? rolls through the wrong guesses and lands on Julie's. Let's go and Plan another sit in the foot.
@@ -650,8 +672,8 @@ def whereto_block():
         B.price(rv['v']['price_tier'] if rv else 2), E(rv['drive']) if rv else '9 min drive', peek('peek s'),
         B.mk('rx-fine-s', 'wo'), B.mk('rx-fine-s', 'wo'), B.mk('rx-fine-s', 'wo'), watch_before(rv) if rv else '')
     return ('<div class="wt" data-io><div class="wt-t rv">'
-            '<span class="wt-face">%s</span>'
-            '<h2 class="h2">Out together and can’t decide?</h2>'
+            '<div class="wt-hd"><span class="wt-face">%s</span>'
+            '<h2 class="h2">Out together and can’t decide?</h2></div>'
             '<p class="lede">Start a Where to? and pass one phone round. Everyone drops a pick or two in secret, makes a few quick calls, and reccos settles it.</p>'
             '<ul class="ask-n"><li>%s<span>Two to six of you, on one phone.</span></li><li>%s<span>Picks stay hidden. Nobody can tell whose is whose.</span></li>'
             '<li>%s<span>Nobody’s last beats somebody’s first.</span></li></ul></div>'
