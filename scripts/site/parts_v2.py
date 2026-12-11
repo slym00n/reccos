@@ -275,7 +275,7 @@ def profile_screen(h, name, fl, focus, tabs, rows, i_on):
 def guides_block():
     con = G.get('consensus')
     if not con: return ''
-    stack = ''.join('<span class="cv c%d"><img src="%s" alt=""></span>' % (i, img(u)) for i, u in enumerate(con['covers']) if u)
+    stack = ''.join('<span class="cv c%d"><img src="%s" alt="" loading="lazy" decoding="async"></span>' % (i, img(u)) for i, u in enumerate(con['covers']) if u)
     faces = ''.join(face(h) for h in con['makers'][:5])
     def thumb(p):
         if p['photo']: return '<span class="lph"><img src="%s" alt="" loading="lazy"></span>' % img(p['photo'])
@@ -291,17 +291,18 @@ def guides_block():
             ''.join(face(h, 'f s') for h in p['lovers'][:4]), n, '' if n == 1 else 's')) if n else ''
         hue, ground = B.CAT[p['v']['category']]
         # No photo: its category colour with the mark large in the corner (Small patterns › Loading details).
-        ph = ('<span class="lph"><img src="%s" alt=""></span>' % img(p['photo'])) if p['photo'] else \
+        ph = ('<span class="lph"><img src="%s" alt="" loading="lazy" decoding="async"></span>' % img(p['photo'])) if p['photo'] else \
             '<span class="lph none" style="background:%s">%s</span>' % (ground, B.mk('lm-' + p['v']['category'], '', 'color:%s' % hue))
-        land.append('<div class="land" data-i="%d">%s<span class="lt"><span class="ln">%s</span>'
+        # The first place rests landed, so the card is whole before it spins (and without JavaScript).
+        land.append('<div class="land%s" data-i="%d">%s<span class="lt"><span class="ln">%s</span>'
                     '<span class="lm">%s · %s · #%d\u00a0in\u00a0the\u00a0Guide</span>%s</span>%s</div>' % (
-                        p['rank'] - 1, ph, E(p['v']['name']),
+                        ' on' if p['rank'] == 1 else '', p['rank'] - 1, ph, E(p['v']['name']),
                         E(p['v']['suburb'] or ''), B.price(p['v']['price_tier'] or 1), p['rank'], who, sc))
     picks = ''
     for g in G['picks'][:3]:
         picks += ('<a class="gpick" href="#get"><span class="gp-c">%s%s</span><span class="gp-t"><span class="k">%s</span><span class="t">%s</span>'
                   '<span class="by">%s<span>@%s · %d places</span></span></span>%s</a>') % (
-            ('<img src="%s" alt="">' % img(g['cover'])) if g['cover'] else '', '<i class="gpl">%s</i>' % B.PLAY if g['video'] and g['cover'] else '',
+            ('<img src="%s" alt="" loading="lazy" decoding="async">' % img(g['cover'])) if g['cover'] else '', '<i class="gpl">%s</i>' % B.PLAY if g['video'] and g['cover'] else '',
             E(g['kicker'] or 'Guide'), E(g['title']), face(g['handle'], 'f s'), E(g['handle'] or ''), g['n'], B.CHEV)
     return ('<div class="guides">'
             '<div class="gd-h rv"><div class="sh">%s<h3 class="h3">Guides</h3></div>'
@@ -376,7 +377,9 @@ def ask_block():
             '<ul class="ask-n"><li>%s<span>Ask a follow-up: what to order, somewhere cheaper, open later.</span></li>'
             '<li>%s<span>Knows what’s open, how far it is and what it costs. See it all on a map.</span></li>'
             '<li>%s<span>Ask about your own lists and friends too: “what did Julie love?”</span></li></ul></div>'
-            '%s</div>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, PLUSC, B.CLOCK, pfaces('J'), B.phone(screen))
+            '%s</div>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, PLUSC, B.CLOCK, pfaces('J'), B.phone(screen, label=(
+        'reccos answering “%s”: %s is the one, with %s close behind, each with a foodie’s video; then the places on a map, '
+        'and a follow-up on what to order.') % (a['query'], P['v']['name'], ' and '.join(r['v']['name'] for r in rail[1:3]))))
 
 
 # ---------- Ask's Map mode (AskMapMode / AskMap): the answer's places on the app's own map ----------
@@ -531,7 +534,7 @@ def ticket(n, c, cu, sub, t, d, mo, note, first, soon):
                 '<span class="mo">%s</span>%s</div>') % (hue, d, mo, d, mo, B.SPARK)
         act = '<span class="tk-a">%s%s</span>' % ('Give it the first recco' if first else 'Give it a recco', ONWARD)
         # Save, on the body's top corner level with the name (T2): the app's WantToggle, 20pt in ink, a 44pt target.
-        corner = '<span class="tk-w" aria-label="Save to Want to try">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
+        corner = '<span class="tk-w" aria-hidden="true">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
     return ('<a class="tk%s" href="#get"><div class="tk-b" style="background:%s"><div class="tk-m"><div class="tk-h"><span class="mw">%s</span>'
             '<div class="t"><div class="tk-n">%s</div><div class="cap">%s · %s</div></div>%s</div>%s%s</div>%s</div></a>') % (
         ' soon' if soon else '', ground, B.mk('lm-' + c, '', 'color:%s' % hue), E(n), E(' · '.join(x for x in (cu, sub) if x)), B.price(t),
@@ -553,12 +556,13 @@ def heading_block():
         # A phrase never breaks inside "Heading to" (Small patterns › Highlight word, second use); the CSS balances
         # two lines so no word sits alone.
         title = 'Heading to %s<span class="hlw">%s</span>?' % ('the ' if m['the'] else '', E(m['short']))
-        pics = ''.join('<img src="%s" alt="">' % img(u) for u in m['pics'])
-        cards += ('<a class="hcard" href="#get"><span class="hp">%s</span><span class="hx" aria-hidden="true">%s</span>'
+        pics = ''.join('<img src="%s" alt="" loading="lazy" decoding="async">' % img(u) for u in m['pics'])
+        # No X: it's Not for me, which needs an account ("not shown signed out", Events › Heading to).
+        cards += ('<a class="hcard" href="#get"><span class="hp">%s</span>'
                   '<span class="ht">%s</span><span class="hc k-%s">%s<span>%s · eat and drink near %s</span></span></a>') % (
-            pics, B.CLOSE, title, m['kind'] if m['kind'] in KIND else 'on', B.mk(KIND.get(m['kind'], 'lm-on')), when, E(m['near']))
+            pics, title, m['kind'] if m['kind'] in KIND else 'on', B.mk(KIND.get(m['kind'], 'lm-on')), when, E(m['near']))
     return ('<div class="hto"><div class="ht-h"><div class="sh">%s<h3 class="h3">On this week</h3></div>'
-            '<p class="sh-l">Heading to a big game or a gig? Where the foodies eat nearby, and you can decide together.</p></div>'
+            '<p class="sh-l">Heading to a big game or a gig? See where the foodies eat nearby, then decide together.</p></div>'
             '<div class="hrail" data-io>%s</div></div>') % (B.mk('lm-on'), cards)
 
 
@@ -672,13 +676,15 @@ def whereto_block():
         B.price(rv['v']['price_tier'] if rv else 2), E(rv['drive']) if rv else '9 min drive', peek('peek s'),
         B.mk('rx-fine-s', 'wo'), B.mk('rx-fine-s', 'wo'), B.mk('rx-fine-s', 'wo'), watch_before(rv) if rv else '')
     return ('<div class="wt" data-io><div class="wt-t rv">'
-            '<div class="wt-hd"><span class="wt-face">%s</span>'
+            '<div class="wt-hd"><span class="wt-face" data-loop>%s</span>'
             '<h2 class="h2">Out together and can’t decide?</h2></div>'
             '<p class="lede">Start a Where to? and pass one phone round. Everyone drops a pick or two in secret, makes a few quick calls, and reccos settles it.</p>'
             '<ul class="ask-n"><li>%s<span>Two to six of you, on one phone.</span></li><li>%s<span>Picks stay hidden. Nobody can tell whose is whose.</span></li>'
             '<li>%s<span>Nobody’s last beats somebody’s first.</span></li></ul></div>'
             '<div class="wt-p" data-loop>%s</div></div>') % (
-        crowd(), pfaces('JS'), peek('peek li'), B.mk('rx-loved', '', 'color:var(--red)'), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal)))
+        crowd(), pfaces('JS'), peek('peek li'), B.mk('rx-loved', '', 'color:var(--red)'), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal), label=(
+        'Where to? on one phone: it’s passed to Julie, who makes a blind call between %s and %s; then the reveal: tonight it’s %s, '
+        'Julie’s pick.') % (r1['v']['name'], r2['v']['name'], rv['v']['name'] if rv else 'Straight Outta Naples')))
 
 
 def place_videos(P):

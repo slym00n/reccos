@@ -26,6 +26,14 @@ CONTENT = json.loads(rd('content.json'))
 SUB = [p + 'Z' for p in LET.split('Z') if p.strip()]
 RE, OS = ''.join(SUB[:3]), ''.join(SUB[3:])
 
+# Where Get the app goes (Simon, 11 Dec): reccos isn't on the App Store yet, so every way into the app goes to the invite
+# page, which walks people through installing it with Apple's TestFlight. The hero's QR code encodes the same address
+# (qr.svg: segno, error correction H, so the eyes over its middle don't stop it scanning).
+JOIN = 'https://getreccos.com/join/'
+# The one-minute walkthrough "See how it works" opens: none yet, so the button and its player stay off the page (a button
+# that opens a placeholder is a dead end). Set content.json's "film" to its address to bring them back.
+FILM = CONTENT.get('film')
+
 # Where an image is served from. The site uses its own img/ folder; a design-canvas build swaps these.
 OUT = {'asset': None, 'avatar': None}
 def blob(k): return OUT['asset'](k)
@@ -99,8 +107,10 @@ NB = '\u2011'
 MUTE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ECEBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="#ECEBFF"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'
 OUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ECEBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
 
-def phone(inner, cls=''):
-    return '<div class="phone %s"><div class="clip">%s</div></div>' % (cls, inner)
+def phone(inner, cls='', label=None):
+    # A phone that shows a demo is one picture to a screen reader, named by what it shows; its mock screens aren't read.
+    a = (' role="img" aria-label="%s"' % e(label)) if label else ''
+    return '<div class="phone %s"%s><div class="clip">%s</div></div>' % (cls, a, inner)
 
 def qr_svg(): return QR
 
@@ -204,8 +214,8 @@ def header():
     return ('<header class="hd"><div class="w">'
             '<a class="brand" href="#top" aria-label="reccos, back to the top">%s</a>'
             '<nav class="nav" aria-label="On this page"><a href="#discover">Discover reccos</a><a href="#mine">My reccos</a><span class="nav-sep" aria-hidden="true"></span><a href="#creators">For creators</a><a href="#faq">Q&amp;A</a></nav>'
-            '<a class="gta" href="#get"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
-            '</div></header>') % (wm(label='reccos'), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
+            '<a class="gta" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
+            '</div></header>') % (wm(label='reccos'), JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
 
 def crew_label():
     hs = ['@' + c[0] for c in CREW]
@@ -226,7 +236,7 @@ def hero():
     av = '<span class="av" style="background:%s;color:%s">J</span>' % (TINT[0], ACC[0])
     return ('<section class="hero w" id="top">'
             '<div class="hcopy">'
-            '<div class="chat" data-loop aria-label="A group chat: where should we eat tonight? Sixteen minutes later: anyone?">'
+            '<div class="chat" data-loop role="img" aria-label="A group chat: where should we eat tonight? Sixteen minutes later: anyone?">'
             '<div class="msg m0"><span class="av ghost"></span><div class="mcol"><span class="who"><b>Julie</b> · 6:42 pm</span><span class="bub t1">where should we eat tonight?</span></div></div>'
             '<div class="stamp st1">6:58 pm</div>'
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
@@ -234,15 +244,19 @@ def hero():
             '<h1 class="h1">Stop scrolling for somewhere to eat.</h1>'
             '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place</span>: scored, on a map and searchable, with the video a tap away.</p>'
             '<div class="get" id="get">'
-            '<div class="get-l"><a class="badge" href="#" aria-label="Download reccos on the App Store"><small>Download on the</small><span>App Store</span></a>'
-            '<p class="ionly">reccos is iPhone only for now.</p>'
-            '<button class="filmbtn" type="button" data-film><span class="pl">%s</span><b>See how it works</b><i>1 min</i></button></div>'
-            '<div class="qr"><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos</b><span>Point your iPhone camera here.</span></div></div>'
+            # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
+            # badge can't be used before reccos is on the App Store), with one honest line on how it installs today.
+            '<div class="get-l"><a class="gta gbig" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
+            '<p class="jnote">Free on iPhone, through Apple’s TestFlight app.</p>'
+            '<p class="ionly">reccos is iPhone only for now.</p>%s</div>'
+            '<div class="qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos</b><span>Point your iPhone camera here.</span></div></div>'
             '</div>'
-            '<ul class="facts"><li>Free on iPhone</li><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
+            '<ul class="facts"><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
             '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing in reccos as their scored lists: %s">%s%s</div>'
-            '</section>') % (av, 'over a thousand places' if FACTS['places'] >= 1000 else 'hundreds of places', PLAY, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
+            '</section>') % (av, 'over a thousand places' if FACTS['places'] >= 1000 else 'hundreds of places', JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
+                             ('<button class="filmbtn" type="button" data-film><span class="pl">%s</span><b>See how it works</b><i>1 min</i></button>' % PLAY) if FILM else '',
+                             qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
 
 def ctabs(items):
     out = '<div class="ctabs" role="presentation">'
@@ -362,7 +376,7 @@ def mine():
             '<h2 class="h2">Your places, in your order.</h2>'
             '<p class="lede">Been somewhere? Give it a recco, settle it in a couple of head\u2011to\u2011heads, and your list sorts itself. Then you’ve always got an answer when someone asks.</p></div>'
             '<div class="pin"><div class="bars" role="group" aria-label="Steps">%s</div><div class="chs">%s</div>'
-            '<div class="pinside" data-loop>%s</div></div>%s%s</section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3)), payoff(), V2.whereto_block())
+            '<div class="pinside" data-loop>%s</div></div>%s%s</section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3), label='The recco stack over Tori no Keiji’s page: How was it? Loved it. A quick head-to-head with Ikkoryu Fukuoka Ramen. Then Tori no Keiji lands at number 1 of Simon’s 6 restaurants, at 9.6.'), payoff(), V2.whereto_block())
 
 def payoff():
     av = lambda c, t: '<span class="av" style="background:%s;color:%s">%s</span>' % (TINT[c], ACC[c], t)
@@ -371,7 +385,7 @@ def payoff():
             '<div class="pay-t"><span class="pay-k">So next time the group chat asks,</span>'
             '<span class="pay-h">check my <span class="hl">reccos</span>.</span>'
             '<p class="lede">One link with your best places, sorted by you, for anyone to open. No app needed to look.</p></div>'
-            '<div class="thread" aria-label="The group chat again. Simon sends a link to simon’s reccos and says check my reccos. Julie: ok Tori no Keiji it is. Shayla: booked for 7:30.">'
+            '<div class="thread" role="img" aria-label="The group chat again. Simon sends a link to simon’s reccos and says check my reccos. Julie: ok Tori no Keiji it is. Shayla: booked for 7:30.">'
             '<div class="msg q on" data-t="0"><span class="av ghost"></span><div class="mcol"><span class="who"><b>Julie</b> · 6:42 pm</span><span class="bub t1">where should we eat tonight?</span></div></div>'
             '<div class="msg q on" data-t="80">%s<span class="bub t2">anyone?</span></div>'
             '<div class="typing me" data-t="500" data-u="1250"><span class="dots"><i></i><i></i><i></i></span></div>'
@@ -414,9 +428,9 @@ def faq():
 def closing():
     return ('<section class="end w rv"><div><div class="lock" role="img" aria-label="make your own reccos"><span class="lw" aria-hidden="true">make your own</span><wbr>%s</div>'
             '<p>Discover where Melbourne’s foodies eat, then recco your own.</p></div>'
-            '<a class="tix" href="#get" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
+            '<a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
             '</section>'
-            '<footer class="ft"><div class="w"><span class="ft-l"><a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), ARROW)
+            '<footer class="ft"><div class="w"><span class="ft-l"><a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), JOIN, ARROW)
 
 def overlays():
     eyes = ''
@@ -427,8 +441,10 @@ def overlays():
         eyes += '<ellipse cx="%.1f" cy="150" rx="108" ry="150" mask="url(#lch%d)"/>' % (cx, k)
     launch = ('<div class="launch" aria-hidden="true"><svg viewBox="0 -2 1116.65 304"><defs>%s</defs><g fill="#ECEBFF">'
               '<path class="lre" d="%s" fill-rule="evenodd"/><path class="los" d="%s" fill-rule="evenodd"/><g class="eyes">%s</g></g></svg></div>') % (masks, RE, OS, eyes)
+    # The walkthrough's player, only once there's a film to play (FILM): it plays in the player's own frame, with sound.
     film = ('<div class="film" role="dialog" aria-modal="true" aria-label="How reccos works"><div class="film-bg"></div>'
-            '<div class="film-p"><div class="pv">%s<span>The one-minute walkthrough plays here, with sound.</span></div><button class="film-x" type="button" aria-label="Close the walkthrough">%s</button></div></div>') % (wm(label='reccos', live=False), CLOSE)
+            '<div class="film-p"><div class="pv"><video src="%s" controls playsinline preload="none" style="width:100%%;height:100%%;object-fit:contain;background:#0B0C1E"></video></div>'
+            '<button class="film-x" type="button" aria-label="Close the walkthrough">%s</button></div></div>') % (e(FILM), CLOSE) if FILM else ''
     return launch + film
 
 def css():
@@ -502,8 +518,8 @@ def build_site():
         json.dump(shown(), f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write('\n')
     import docs, shutil
-    # Before the App Store launch, the four pages' Get the app goes to the invite page too (Simon, 11 Dec).
-    updated = docs.build_all(sys.modules[__name__], ROOT, get='/join/')
+    # Their header's Get the app goes where the landing page's does: straight to the invite page.
+    updated = docs.build_all(sys.modules[__name__], ROOT, get=JOIN)
     # The site carries its own icons, so it works the same here and at the root of its own domain.
     for f in ('favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'):
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(ROOT, 'site', f))

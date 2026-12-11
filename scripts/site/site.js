@@ -98,6 +98,19 @@ class Component extends DCLogic {
       t.scrollIntoView({ behavior: this.rm ? 'auto' : 'smooth', block: 'start' });
     }));
     if (this.cv) return;
+    // One Get the app on screen at a time (Web profile: "there's only ever one"): the header's pill steps out while the
+    // hero's own is in view (once that has landed) and while the closing ticket is, and comes back in between.
+    const pill = this.$('.hd .gta'), big = this.$('.hero .gbig'), tix = this.$('.end .tix');
+    if (pill && (big || tix)) {
+      let landed = !big, vBig = false, vTix = false;
+      const set = () => pill.classList.toggle('away', (landed && vBig) || vTix);
+      this.heroGet = () => { landed = true; set(); };
+      const po = this.io((es) => es.forEach((en) => {
+        if (en.target === big) vBig = en.isIntersecting; else vTix = en.isIntersecting;
+        set();
+      }), { rootMargin: '-72px 0px 0px 0px' });
+      if (po) { if (big) po.observe(big); if (tix) po.observe(tix); }
+    }
     const links = this.$$('.nav a');
     const map = new Map();
     links.forEach((a) => { const s = root.querySelector(a.getAttribute('href')); if (s) map.set(s, a); });
@@ -147,7 +160,8 @@ class Component extends DCLogic {
     seq.forEach(([s, t]) => {
       const e = h.querySelector(s);
       if (!e) return;
-      if (this.rm) e.classList.add('on'); else this.later(() => e.classList.add('on'), d + 180 + t);
+      const land = () => { e.classList.add('on'); if (s === '.get' && this.heroGet) this.heroGet(); };
+      if (this.rm) land(); else this.later(land, d + 180 + t);
     });
     if (this.rm) return;
     // The group chat repeats: it holds, fades out, then asks again, bubble by bubble.
@@ -418,7 +432,8 @@ class Component extends DCLogic {
     const box = g.querySelector('.spin'), ol = g.querySelector('.reel ol'), lands = this.$$('.land', g), btn = g.querySelector('.spinb');
     if (!box || !ol || !lands.length) return;
     const items = this.$$('li', ol);
-    let at = -1, busy = false;
+    // The Guide's #1 rests landed until the first spin, which moves on to the next (so a spin always changes the pick).
+    let at = lands.findIndex((l) => l.classList.contains('on')), busy = false;
     const land = (i) => { lands.forEach((l, k) => l.classList.toggle('on', k === i)); };
     if (this.rm) { land(0); return; }
     const go = () => {
@@ -678,6 +693,8 @@ class Component extends DCLogic {
     const close = () => {
       if (!f.classList.contains('open')) return;
       f.classList.remove('show');
+      const v = f.querySelector('video');
+      if (v) v.pause();
       const back = () => { f.classList.remove('open'); p.style.transform = ''; p.style.opacity = ''; p.style.transition = ''; };
       if (this.rm || !from) back();
       else {
