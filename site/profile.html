@@ -54,12 +54,14 @@
   .off1 { opacity: .4 } .off2 { opacity: .2 }
   .tabs { display: flex; margin-top: 32px; border-bottom: 1px solid var(--n800); }
   .tab { flex: 1; background: none; border: 0; color: var(--faint); font: inherit; font-size: 12px; font-weight: 600; padding: 8px 0 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
-  .tab .mk { height: 30px; opacity: .5; position: relative; }
-  .tab .mk svg { height: 30px; width: auto; }
+  .tab .mk { height: 30px; position: relative; }
+  .tab .mk svg { height: 30px; width: auto; opacity: .5; }
   .tab[aria-selected=true] { color: var(--ink); }
-  .tab[aria-selected=true] .mk { opacity: 1; }
+  .tab[aria-selected=true] .mk svg { opacity: 1; }
   .tab[aria-selected=true]::after { content: ""; position: absolute; bottom: -1px; width: 28px; height: 3px; border-radius: 2px; background: var(--hue); }
   .count { position: absolute; top: -4px; right: -14px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hue); color: var(--n950); font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
+  /* Only the picked tab's count keeps its colour (as the app, 12 Dec). */
+  .tab:not([aria-selected=true]) .count { background: var(--n800); color: var(--muted); }
   .row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--n800); }
   .rank { width: 30px; text-align: center; color: var(--faint); font-weight: 300; font-size: 26px; font-variant-numeric: tabular-nums; flex: none; }
   .row .grow { flex: 1; min-width: 0; }
@@ -472,7 +474,7 @@ async function main() {
     const list = by[cat];
     const c = CATS.find((x) => x[0] === cat);
     const tabs = `<div class="tabs" role="tablist">${CATS.map(([k, label, , hue]) => `<button class="tab" role="tab" aria-selected="${k === cat}" style="--hue:${hue}" data-k="${k}"><span class="mk">${mark(k, hue, 30)}${by[k].length ? `<span class="count">${by[k].length}</span>` : ''}</span>${label}</button>`).join('')}</div>`;
-    const rows = list.length ? list.map((r, i) => `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}"><div class="rank">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`).join('') : `<div class="empty">No ${c[1].toLowerCase()} yet.</div>`;
+    const rows = list.length ? list.map((r, i) => `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}"><div class="rank" style="color:${c[3]}">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`).join('') : `<div class="empty">No ${c[1].toLowerCase()} yet.</div>`;
     const ws = wants.filter((w) => w.venue.category === cat);
     const wantHtml = ws.length ? `<h2>${mark('want', 'var(--ink)', 20)} Want to try</h2><div class="tiles">${ws.map((w) => `<div class="tile" data-v="${w.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(w.venue.name)}, on ${first}’s Want to try"><div class="ph">${pic(w.venue)}</div><div class="name" style="margin-top:8px">${esc(w.venue.name)}</div><div class="sub">${esc(w.venue.suburb)} · ${price(tierOf(w.venue))}</div></div>`).join('')}</div>` : '';
     const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></div></div>`;
