@@ -34,8 +34,8 @@
  "cards": [
   {
    "creator": "eatwithkevin",
-   "followers": "36k",
-   "reviews": 301,
+   "followers": "36.1k",
+   "reviews": 302,
    "top": [
     [
      "Backstreet Burgers",
@@ -53,7 +53,7 @@
   },
   {
    "creator": "eatwithhendri",
-   "followers": "48.1k",
+   "followers": "48.2k",
    "reviews": 147,
    "top": [
     [
@@ -73,7 +73,7 @@
   {
    "creator": "melbfoodieee",
    "followers": "374.1k",
-   "reviews": 185,
+   "reviews": 186,
    "top": [
     [
      "Hua Lu",
@@ -111,7 +111,7 @@
   {
    "creator": "forksake",
    "followers": "7.4k",
-   "reviews": 78,
+   "reviews": 79,
    "top": [
     [
      "Marmelo",
@@ -129,7 +129,7 @@
   },
   {
    "creator": "girlaboutmelb",
-   "followers": "46.2k",
+   "followers": "46.1k",
    "reviews": 125,
    "top": [
     [
@@ -148,9 +148,9 @@
   }
  ],
  "facts": {
-  "foodies": 28,
-  "places": 1321,
-  "reviews": 2402
+  "foodies": 29,
+  "places": 1434,
+  "reviews": 2626
  },
  "just_opened": {
   "rail": [
@@ -158,6 +158,12 @@
     "date": "1 Dec",
     "first_recco": false,
     "name": "Bakatori",
+    "opens": false
+   },
+   {
+    "date": "10 Dec",
+    "first_recco": false,
+    "name": "Doorman Coffee",
     "opens": false
    },
    {
@@ -170,12 +176,6 @@
     "date": "1 Dec",
     "first_recco": false,
     "name": "Ultramarinos",
-    "opens": false
-   },
-   {
-    "date": "24 Nov",
-    "first_recco": false,
-    "name": "Wishbone",
     "opens": false
    },
    {
@@ -196,7 +196,7 @@
  "sort": [
   {
    "creator": "eatwithkevin",
-   "followers": "36k",
+   "followers": "36.1k",
    "rows": [
     [
      "Backstreet Burgers",
@@ -216,7 +216,7 @@
     ],
     [
      "Pockets",
-     "9.9"
+     "10.0"
     ]
    ]
   },
@@ -248,7 +248,7 @@
   },
   {
    "creator": "brosonbites",
-   "followers": "18.6k",
+   "followers": "18.7k",
    "rows": [
     [
      "A1 Bakery",
