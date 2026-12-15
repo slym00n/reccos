@@ -31,7 +31,7 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .lockup { display: flex; align-items: flex-end; gap: .2em; font-weight: 100; font-size: clamp(40px, 9vw, 64px); line-height: 1; letter-spacing: -1px; }
   .lockup svg { height: 1.12em; width: auto; margin-bottom: -.13em; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; background: var(--red); color: var(--n950); font-weight: 600; font-size: 15px; padding: 8px 16px 8px 8px; border-radius: 999px; border: 0; cursor: pointer; white-space: nowrap; }
+  .pill { font-family: inherit; display: inline-flex; align-items: center; gap: 8px; background: var(--red); color: var(--n950); font-weight: 600; font-size: 15px; padding: 8px 16px 8px 8px; border-radius: 999px; border: 0; cursor: pointer; white-space: nowrap; }
   .pill .chip { width: 30px; height: 30px; border-radius: 50%; background: #F4F0E6; display: grid; place-items: center; }
   .who { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
   .av { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-weight: 700; font-size: 24px; flex: none; overflow: hidden; }
@@ -65,8 +65,38 @@
   .row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--n800); }
   .rank { width: 30px; text-align: center; color: var(--faint); font-weight: 300; font-size: 26px; font-variant-numeric: tabular-nums; flex: none; }
   .row .grow { flex: 1; min-width: 0; }
+  /* A creator's list (Simon, 15 Dec: creators don't score): what they had leads, newest first, with no rank and no
+     number. The photo opens their TikTok of it; the words open the place. As the app's CreatorRow. */
+  .crow { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--n800); }
+  .dish { position: relative; flex: none; width: 57px; height: 76px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; transition: transform .22s cubic-bezier(.2,.9,.3,1); }
+  .dish img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dish .play { position: absolute; left: 5px; bottom: 5px; width: 20px; height: 20px; border-radius: 50%; background: rgba(11,12,30,.72); display: grid; place-items: center; }
+  a.dish:active { transform: scale(.94); }
+  a.dish:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .crow .grow { flex: 1; min-width: 0; min-height: 76px; display: flex; flex-direction: column; justify-content: center; }
+  .crow .grow:hover .name { color: #fff; }
+  .crow .had { font-size: 15px; line-height: 20px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crow .sub { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .made { color: var(--muted); font-size: 13px; line-height: 18px; margin: 14px 0 0; }
+  .made button { color: var(--ink); font: inherit; font-weight: 600; white-space: nowrap; background: none; border: 0; cursor: pointer; padding: 13px 0; margin: -13px 0; }
+  .made button:active { opacity: .6; }
+  .made button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+  /* Their top 10, once they've claimed their page and picked one. */
+  .top10 { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 12px -20px 0; padding: 0 20px; }
+  .top10::-webkit-scrollbar { display: none; }
+  .t10 { position: relative; flex: 0 0 126px; height: 168px; border-radius: 22px; overflow: hidden; }
+  .t10 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .t10::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(11,12,30,0) 8%, rgba(11,12,30,.6) 50%, rgba(11,12,30,.92)); } /* the app's shade */
+  .t10 .cap { position: absolute; left: 11px; right: 8px; bottom: 11px; z-index: 1; }
+  .t10 .n { font-weight: 300; font-size: 40px; line-height: 40px; letter-spacing: -1.2px; font-variant-numeric: tabular-nums; }
+  /* Two lines' room always, so the numbers line up along the rail. */
+  .t10 .cap .name { margin-top: 2px; min-height: 36px; font-size: 15px; line-height: 18px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  @media (prefers-reduced-motion: reduce) { .dish { transition: none; } a.dish:active { transform: none; } }
+  /* Wide enough for all ten at once: a rail with no scroll bar hides the last of them from a mouse. */
+  @media (min-width: 900px) { .top10 { display: grid; grid-template-columns: repeat(5, 1fr); margin: 12px 0 0; padding: 0; overflow: visible; } .t10 { height: auto; aspect-ratio: 4 / 3; } }
   .num { font-weight: 500; font-size: 19px; font-variant-numeric: tabular-nums; }
-  .loved { color: var(--redt) } .fine { color: var(--gold) } .disliked { color: var(--slate) }
+   .loved { color: var(--redt) } .num.loved { color: var(--red) } /* the house red from 17px up, on the page (15 Dec) */
+  .fine { color: var(--gold) } .disliked { color: var(--slate) }
   h2 { font-size: 22px; line-height: 28px; letter-spacing: -.5px; margin: 40px 0 10px; display: flex; align-items: center; gap: 8px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
   .tile .ph { aspect-ratio: 1.3; border-radius: 18px; overflow: hidden; position: relative; }
@@ -213,6 +243,7 @@
 <body>
 <div class="wrap" id="app"><div class="center"><div class="note">Loading…</div></div></div>
 <dialog id="get"><button class="x" aria-label="Close" onclick="shut(this.closest('dialog'))"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#A6A8C8" stroke-width="2" stroke-linecap="round"/></svg></button><h3 style="margin:0 48px 6px 0">reccos is in testing</h3><p class="note" id="getline">It’s on iPhone for now, through Apple’s TestFlight app.</p><div id="openline" style="display:none"><div class="ask">Already have reccos?</div><a id="openapp" class="act light" href="#">Open in the app</a><p class="note">We’ll know who sent you.</p></div><div class="ask">New to reccos?</div><a id="joinlink" class="act" href="https://testflight.apple.com/join/uKRSKRaE">Join the test</a><p class="note">With Apple’s TestFlight app, on your iPhone.</p><p class="note" id="wholine" style="display:none;margin-top:10px">When reccos asks who sent you, type <b id="whoname"></b>.</p></dialog>
+<dialog id="isyou" aria-labelledby="isyou-t"><button class="x" aria-label="Close" onclick="shut(this.closest('dialog'))"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#A6A8C8" stroke-width="2" stroke-linecap="round"/></svg></button><h3 id="isyou-t" style="margin:0 48px 6px 0">Is this you?</h3><p class="note" style="margin:0 0 18px">Email us from the address on your TikTok and we’ll send your private link. Then this page is yours to run, or we can take it down.</p><a id="isyou-mail" class="act light" href="mailto:hi@getreccos.com">Email reccos</a></dialog>
 <dialog id="place" aria-labelledby="pl-name"></dialog>
 <script>
 const SUPABASE_URL = 'https://hlwwmqttvnimvvfjofrh.supabase.co';
@@ -371,7 +402,8 @@ function placeHtml(v, r, first, page) {
   const credit = (v.venue_photos || []).sort((a, b) => a.sort - b.sort)[0];
   // Price only once reccos is sure of it (the app's PriceAfter); nothing left dangling when a part is missing.
   const meta = [esc(v.cuisine || ''), esc(v.suburb || ''), v.price_known === false || !v.price_tier ? '' : price(tierOf(v))].filter(Boolean).join(' · ');
-  const chip = !r && page ? ''
+  // A creator's own recco carries no score (they don't give any until they've claimed and scored it themselves).
+  const chip = (!r && page) || (r && !r.scored) ? ''
     : r
     ? `<div class="glass sc" role="img" aria-label="${esc(first)}: ${RX[r.reaction][0]}, ${fmt(r.score)}">${mark(r.reaction, RX[r.reaction][1], 14)}${fmt(r.score)}<span class="by">${esc(first)}</span></div>`
     : `<div class="glass sc" role="img" aria-label="On ${esc(first)}’s Want to try">${mark('want', 'var(--ink)', 15)}<span class="by">${esc(first)} wants to try</span></div>`;
@@ -422,22 +454,39 @@ async function main() {
   if (pid) return placePage(app, pid);
   const name = username();
   if (!name) { app.innerHTML = `<div class="center"><div><div class="lockup" style="justify-content:center">${wordmark()}</div><p class="note">Recco where you eat and drink in Melbourne, then share one link.</p><p class="note site-links"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a> · <a href="/support/">Help</a></p></div></div>`; return; }
-  const [p] = await q(`profiles?select=id,username,display_name,instagram,tiktok,tint,avatar_path,is_creator,creator_verified_at,creator_focus&username=eq.${encodeURIComponent(name.toLowerCase())}`);
+  const [p] = await q(`profiles?select=id,username,display_name,instagram,tiktok,tint,avatar_path,is_creator,claimed_at,creator_focus&username=eq.${encodeURIComponent(name.toLowerCase())}`);
   if (!p) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find @${esc(name)}</h2><p class="note">The username may have changed.</p></div></div>`; return; }
   const V = 'venue:venues(id,name,category,suburb,price_tier,splurge,price_known,cuisine,address,address_note,postcode,locality,hours,phone,instagram,website,booking_url,lat,lng,google_place_id,status,status_label,venue_photos(storage_path,sort,credit,credit_required),venue_locations(count))';
   const [reccos, wants] = await Promise.all([
-    q(`reccos?select=venue_id,category,reaction,score,dish,${V}&user_id=eq.${p.id}&order=score.desc`),
+    q(`reccos?select=venue_id,category,reaction,score,scored,dish,created_at,${V}&user_id=eq.${p.id}&order=score.desc`),
     q(`want_to_try?select=venue_id,created_at,${V}&user_id=eq.${p.id}&order=created_at.desc`),
   ]);
+  // A creator's page (15 Dec): their own photos of what they had, their videos and their top 10. Each is an extra: the
+  // page still shows without it.
+  const [dishes, videos, top10] = p.is_creator ? await Promise.all([
+    q(`rpc/dish_photos?p_user=${p.id}`).catch(() => []),
+    q(`creator_videos?select=venue_id,video_id,posted_at,preview_at&user_id=eq.${p.id}&order=posted_at.desc.nullslast,video_id`).catch(() => []),
+    q(`creator_top?select=venue_id&user_id=eq.${p.id}&order=position`).catch(() => []),
+  ]) : [[], [], []];
+  const had = new Map(dishes.map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]));
+  // Their video of each place: the newest about it alone, else the newest that has it (the app's useVideosBy). When
+  // they were last there comes from one about it alone; a roundup isn't a visit to each.
+  const names = new Map(); videos.forEach((x) => names.set(x.video_id, (names.get(x.video_id) || 0) + 1));
+  const clip = new Map();
+  videos.forEach((x) => { const alone = names.get(x.video_id) === 1; const at = clip.get(x.venue_id); if (at && (at.visit || !alone)) return; clip.set(x.venue_id, { id: x.video_id, at: x.preview_at ? Math.floor(Date.parse(x.preview_at) / 1000) : null, visit: alone ? x.posted_at : null }); });
+  const when = (r) => Math.max(Date.parse(r.created_at), Date.parse((clip.get(r.venue_id) || {}).visit || 0) || 0);
+  if (p.is_creator) reccos.sort((a, b) => when(b) - when(a));
   // Whose reccos: a person's first name; a creator's one-word name, or their handle when the name is longer.
   const words = (p.display_name || '').trim().split(/\s+/).filter(Boolean);
   const first = p.is_creator ? (words.length === 1 ? words[0] : p.username) : (words[0] || p.username);
+  const word = p.is_creator && words.length === 1 ? words[0] : first; // their name as they write it, inside a sentence
   const lockSize = `clamp(28px, ${Math.min(12, 175 / (first.length + 10)).toFixed(1)}vw, 64px)`; // the reccos wordmark is about 4.1em wide
   const avatar = p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="">` : esc(first[0].toUpperCase());
   document.title = `${first}’s reccos`;
   document.getElementById('getline').textContent = `${first} invited you.`;
   // Opening the app from here before onboarding counts as an invite: the app remembers who sent you.
   document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}`;
+  document.getElementById('isyou-mail').href = `mailto:hi@getreccos.com?subject=${encodeURIComponent(`This is me: @${p.username}`)}`;
   document.getElementById('openline').style.display = '';
   // Join goes through the invite page (join/, 1 Dec), which notes the visit so onboarding fills in who sent you.
   document.getElementById('joinlink').href = `/join/?from=${encodeURIComponent(p.username)}`;
@@ -462,23 +511,34 @@ async function main() {
       body: JSON.stringify({ p_from: sharer, p_profile: p.username, p_view: true }) }).catch(() => {});
   }
   const by = Object.fromEntries(CATS.map(([k]) => [k, reccos.filter((r) => r.category === k)]));
-  const ones = CATS.map(([k]) => by[k][0]).filter(Boolean);
+  const ones = p.is_creator ? [] : CATS.map(([k]) => by[k][0]).filter(Boolean);
   let cat = (CATS.find(([k]) => by[k].length) || CATS[0])[0];
   const head = `<header><div class="lockup" style="font-size:${lockSize}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</div>
     <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></header>
     <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}</div>
-    <div><div class="handle">@${esc(p.username)} ${p.creator_verified_at ? mark('verified', 'var(--verified)', 15) : ''}</div>
-    <div class="meta">${reccos.length} ${reccos.length === 1 ? 'recco' : 'reccos'}${p.creator_focus ? ' · ' + esc(p.creator_focus) : ''}${p.instagram ? ` · <a href="https://www.instagram.com/${esc(p.instagram)}/">IG @${esc(p.instagram)}</a>` : ''}${p.tiktok ? ` · <a href="https://www.tiktok.com/@${esc(p.tiktok)}">TikTok @${esc(p.tiktok)}</a>` : ''}</div></div></div>`;
+    <div><div class="handle">@${esc(p.username)} ${p.claimed_at ? mark('verified', 'var(--verified)', 15) : ''}</div>
+    <div class="meta">${reccos.length} ${reccos.length === 1 ? 'recco' : 'reccos'}${p.creator_focus ? ' · ' + esc(p.creator_focus) : ''}${p.instagram ? ` · <a href="https://www.instagram.com/${esc(p.instagram)}/">IG @${esc(p.instagram)}</a>` : ''}${p.tiktok ? ` · <a href="https://www.tiktok.com/@${esc(p.tiktok)}">TikTok @${esc(p.tiktok)}</a>` : ''}</div></div></div>
+    ${p.is_creator && !p.claimed_at ? `<p class="made">Put together by reccos from ${esc(word)}’s TikToks. <button type="button" onclick="openSheet(document.getElementById('isyou'))">Is this you?</button></p>` : ''}`;
+  // What they had there: their own photo of it, else the place's, else a still of their video, else the kind of place.
+  const dishPic = (v) => { const c = CATS.find((x) => x[0] === v.category), k = clip.get(v.id); const url = had.get(v.id) || photoOf(v) || (k && k.at ? `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}` : null);
+    return { ground: c[4], html: url ? `<img src="${esc(url)}" alt="" loading="lazy">` : mark(v.category, c[3], 30) }; };
+  const ago = (t) => { const d = new Date(t), n = new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), k = Math.round((day(n) - day(d)) / 864e5);
+    return k <= 0 ? 'today' : k < 7 ? `${k}d ago` : k < 63 ? `${Math.floor(k / 7)}w ago` : d.toLocaleDateString('en-AU', d.getFullYear() === n.getFullYear() ? { month: 'short' } : { month: 'short', year: 'numeric' }).replace('Sept', 'Sep'); };
+  const creatorRow = (r) => { const v = r.venue, k = clip.get(v.id), ph = dishPic(v), play = '<span class="play"><svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg></span>';
+    const photo = k && p.tiktok ? `<a class="dish" style="background:${ph.ground}" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(k.id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(word)}’s video of ${esc(v.name)} on TikTok">${ph.html}${play}</a>` : `<div class="dish" style="background:${ph.ground}">${ph.html}</div>`;
+    return `<div class="crow">${photo}<div class="grow" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="name">${esc(v.name)}</div>${r.dish ? `<div class="had">${esc(r.dish)}</div>` : ''}<div class="sub">${[esc(v.cuisine || ''), esc(v.suburb || ''), ago(when(r))].filter(Boolean).join(' · ')}</div></div>${r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
+  const topPlaces = top10.map((t) => reccos.find((r) => r.venue_id === t.venue_id)).filter(Boolean);
+  const topHtml = topPlaces.length ? `<h2 style="margin-top:28px">${esc(word)}’s top ${topPlaces.length}</h2><div class="top10">${topPlaces.map((r, i) => { const ph = dishPic(r.venue); return `<div class="t10" style="background:${ph.ground}" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}">${ph.html}<div class="cap"><div class="n">${i + 1}</div><div class="name">${esc(r.venue.name)}</div></div></div>`; }).join('')}</div>` : '';
   const onesHtml = ones.length ? `<div class="ones">${ones.map((r) => { const c = CATS.find((x) => x[0] === r.category); return `<div class="one" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}, ${first}’s number one, ${fmt(r.score)}"><div class="ph">${pic(r.venue)}<div class="badge">#1 ${mark(r.category, c[3], 16)}</div><div class="score ${r.reaction}">${fmt(r.score)}</div></div><div class="body"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)} · ${price(tierOf(r.venue))}</div></div></div>`; }).join('')}</div>` : '';
   function render() {
     const list = by[cat];
     const c = CATS.find((x) => x[0] === cat);
     const tabs = `<div class="tabs" role="tablist">${CATS.map(([k, label, , hue]) => `<button class="tab" role="tab" aria-selected="${k === cat}" style="--hue:${hue}" data-k="${k}"><span class="mk">${mark(k, hue, 30)}${by[k].length ? `<span class="count">${by[k].length}</span>` : ''}</span>${label}</button>`).join('')}</div>`;
-    const rows = list.length ? list.map((r, i) => `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}"><div class="rank" style="color:${c[3]}">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`).join('') : `<div class="empty">No ${c[1].toLowerCase()} yet.</div>`;
+    const rows = list.length ? p.is_creator ? list.map(creatorRow).join('') : list.map((r, i) => `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}"><div class="rank" style="color:${c[3]}">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`).join('') : `<div class="empty">No ${c[1].toLowerCase()} yet.</div>`;
     const ws = wants.filter((w) => w.venue.category === cat);
     const wantHtml = ws.length ? `<h2>${mark('want', 'var(--ink)', 20)} Want to try</h2><div class="tiles">${ws.map((w) => `<div class="tile" data-v="${w.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(w.venue.name)}, on ${first}’s Want to try"><div class="ph">${pic(w.venue)}</div><div class="name" style="margin-top:8px">${esc(w.venue.name)}</div><div class="sub">${esc(w.venue.suburb)} · ${price(tierOf(w.venue))}</div></div>`).join('')}</div>` : '';
     const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></div></div>`;
-    app.innerHTML = head + onesHtml + tabs + rows + wantHtml + closing;
+    app.innerHTML = head + topHtml + onesHtml + tabs + rows + wantHtml + closing;
     app.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { cat = b.dataset.k; render(); }));
     // Any number one, row or tile opens its place card.
     app.querySelectorAll('[data-v]').forEach((el) => {
@@ -503,18 +563,19 @@ async function placePage(app, pid) {
   const [v] = id ? await q(`venues?select=${V_COLS}&id=eq.${id}`) : [];
   if (!v) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find that place</h2><p class="note">It may have closed or moved on reccos.</p></div></div>`; return; }
   const [rows, sp] = await Promise.all([
-    q(`reccos?select=user_id,score,reaction,dish,profile:profiles(id,username,display_name,is_creator,creator_verified_at,avatar_path,tint,onboarded_at)&venue_id=eq.${v.id}&order=score.desc&limit=50`),
+    q(`reccos?select=user_id,score,scored,reaction,dish,profile:profiles(id,username,display_name,is_creator,claimed_at,avatar_path,tint,onboarded_at)&venue_id=eq.${v.id}&order=score.desc&limit=100`),
     okSharer ? q(`profiles?select=id,username,display_name&username=eq.${encodeURIComponent(okSharer)}`).then((x) => x[0] || null).catch(() => null) : Promise.resolve(null),
   ]);
-  // Only people who show on reccos (signed up, not hidden); creators first, then by score.
-  const who = rows.filter((r) => r.profile && r.profile.onboarded_at).sort((a, b) => (b.profile.is_creator - a.profile.is_creator) || (b.score - a.score));
+  // Only people who show on reccos (signed up, not hidden): those who scored it, best first, then the creators who've
+  // been, who don't score (15 Dec).
+  const who = rows.filter((r) => r.profile && r.profile.onboarded_at).sort((a, b) => (b.scored - a.scored) || (b.scored ? b.score - a.score : 0));
   const sw = sp ? ((sp.display_name || '').trim().split(/\s+/).filter(Boolean)[0] || sp.username) : null;
   const mine = sp ? rows.find((r) => r.user_id === sp.id) || null : null; // the sharer's own recco, on the photo
   const fromQ = sp ? `?from=${encodeURIComponent(sp.username)}` : '';
   const openHref = `reccos://place/${v.id}${fromQ}`;
   const joinHref = sp ? `/join/?from=${encodeURIComponent(sp.username)}` : GET_APP;
   const av = (p) => p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="">` : esc((p.display_name || p.username)[0].toUpperCase());
-  const whoHtml = who.length ? `<div class="whos"><div class="ask">Reccoed by</div>${who.slice(0, 6).map((r) => `<div class="wr"><div class="av" style="background:${TINTS[r.profile.tint % 6]};color:${ACCENTS[r.profile.tint % 6]}">${av(r.profile)}</div><div class="grow"><div class="handle">@${esc(r.profile.username)} ${r.profile.creator_verified_at ? mark('verified', 'var(--verified)', 14) : ''}</div>${r.dish ? `<div class="sub">${esc(r.dish)}</div>` : ''}</div><div class="num ${r.reaction}">${mark(r.reaction, RX[r.reaction][1], 13)} ${fmt(r.score)}</div></div>`).join('')}${who.length > 6 ? `<p class="note">and ${who.length - 6} more in the app</p>` : ''}</div>` : '';
+  const whoHtml = who.length ? `<div class="whos"><div class="ask">Reccoed by</div>${who.slice(0, 6).map((r) => `<div class="wr"><div class="av" style="background:${TINTS[r.profile.tint % 6]};color:${ACCENTS[r.profile.tint % 6]}">${av(r.profile)}</div><div class="grow"><div class="handle">@${esc(r.profile.username)} ${r.profile.claimed_at ? mark('verified', 'var(--verified)', 14) : ''}</div>${r.dish ? `<div class="sub">${esc(r.dish)}</div>` : ''}</div>${r.scored ? `<div class="num ${r.reaction}">${mark(r.reaction, RX[r.reaction][1], 13)} ${fmt(r.score)}</div>` : ''}</div>`).join('')}${who.length > 6 ? `<p class="note">and ${who.length - 6} more in the app</p>` : ''}</div>` : '';
   // The two ways in sit under the name, side by side like the app's Want to try / Been? row, so they show on the
   // first screen even in an in-app browser (WhatsApp's, 2:20pm).
   const top = `<div class="ctas"><a class="act light" href="${openHref}">Open in reccos</a><a class="act" href="${esc(joinHref)}">Join the test</a></div>
