@@ -81,19 +81,18 @@
   .made button { color: var(--ink); font: inherit; font-weight: 600; white-space: nowrap; background: none; border: 0; cursor: pointer; padding: 13px 0; margin: -13px 0; }
   .made button:active { opacity: .6; }
   .made button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
-  /* Their top 10, once they've claimed their page and picked one. */
-  .top10 { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 12px -20px 0; padding: 0 20px; }
-  .top10::-webkit-scrollbar { display: none; }
-  .t10 { position: relative; flex: 0 0 126px; height: 168px; border-radius: 22px; overflow: hidden; }
-  .t10 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .t10::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(11,12,30,0) 8%, rgba(11,12,30,.6) 50%, rgba(11,12,30,.92)); } /* the app's shade */
-  .t10 .cap { position: absolute; left: 11px; right: 8px; bottom: 11px; z-index: 1; }
-  .t10 .n { font-weight: 300; font-size: 40px; line-height: 40px; letter-spacing: -1.2px; font-variant-numeric: tabular-nums; }
-  /* Two lines' room always, so the numbers line up along the rail. */
-  .t10 .cap .name { margin-top: 2px; min-height: 36px; font-size: 15px; line-height: 18px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  /* Up to three places they've pinned, once they've claimed their page (Simon, 15 Dec, in place of a top 10): no ranks. */
+  h2.pinned { margin: 28px 0 12px; gap: 9px; }
+  h2.pinned svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+  .pins { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+  .pin { position: relative; height: 148px; border-radius: 22px; overflow: hidden; cursor: pointer; }
+  .pin img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pin::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(11,12,30,0) 30%, rgba(11,12,30,.66) 68%, rgba(11,12,30,.92)); } /* the app's shade */
+  .pin .name { position: absolute; left: 11px; right: 8px; bottom: 11px; z-index: 1; font-size: 15px; line-height: 18px; font-weight: 600; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  /* A long word ("Minamishima") takes all three names down together, rather than losing its end on a phone. */
+  .pins.long .name { font-size: 13px; line-height: 16px; overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: reduce) { .dish { transition: none; } a.dish:active { transform: none; } }
-  /* Wide enough for all ten at once: a rail with no scroll bar hides the last of them from a mouse. */
-  @media (min-width: 900px) { .top10 { display: grid; grid-template-columns: repeat(5, 1fr); margin: 12px 0 0; padding: 0; overflow: visible; } .t10 { height: auto; aspect-ratio: 4 / 3; } }
+  @media (min-width: 900px) { .pin { height: 240px; } .pin .name, .pins.long .name { left: 16px; bottom: 14px; font-size: 17px; line-height: 22px; } }
   .num { font-weight: 500; font-size: 19px; font-variant-numeric: tabular-nums; }
    .loved { color: var(--redt) } .num.loved { color: var(--red) } /* the house red from 17px up, on the page (15 Dec) */
   .fine { color: var(--gold) } .disliked { color: var(--slate) }
@@ -461,12 +460,12 @@ async function main() {
     q(`reccos?select=venue_id,category,reaction,score,scored,dish,created_at,${V}&user_id=eq.${p.id}&order=score.desc`),
     q(`want_to_try?select=venue_id,created_at,${V}&user_id=eq.${p.id}&order=created_at.desc`),
   ]);
-  // A creator's page (15 Dec): their own photos of what they had, their videos and their top 10. Each is an extra: the
+  // A creator's page (15 Dec): their own photos of what they had, their videos and their pins. Each is an extra: the
   // page still shows without it.
-  const [dishes, videos, top10] = p.is_creator ? await Promise.all([
+  const [dishes, videos, pins] = p.is_creator ? await Promise.all([
     q(`rpc/dish_photos?p_user=${p.id}`).catch(() => []),
     q(`creator_videos?select=venue_id,video_id,posted_at,preview_at&user_id=eq.${p.id}&order=posted_at.desc.nullslast,video_id`).catch(() => []),
-    q(`creator_top?select=venue_id&user_id=eq.${p.id}&order=position`).catch(() => []),
+    q(`creator_pins?select=venue_id&user_id=eq.${p.id}&order=position`).catch(() => []),
   ]) : [[], [], []];
   const had = new Map(dishes.map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]));
   // Their video of each place: the newest about it alone, else the newest that has it (the app's useVideosBy). When
@@ -527,8 +526,9 @@ async function main() {
   const creatorRow = (r) => { const v = r.venue, k = clip.get(v.id), ph = dishPic(v), play = '<span class="play"><svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg></span>';
     const photo = k && p.tiktok ? `<a class="dish" style="background:${ph.ground}" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(k.id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(word)}’s video of ${esc(v.name)} on TikTok">${ph.html}${play}</a>` : `<div class="dish" style="background:${ph.ground}">${ph.html}</div>`;
     return `<div class="crow">${photo}<div class="grow" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="name">${esc(v.name)}</div>${r.dish ? `<div class="had">${esc(r.dish)}</div>` : ''}<div class="sub">${[esc(v.cuisine || ''), esc(v.suburb || ''), ago(when(r))].filter(Boolean).join(' · ')}</div></div>${r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
-  const topPlaces = top10.map((t) => reccos.find((r) => r.venue_id === t.venue_id)).filter(Boolean);
-  const topHtml = topPlaces.length ? `<h2 style="margin-top:28px">${esc(word)}’s top ${topPlaces.length}</h2><div class="top10">${topPlaces.map((r, i) => { const ph = dishPic(r.venue); return `<div class="t10" style="background:${ph.ground}" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}">${ph.html}<div class="cap"><div class="n">${i + 1}</div><div class="name">${esc(r.venue.name)}</div></div></div>`; }).join('')}</div>` : '';
+  const pinned = pins.map((t) => reccos.find((r) => r.venue_id === t.venue_id)).filter(Boolean);
+  const PUSHPIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(40 12 12)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M9 3.5h6v5.6l2.8 3.7v1.7H6.2v-1.7L9 9.1z"/><path fill="none" d="M12 14.5v7"/></g></svg>';
+  const pinsHtml = pinned.length ? `<h2 class="pinned">${PUSHPIN}Start with these</h2><div class="pins${pinned.length > 2 && pinned.some((r) => /\S{11}/.test(r.venue.name)) ? ' long' : ''}">${pinned.map((r) => { const ph = dishPic(r.venue); return `<div class="pin" style="background:${ph.ground}" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}">${ph.html}<div class="name">${esc(r.venue.name)}</div></div>`; }).join('')}</div>` : '';
   const onesHtml = ones.length ? `<div class="ones">${ones.map((r) => { const c = CATS.find((x) => x[0] === r.category); return `<div class="one" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}, ${first}’s number one, ${fmt(r.score)}"><div class="ph">${pic(r.venue)}<div class="badge">#1 ${mark(r.category, c[3], 16)}</div><div class="score ${r.reaction}">${fmt(r.score)}</div></div><div class="body"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)} · ${price(tierOf(r.venue))}</div></div></div>`; }).join('')}</div>` : '';
   function render() {
     const list = by[cat];
@@ -538,7 +538,7 @@ async function main() {
     const ws = wants.filter((w) => w.venue.category === cat);
     const wantHtml = ws.length ? `<h2>${mark('want', 'var(--ink)', 20)} Want to try</h2><div class="tiles">${ws.map((w) => `<div class="tile" data-v="${w.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(w.venue.name)}, on ${first}’s Want to try"><div class="ph">${pic(w.venue)}</div><div class="name" style="margin-top:8px">${esc(w.venue.name)}</div><div class="sub">${esc(w.venue.suburb)} · ${price(tierOf(w.venue))}</div></div>`).join('')}</div>` : '';
     const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip">${mark('fine', '#0B0C1E', 14)}</span>Get the app</button></div></div>`;
-    app.innerHTML = head + topHtml + onesHtml + tabs + rows + wantHtml + closing;
+    app.innerHTML = head + pinsHtml + onesHtml + tabs + rows + wantHtml + closing;
     app.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { cat = b.dataset.k; render(); }));
     // Any number one, row or tile opens its place card.
     app.querySelectorAll('[data-v]').forEach((el) => {
