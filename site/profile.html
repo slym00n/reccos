@@ -295,6 +295,7 @@ const kmBetween = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a
 const fmtPhone = (e) => { const n = e.replace(/^\+61/, '0'); if (/^0[2378]\d{8}$/.test(n)) return `(${n.slice(0, 2)}) ${n.slice(2, 6)} ${n.slice(6)}`; if (/^0[45]\d{8}$/.test(n) || /^1[38]00\d{6}$/.test(n)) return `${n.slice(0, 4)} ${n.slice(4, 7)} ${n.slice(7)}`; return n; };
 // Opening hours in Melbourne time (the app's hours.ts): a week of [open, close] minute pairs, Monday first; 9999 = late.
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], LATE = 9999;
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 function melNow() {
   try { const p = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Melbourne', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
     const g = (t) => (p.find((x) => x.type === t) || {}).value || ''; const d = DOW.indexOf(g('weekday').slice(0, 3));
@@ -305,6 +306,7 @@ const tParts = (m) => { m %= 1440; const h = Math.floor(m / 60), mi = m % 60; re
 const fmtT = (m) => m === LATE ? 'late' : m % 1440 === 0 ? 'midnight' : (({ n, ap }) => n + ap)(tParts(m));
 const fmtRange = ([o, c]) => { if (o === 0 && c >= 1440 && c !== LATE) return 'Open 24 hours'; if (c !== LATE && c < 1440 && c > o) { const a = tParts(o), b = tParts(c); if (a.ap === b.ap) return a.n + '–' + b.n + b.ap; } return fmtT(o) + '–' + fmtT(c); };
 const fmtDay = (day) => day.length ? day.map(fmtRange).join(', ') : 'Closed';
+// Said as the app says it: "till 11pm", "opens 12pm tomorrow", "opens 7pm Friday": the time, then the day.
 function hoursNow(week, now = melNow()) {
   const W = 7 * 1440, t = now.d * 1440 + now.m, spans = [];
   week.forEach((day, i) => day.forEach(([o, c]) => spans.push({ o: i * 1440 + o, c: i * 1440 + (c === LATE ? 1560 : c), close: c })));
@@ -312,12 +314,12 @@ function hoursNow(week, now = melNow()) {
   let next = null;
   for (const s of spans) for (let k = -1; k <= 1; k++) {
     const o = s.o + k * W, c = s.c + k * W;
-    if (t >= o && t < c) return { now: s.close !== LATE && c - t <= 60 ? 'Closes soon' : 'Open now', sub: s.close === LATE ? 'until late' : 'until ' + fmtT(s.close), open: true };
+    if (t >= o && t < c) return { now: s.close !== LATE && c - t <= 60 ? 'Closes soon' : 'Open now', sub: s.close === LATE ? 'till late' : 'till ' + fmtT(s.close), open: true };
     if (o > t && (next === null || o < next)) next = o;
   }
   if (next === null) return { now: 'Closed', sub: '', open: false };
   const nd = Math.floor(next / 1440) % 7, at = fmtT(next % 1440), dd = Math.floor(next / 1440) - now.d;
-  return { now: 'Closed', sub: 'opens ' + (dd === 0 ? at : dd === 1 ? 'tomorrow ' + at : DOW[nd] + ' ' + at), open: false };
+  return { now: 'Closed', sub: 'opens ' + (dd === 0 ? at : at + ' ' + (dd === 1 ? 'tomorrow' : DAYS[nd])), open: false };
 }
 // Where the person is, only if they've already let this site know (the card never asks).
 let here = null;
@@ -380,7 +382,7 @@ function placeHtml(v, r, first, page) {
   if (v.status === 'opening_soon') when = { lead: v.status_label || 'Opening soon', rest: '' };
   else if (v.status === 'closed') when = { lead: 'Permanently closed', rest: '', dim: true };
   else if (v.status === 'unconfirmed') when = { lead: 'May have closed', rest: '· check first', dim: true };
-  else if (h) when = h.now === 'Closes soon' ? { lead: 'Closes soon', rest: '· ' + h.sub.replace(/^until /, '') } : h.open ? { lead: 'Open', rest: h.sub } : { lead: 'Closed', rest: h.sub ? '· ' + h.sub : '' };
+  else if (h) when = h.now === 'Closes soon' ? { lead: 'Closes soon', rest: '· ' + h.sub.replace(/^till /, '') } : h.open ? { lead: 'Open', rest: h.sub } : { lead: 'Closed', rest: h.sub ? '· ' + h.sub : '' };
   const weekable = !!(v.hours && h && v.status !== 'closed');
   const today = melNow().d;
   // Book first, then Instagram, Website, Call (the app's order, 6 Dec). Book sits beside Website; a booking page that
