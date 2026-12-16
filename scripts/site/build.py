@@ -4,9 +4,10 @@
 
 Templates, styles and behaviour live next to this file; the live numbers come from data.py; who and what is featured
 is in content.json. The GitHub Action in .github/workflows/landing-data.yml runs this every hour and commits only when
-the page changed. Standard library only.
+the page changed. Standard library only, but for Pillow, which makes the small copies of live photos (without it the page
+uses the photos as they are).
 """
-import html, json, os, re, sys
+import hashlib, html, io, json, os, re, sys, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -35,7 +36,7 @@ JOIN = 'https://getreccos.com/join/'
 FILM = CONTENT.get('film')
 
 # Where an image is served from. The site uses its own img/ folder; a design-canvas build swaps these.
-OUT = {'asset': None, 'avatar': None}
+OUT = {'asset': None, 'avatar': None, 'thumb': None}
 def blob(k): return OUT['asset'](k)
 def avatar(h):
     if OUT['avatar']:
@@ -43,6 +44,9 @@ def avatar(h):
         if a: return a
     c = D['creators'].get(h) if D else None
     return (c and c['avatar']) or ''
+def thumb(url, w, h):
+    """A live photo at the size the page shows it (see build_site); the photo as it is where there's no small copy."""
+    return (OUT['thumb'](url, w, h) if OUT.get('thumb') else None) or V2.img(url)
 def e(s): return html.escape(s, quote=True)
 
 ACC = ['#FF8BA7', '#7DA2FF', '#74D394', '#F2BE6B', '#B39BFF', '#5FD0DC']
@@ -100,7 +104,8 @@ SBAR = ('<div class="sbar"><span>9:41</span><span class="ic">'
         '<svg width="16" height="12" viewBox="0 0 16 12" fill="#ECEBFF"><path d="M8 11.6l2.4-2.5a3.4 3.4 0 0 0-4.8 0z"/><path d="M8 5.3c1.8 0 3.4.7 4.6 1.9l1.2-1.2A8.1 8.1 0 0 0 8 3.6 8.1 8.1 0 0 0 2.2 6l1.2 1.2A6.4 6.4 0 0 1 8 5.3z"/><path d="M8 1.7c2.8 0 5.3 1.1 7.2 2.9L16.4 3.4A11.8 11.8 0 0 0 8 0 11.8 11.8 0 0 0-.4 3.4l1.2 1.2A10.1 10.1 0 0 1 8 1.7z"/></svg>'
         '<svg width="27" height="13" viewBox="0 0 27 13" fill="#ECEBFF"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="#ECEBFF" stroke-opacity=".35"/><rect x="2" y="2" width="20" height="9" rx="2.4"/><path d="M25 4.4v4.2c.8-.3 1.4-1.1 1.4-2.1s-.6-1.8-1.4-2.1z" fill-opacity=".4"/></svg>'
         '</span></div>')
-VER = lambda: mk('lm-verified', 'vt', 'color:#5B8CFF')
+# The tick is a creator's once they've claimed their page (the app: profiles.claimed_at), never on one we put together.
+VER = lambda h: mk('lm-verified', 'vt', 'color:#5B8CFF') if D['creators'].get(h, {}).get('claimed') else ''
 CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#C4C6E3" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="#C4C6E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 PLAYC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#C4C6E3" stroke-width="2"/><path d="M10.2 8.4v7.2l5.6-3.6z" fill="#C4C6E3"/></svg>'
 NB = '\u2011'
@@ -116,7 +121,7 @@ def qr_svg(): return QR
 
 # ---------- data: live from Supabase (see prepare) ----------
 D = None
-CREW, CREATORS, TICKETS, STRIP, FACTS, ASKD = [], [], [], [], {}, {}
+CREW, CREATORS, TICKETS, STRIP, FACTS = [], [], [], [], {}
 TOTAL_OPEN = 0
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 MEL = ZoneInfo('Australia/Melbourne')
@@ -127,37 +132,51 @@ def fl_short(label):
 
 def prepare(data):
     """Turn the live data into the shapes the templates use."""
-    global D, CREW, CREATORS, TICKETS, STRIP, FACTS, ASKD, TOTAL_OPEN
+    global D, CREW, CREATORS, TICKETS, STRIP, FACTS, TOTAL_OPEN
     D = data
     V = D['venues']
     cr = D['creators']
     FACTS = D['facts']
 
-    # The hero's sort: each featured creator's top 7 in one category, with the stills of the videos behind them.
+    # Creators give no scores, and nothing here ranks their places (Simon, 15 Dec 2026): their pages are led by what they
+    # had, newest first, as the app draws them.
+    photos = {}
+    def had(c, v):
+        """What they had there: their own photo of it, else the place's (the app's DishPhoto)."""
+        if c['id'] not in photos: photos[c['id']] = live.dish_photos(c['id'])
+        return photos[c['id']].get(v) or D['photos'].get(v)
+
+    # The hero: each featured creator's newest in one category, with the stills of the videos they came from.
     CREW = []
     for s in CONTENT['sort']:
         c = cr.get(s['handle'])
         if not c: continue
-        top = [t for t in c['top'].get(s['category'], []) if t['venue'] in V][:5]
-        if not top: continue
-        rows = [(V[t['venue']]['name'], V[t['venue']]['suburb'] or '', V[t['venue']]['price_tier'] or 1, t['score']) for t in top]
+        # (The app falls back to a still of their video where there's no photo of the food; here those wait their turn.)
+        new = [t for t in c['been'].get(s['category'], []) if t['venue'] in V and had(c, t['venue'])][:6]
+        if not new: continue
+        rows = []
+        for t in new:
+            v = V[t['venue']]
+            rows.append({'name': v['name'], 'dish': t['dish'], 'kind': live.kind(v), 'suburb': v['suburb'] or '', 'at': t['at'],
+                         'photo': thumb(had(c, t['venue']), 130, 173), 'cat': v['category']})
         by_vid = {}
-        for i, t in enumerate(top):
+        for i, t in enumerate(new):
             vid = D['video'].get('%s:%s' % (c['id'], t['venue']))
             if vid: by_vid.setdefault(vid, []).append(i)
         tiles = [(live.still(vid), rws) for vid, rws in by_vid.items()]
         n = c['counts']
         tabs = (n.get('restaurants', 0), n.get('cafes', 0), n.get('bars', 0), n.get('pubs', 0), s['category'])
-        CREW.append((c['handle'], e(c['name']), fl_short(c['followers']), e(c['focus']), tabs, rows, tiles))
+        CREW.append((c['handle'], c['name'], fl_short(c['followers']), e(c['focus']), tabs, rows, tiles))
 
-    # Discover's cards: reviews, followers and top 3 (restaurants, or their biggest category).
+    # Discover's cards: how many places, followers, and the last three things they had, from their own videos.
     CREATORS = []
     for h in CONTENT['cards']:
         c = cr.get(h)
-        if not c or not c['top']: continue
-        cat = 'restaurants' if len(c['top'].get('restaurants', [])) >= 3 else max(c['counts'], key=c['counts'].get)
-        top = [(V[t['venue']]['name'], t['score'], cat) for t in c['top'][cat][:3]]
-        CREATORS.append((h, c['tint'] % 6, c['reviews'], fl_short(c['followers']), top))
+        if not c or not c['been']: continue
+        had(c, 0)
+        new = sorted((t for ts in c['been'].values() for t in ts if t['venue'] in V and t['venue'] in photos[c['id']]), key=lambda t: t['at'], reverse=True)[:3]
+        if len(new) < 3: continue
+        CREATORS.append((h, c['tint'] % 6, c['reviews'], fl_short(c['followers']), [(V[t['venue']]['name'], thumb(photos[c['id']][t['venue']], 220, 293)) for t in new]))
 
     # Just opened: the rail Discover shows today, by the app's rules.
     rail, TOTAL_OPEN = live.tickets(D)
@@ -167,32 +186,12 @@ def prepare(data):
         d, mo = t['dm'] if t['dm'] else ('', '')
         TICKETS.append((v['name'], v['category'], v['cuisine'] or '', v['suburb'] or '', v['price_tier'] or 1, d, mo, o['note'] or '', t['first'], t['soon'], o['opened_on'] or ''))
 
-    # The creators strip: each still with that creator's own score for the place.
+    # The creators strip: each still with the place it's of (the claim's pitch names them the same way).
     STRIP = []
     for h, vid, still in CONTENT['strip']:
         c = cr.get(h)
-        if not c: continue
-        s = next((t['score'] for cat in c['top'].values() for t in cat if t['venue'] == vid), None)
-        if s is not None: STRIP.append((h, still, s))
+        if c and vid in V and any(t['venue'] == vid for ts in c['been'].values() for t in ts): STRIP.append((h, still, V[vid]['name']))
 
-    # Or just ask: the pick's Locals score, the foodies who reviewed it (best first) and their videos.
-    a = CONTENT['ask']
-    pick = a['pick']['venue']
-    revs = sorted(((t['score'], h) for h, c in cr.items() for cat in c['top'].values() for t in cat if t['venue'] == pick),
-                  key=lambda x: (-x[0], x[1]))
-    when = {}
-    by_uid = {c['id']: h for h, c in cr.items()}
-    for v in live.get('creator_videos?select=user_id,venue_id,posted_at,video_id&venue_id=eq.%d&order=posted_at.desc,video_id' % pick):
-        h = by_uid.get(v['user_id'])
-        if h and h not in when and v['posted_at']:
-            d = datetime.fromisoformat(v['posted_at'].replace('Z', '+00:00')).astimezone(MEL)
-            when[h] = '%d %s' % (d.day, live.MON[d.month - 1])
-    loc = lambda vid: (D['locals'].get(vid) or {}).get('score')
-    ASKD = {
-        'pick': V.get(pick), 'pick_score': loc(pick), 'revs': revs,
-        'player': [(h, a['videos'][h], fl_short(cr[h]['followers']), when.get(h, ''), s) for s, h in revs if h in a['videos']],
-        'others': [(V[o['venue']], loc(o['venue']), o['drive']) for o in a['others'] if o['venue'] in V],
-    }
     V2.prepare(D)
 
 TILES = [('0%', '5%', '-9deg', '1%', '3%'), ('21%', '0%', '6deg', '73%', '10%'), ('6%', '32%', '4deg', '6%', '27%'), ('27%', '27%', '-5deg', '71%', '37%'), ('1%', '61%', '-3deg', '0%', '51%'), ('22%', '64%', '8deg', '74%', '64%'), ('38%', '47%', '-6deg', '8%', '75%')]
@@ -202,11 +201,11 @@ FAQ = [
     ('Is reccos free?', 'Yes. reccos is free to download and free to use.'),
     ('Is it only Melbourne?', 'For now, yes. reccos is starting with Melbourne and the people who review its food.'),
     ('Is there an Android app?', 'Not yet. reccos is iPhone only for now.'),
-    ('How do scores work?', 'Every recco starts as Loved it, It was alright or Not for me, and a few quick head\u2011to\u2011heads place it among the others in your list. That gives it a score out of 10: 8 and up is Loved, 5 to 7.9 is Alright, and under 5 is Not for me. A place’s Locals score brings together everyone who’s reccoed it.'),
-    ('What’s a Guide?', 'A list worth saving: a foodie’s Top 10 out west, the best bakeries, where to eat in one suburb. Melbourne’s Guides put the foodies’ own together, and Pick one for me lands on one that’s open now.'),
+    ('How do scores work?', 'Every recco starts as Loved it, It was alright or Not for me, and a few quick head\u2011to\u2011heads place it among the others in your list. That gives it a score out of 10: 8 and up is Loved, 5 to 7.9 is Alright, and under 5 is Not for me. A place’s Locals score is the average of people’s scores, once three have been. Food creators’ reviews don’t get one: you see where they’ve been, what they had and their video.'),
+    ('What’s a Guide?', 'A list worth saving, from a foodie’s own video: their best sandwiches, date night spots, what to eat at South Melbourne Market. Melbourne’s Guides put the foodies’ own together, and Pick one for me lands on one that’s open now.'),
     ('Who can see my reccos?', 'Your reccos sit on your profile, so anyone you send your link to can open your list, and people can follow you in the app. The <a href="privacy/">Privacy Policy</a> has the details.'),
-    ('Where do the foodies’ reccos come from?', 'From their own TikTok reviews. reccos turns their reviews into a list, with their score, what to order and the video a tap away. New reviews land within a couple of days of posting.'),
-    ('I make food videos. How do I claim my reccos?', 'Email us at <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. If your list is ready, we’ll send you a link to check it in a few head\u2011to\u2011heads and get the tick.'),
+    ('Where do the foodies’ reccos come from?', 'From their own TikTok reviews. reccos puts every place they’ve reviewed on one page, with what they had and the video a tap away. We don’t score their places for them. New reviews land within a couple of days of posting.'),
+    ('I make food videos. How do I claim my reccos?', 'Email us at <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. If your page is ready, we’ll send you a private link to claim it: sign in with Apple, and it’s yours, with the tick and up to three pins at the top.'),
     ('How do I get in touch?', 'Email <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. We read everything. Account questions, like how to delete yours, are answered in <a href="support/">Help</a>.'),
 ]
 
@@ -242,7 +241,7 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1">Stop scrolling for somewhere to eat.</h1>'
-            '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place</span>: scored, on a map and searchable, with the video a tap away.</p>'
+            '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place</span>: searchable and on a map, with what to order and the video a tap away.</p>'
             '<div class="get" id="get">'
             # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
             # badge can't be used before reccos is on the App Store), with one honest line on how it installs today.
@@ -253,85 +252,41 @@ def hero():
             '</div>'
             '<ul class="facts"><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
-            '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing in reccos as their scored lists: %s">%s%s</div>'
+            '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing on their reccos pages, newest first: %s">%s%s</div>'
             '</section>') % (av, 'over a thousand places' if FACTS['places'] >= 1000 else 'hundreds of places', JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
                              ('<button class="filmbtn" type="button" data-film><span class="pl">%s</span><b>See how it works</b><i>1 min</i></button>' % PLAY) if FILM else '',
                              qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
 
-def ctabs(items):
-    out = '<div class="ctabs" role="presentation">'
+def ctabs(items, labels=None):
+    """The kinds of place (CategoryTabs). labels: None, the name under the one that's on (My reccos' small header); True,
+    under all of them, and False, under none (a creator's page, at its top and once its bar is held)."""
+    out = '<div class="ctabs%s" role="presentation">' % ('' if labels is None else ' ct-all' if labels else ' ct-none')
     for c, label, n, on in items:
         hue = CAT[c][0]
-        col = hue if on else '#3B4070'
+        col = hue if on or labels is not None else '#3B4070'
         badge = ''
         if n:
-            badge = '<span class="bd" style="background:%s">%s</span>' % (hue, n if not isinstance(n, tuple) else '<span class="b0">%d</span><span class="b1">%d</span>' % n)
+            badge = '<span class="bd%s" style="background:%s">%s</span>' % ('' if on or labels is None else ' off', hue if on or labels is None else 'var(--n800)', n if not isinstance(n, tuple) else '<span class="b0">%d</span><span class="b1">%d</span>' % n)
         out += ('<div class="ctab%s"><div class="mw">%s%s</div>%s%s</div>') % (
-            ' on' if on else '', mk('lm-' + c, '', 'color:%s' % col), badge,
-            ('<span class="lb" style="color:%s">%s</span>' % (hue, label)) if on else '',
+            ' on' if on else '', mk('lm-' + c, '', 'color:%s%s' % (col, '' if on or labels is None else ';opacity:.5')), badge,
+            ('<span class="lb" style="color:%s">%s</span>' % (hue if labels is None else 'var(--ink)' if on else 'var(--mut)', label)) if labels or (labels is None and on) else '',
             ('<span class="ul" style="background:%s"></span>' % hue) if on else '')
     return out + '</div>'
 
 def discover():
     cards = ''
-    for i, (h, a, n, fl, top) in enumerate(CREATORS):
+    for i, (h, a, n, fl, new) in enumerate(CREATORS):
         tilt = ['-6deg', '4deg', '-3deg', '5deg', '-4deg', '3deg'][i % 6]
-        rows = ''.join('<div class="cc-r">%s<span class="n">%s</span><span class="s %s">%s</span></div>' % (mk('lm-' + cat), e(p), band(s), f1(s)) for p, s, cat in top)
-        cards += ('<a class="cc" href="#get" style="--ac:%s;--i:%d;--t:%s" aria-label="@%s, %d reviews, %s followers on TikTok. Open their reccos">'
-                  '%s<div class="cc-in"><div class="cc-h"><img src="%s" alt=""><div class="t"><div class="hn">@%s %s</div><div class="fl">%d reviews · %s on TikTok</div></div>%s</div>'
-                  '<div class="cc-l">%s</div></div></a>') % (ACC[a], i, tilt, h, n, fl, mk('lm-' + top[0][2], 'wmk'), avatar(h), h, VER(), n, fl, CHEV, rows)
+        pics = ''.join('<span class="cc-d"><img src="%s" alt="" loading="lazy" decoding="async"><span>%s</span></span>' % (ph, e(p)) for p, ph in new)
+        cards += ('<a class="cc" href="#get" style="--ac:%s;--i:%d;--t:%s" aria-label="@%s, %d places, %s followers on TikTok. Lately: %s. Open their reccos">'
+                  '<div class="cc-in"><div class="cc-h"><img src="%s" alt=""><div class="t"><div class="hn">@%s %s</div><div class="fl">%d places · %s on TikTok</div></div>%s</div>'
+                  '<div class="cc-p" aria-hidden="true">%s</div></div></a>') % (ACC[a], i, tilt, h, n, fl, e(', '.join(p for p, _ in new)), avatar(h), h, VER(h), n, fl, CHEV, pics)
     return ('<section class="act w" id="discover">'
             '<div class="ahead rv"><div class="lock" role="img" aria-label="discover reccos"><span class="lw" aria-hidden="true">discover</span><wbr>%s</div>'
             '<h2 class="h2">Follow the foodies you trust.</h2>'
-            '<p class="lede">Their reviews become one list you can filter and map, with Locals scores beside them and the video a tap away. New reviews land within a couple of days of posting.</p></div>'
+            '<p class="lede">Every place they’ve reviewed, on one list you can filter and map, with what they had and the video a tap away. New reviews land within a couple of days of posting.</p></div>'
             '<div class="cards" data-io>%s</div>'
             '%s%s%s</section>') % (wm(label=''), cards, V2.guides_block(), V2.ask_block(), just_opened())
-
-def ask():
-    a = CONTENT['ask']
-    P = ASKD['pick']
-    revs = ASKD['revs']
-    if not P or not revs or not ASKD['player']:
-        return ''
-    lead = revs[0][1]
-    player = ASKD['player']
-    stack = ''.join('<img src="%s" alt="">' % avatar(h) for _, h in revs[:3])
-    want = lambda col: mk('lm-want', '', 'color:%s' % col)
-    cards = ''.join('<div class="vc%s"><img src="%s" alt=""><span class="pr"><i></i></span></div>' % (' live' if i == 0 else '', blob(st)) for i, (h, st, fl, d, s) in enumerate(player))
-    metas = ''.join(('<div class="vm%s"><div class="r1"><img src="%s" alt=""><div class="t"><div class="hn">@%s %s</div><div class="cap">%s on TikTok%s</div></div>'
-                     '<span class="gb">%s</span><span class="gb">%s</span></div>'
-                     '<div class="r2">%s<span class="chipS">%s</span></div></div>') % (' on' if i == 0 else '', avatar(h), h, VER(), fl, (' · ' + d) if d else '', MUTE, OUT_ICON, mk('rx-loved'), f1(s)) for i, (h, st, fl, d, s) in enumerate(player))
-    dots = ''.join('<i%s></i>' % (' class="on"' if i == 0 else '') for i in range(len(player)))
-    nv = len(player)
-    vp = ('<div class="vp" aria-hidden="true"><div class="vp-bg"></div>%s<div class="vp-top"><div class="t"><div class="l">%s</div><div class="cap">%d video%s on TikTok</div></div><span class="gb">%s</span></div>'
-          '<div class="vr">%s</div><div class="vi"><div class="vd">%s</div><div class="vms">%s</div></div></div>') % (SBAR, e(P['name']), nv, '' if nv == 1 else 's', CLOSE, cards, dots, metas)
-    n = len(revs)
-    many = '%s %s' % (NUM[n] if n < len(NUM) else n, 'foodie has' if n == 1 else 'foodies have')
-    ps = ASKD['pick_score'] if ASKD['pick_score'] is not None else revs[0][0]
-    rows = ''
-    for k, (v, s, drive) in enumerate(ASKD['others']):
-        sc = ('<span class="sc %s">%s</span>' % (band(s), f1(s))) if s is not None else ''
-        rows += ('<div class="arow"><div class="top"><span class="rk">%d</span><div class="tx"><div class="nm">%s</div><div class="cap">%s · %s · %s · %s</div></div>'
-                 '<div class="rs">%s%s</div></div></div>') % (k + 2, e(v['name']), e(a['kind']), e(v['suburb'] or ''), price(v['price_tier'] or 1), e(drive), sc, want('#7C7FA6'))
-    q = e(a['query'])
-    screen = ('<div class="scr ascr">%s<div class="tbar">%s%s</div>'
-              '<div class="abox">%s<span class="q" data-q="%s">%s</span></div>'
-              '<p class="asum">%s <u>%s</u> %s, and %s reviewed it.</p>'
-              '<div class="pick"><div class="pph"><img src="%s" alt="Photo of %s"><span class="credit">Photo: @%s</span><span class="gchip"><img src="%s" alt="">@%s%s</span></div>'
-              '<div class="prow2"><span class="rk">1</span><div class="tx"><div class="pn">%s</div><div class="cap">%s · %s · %s · %s</div></div><span class="ps %s">%s</span></div>'
-              '<div class="lby"><span class="stack">%s</span>Loved by @%s%s</div>'
-              '<div class="save">%sWant to try</div></div>'
-              '%s%s</div>') % (SBAR, BACK, SHARE, ASKI % ('#ECEBFF', '#ECEBFF', '#ECEBFF'), q, q,
-                               e(a['intro']), e(P['name']), e(a['pick']['line']), many,
-                               blob(a['pick']['photo']), e(P['name']), e(a['pick']['credit']), avatar(lead), lead, PLAY,
-                               e(P['name']), e(a['kind']), e(P['suburb'] or ''), price(P['price_tier'] or 1), e(a['pick']['drive']), band(ps), f1(ps),
-                               stack, lead, (' +%d' % (n - 1)) if n > 1 else '', want('#FF5A66'), rows, vp)
-    return ('<div class="ask">'
-            '<div class="ask-t rv"><h2 class="h2">Or just ask.</h2>'
-            '<p class="lede">Type it the way you’d text a friend. reccos reads it, finds the places that fit, and shows you which foodies loved them.</p>'
-            '<div class="prompt">%s<span>%s</span></div>'
-            '<ul class="ask-n"><li>%s<span>Knows what’s open, how far it is and what it costs.</span></li><li>%s<span>Every foodie’s video of the place, a swipe apart.</span></li></ul></div>'
-            '%s</div>') % (ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, CLOCK, PLAYC, phone(screen))
 
 def just_opened():
     tk = ''.join(V2.ticket(*t) for t in TICKETS)
@@ -405,17 +360,17 @@ def creators():
     sts = ''
     n = len(STRIP)
     for rep in range(2):
-        for k, (h, still, s) in enumerate(STRIP):
-            sts += ('<div class="st" style="--bd:-%.1fs"%s><div class="st-f"><img src="%s" alt=""><span class="stc"><img src="%s" alt="">@%s</span></div><span class="stk">%s<b>%s</b></span></div>') % (
-                (k + rep * n) * 0.96, ' aria-hidden="true"' if rep else '', blob(still), avatar(h), h, mk('rx-loved'), f1(s))
+        for k, (h, still, place) in enumerate(STRIP):
+            sts += ('<div class="st" style="--bd:-%.1fs"%s><div class="st-f"><img src="%s" alt=""><span class="stc"><img src="%s" alt="">@%s</span></div><span class="stk">%s</span></div>') % (
+                (k + rep * n) * 0.96, ' aria-hidden="true"' if rep else '', blob(still), avatar(h), h, e(place))
     who = []
     for h, _, _ in STRIP:
         if h not in who: who.append(h)
-    label = 'Videos from %s and @%s, each with their score' % (', '.join('@' + h for h in who[:-1]), who[-1])
+    label = 'Videos from %s and @%s, each with the place it’s of' % (', '.join('@' + h for h in who[:-1]), who[-1])
     return ('<section class="w" id="creators"><div class="crt rv">'
             '<div class="crt-t"><span class="eyebrow">%sFor creators</span>'
             '<h2 class="h2">Review Melbourne’s food? Your reccos might be ready.</h2>'
-            '<p>We build your list from your videos, and your Top 10s become Guides. Check it in a few head\u2011to\u2011heads, get the tick, and share one link with your followers.</p>'
+            '<p>Every place you’ve filmed, on one page, with your video a tap away. We don’t score your places or post for you. Claim it, get the tick, pin up to three places to the top, and share one link with your followers.</p>'
             '<div class="cta2"><a class="light" href="mailto:hi@getreccos.com">Get in touch</a><span class="mail">hi@getreccos.com</span></div></div>'
             '<div class="strip" data-loop role="img" aria-label="%s"><div class="strip-in" style="--md:%ds">%s</div></div>'
             '</div></section>') % (mk('lm-verified'), label, round(n * 2), sts)
@@ -468,7 +423,7 @@ def canvas_page(w, h, title):
 
 TITLE = 'reccos: Melbourne’s food creators’ reviews, in one place'
 DESC = ('Melbourne’s food creators have reviewed hundreds of places on TikTok. reccos puts all their reviews in one place: '
-        'scored, on a map and searchable, with the video a tap away. Free on iPhone.')
+        'searchable and on a map, with what to order and the video a tap away. Free on iPhone.')
 
 def site_page():
     """The real page, at the root of getreccos.com (since 11 Dec: Simon put it live and open to search before the App Store
@@ -491,19 +446,38 @@ def shown():
     """What the page shows, in plain JSON next to it: handy to check a build, and the diff says what changed."""
     return {
         'facts': FACTS,
-        'sort': [{'creator': h, 'followers': fl, 'rows': [[n, f1(s)] for n, _, _, s in rows]} for h, _, fl, _, _, rows, _ in CREW],
-        'cards': [{'creator': h, 'reviews': n, 'followers': fl, 'top': [[p, f1(s)] for p, s, _ in top]} for h, _, n, fl, top in CREATORS],
-        'ask': {'pick': ASKD['pick']['name'] if ASKD['pick'] else None, 'locals': f1(ASKD['pick_score']) if ASKD['pick_score'] is not None else None,
-                'reviewed_by': [[h, f1(s)] for s, h in ASKD['revs']],
-                'others': [[v['name'], f1(s) if s is not None else None] for v, s, _ in ASKD['others']]},
+        'sort': [{'creator': h, 'followers': fl, 'newest': [[r['name'], r['dish'], r['at'][:10]] for r in rows]} for h, _, fl, _, _, rows, _ in CREW],
+        'cards': [{'creator': h, 'places': n, 'followers': fl, 'lately': [p for p, _ in new]} for h, _, n, fl, new in CREATORS],
+        'ask': [{'place': r['v']['name'], 'locals': f1(r['score']) if r['score'] is not None else None, 'creators': r['been'], 'video': r['h']} for r in V2.G.get('rail') or []],
         'just_opened': {'total': TOTAL_OPEN, 'rail': [{'name': t[0], 'opens': not not t[9], 'date': ('%s %s' % (t[5], t[6])).strip(), 'first_recco': t[8]} for t in TICKETS]},
-        'strip': [[h, f1(s)] for h, _, s in STRIP],
+        'strip': [[h, place] for h, _, place in STRIP],
     }
 
 def build_site():
-    prepare(live.load())
     folder = os.path.join(ROOT, 'site', 'img')
-    imgs = {os.path.splitext(f)[0]: f for f in os.listdir(folder)}
+    small, used = os.path.join(folder, 't'), set()
+
+    def make(url, w, h):
+        """A small copy of a live photo, cropped to fill w x h, in site/img/t (named by its address and size, so an
+        unchanged photo isn't fetched or committed again). Dish photos are about 100KB and drawn 40 to 100px wide, so the
+        page would be 3MB heavier without these. No Pillow, or a failed fetch: the photo as it is."""
+        name = hashlib.sha256(('%s %dx%d' % (url, w, h)).encode()).hexdigest()[:16] + '.webp'
+        f = os.path.join(small, name)
+        if not os.path.exists(f):
+            try:
+                from PIL import Image, ImageOps
+                with urllib.request.urlopen(url, timeout=30) as r:
+                    im = ImageOps.exif_transpose(Image.open(io.BytesIO(r.read()))).convert('RGB')
+                os.makedirs(small, exist_ok=True)
+                ImageOps.fit(im, (w, h), Image.LANCZOS).save(f, 'WEBP', quality=78, method=6)
+            except Exception as ex:
+                print('No small copy of %s (%s)' % (url, ex), file=sys.stderr)
+                return None
+        used.add(name)
+        return 'img/t/' + name
+    OUT['thumb'] = make
+    prepare(live.load())
+    imgs = {os.path.splitext(f)[0]: f for f in os.listdir(folder) if f != 't'}
     def asset(k):
         if k not in imgs:
             raise SystemExit('Missing image: site/img/%s.*' % k)
@@ -520,6 +494,8 @@ def build_site():
     with open(os.path.join(ROOT, 'site', 'data.json'), 'w', encoding='utf-8') as f:
         json.dump(shown(), f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write('\n')
+    for f in os.listdir(small) if os.path.isdir(small) else []:
+        if f not in used: os.remove(os.path.join(small, f))
     import docs, shutil
     # Their header's Get the app goes where the landing page's does: straight to the invite page.
     updated = docs.build_all(sys.modules[__name__], ROOT, get=JOIN)

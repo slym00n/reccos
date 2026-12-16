@@ -166,7 +166,7 @@ def help_doc():
             'Who can see what is in %s, and how to see or correct the information we hold about you is in %s. To ask, email us at %s.'
             % (lk('../privacy/#lg-7', 'What’s public'), lk('../privacy/#lg-11', 'Your choices and rights'), mail())]),
         ('creators', 'For food creators', [
-            'Review Melbourne’s food on TikTok? Your reccos might be ready. Email us at %s, and if your list is ready we’ll send you a link to check it and get the tick.' % mail()]),
+            'Review Melbourne’s food on TikTok? Your reccos might be ready. Email us at %s, and if your page is ready we’ll send you a private link to claim it: sign in with Apple, and it’s yours, with the tick.' % mail()]),
     ]
     body = ''.join('<section class="sec" id="%s"><h2 class="sec-h"><span>%s</span></h2>%s</section>' % (i, e(h), ''.join('<p>%s</p>' % p for p in ps)) for i, h, ps in secs)
     toc = ['<li><a href="#%s"><span>%s</span></a></li>' % (i, e(h)) for i, h, _ in secs]

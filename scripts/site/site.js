@@ -70,6 +70,12 @@ class Component extends DCLogic {
       hto.classList.toggle('hto-off', !n);
     }
     this.$$('.tk[data-on]').forEach((k) => k.classList.toggle('tk-off', k.dataset.on <= today));
+    // When a creator went, on the visitor's day (data.py's ago).
+    const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    this.$$('[data-ago]').forEach((n) => {
+      const at = n.dataset.ago, k = Math.round((new Date(today + 'T00:00:00Z') - new Date(at + 'T00:00:00Z')) / 864e5);
+      n.textContent = k <= 0 ? 'today' : k < 7 ? k + 'd ago' : k < 63 ? Math.floor(k / 7) + 'w ago' : M[+at.slice(5, 7) - 1] + (at.slice(0, 4) === today.slice(0, 4) ? '' : ' ' + at.slice(0, 4));
+    });
   }
 
   up(root) {
@@ -215,16 +221,20 @@ class Component extends DCLogic {
     const groups = this.$$('.tg', st).map((g) => this.$$('.tile', g));
     const screens = this.$$('.ks', st);
     if (this.rm) { if (screens[0]) this.$$('.krow', screens[0]).forEach((r) => r.classList.add('on')); return; }
-    const GAP = 340, HOLD = 4600, SWAP = 520;
+    // Each creator's page opens at the top (who they are), scrolls to their list, and their newest videos land on it.
+    const GAP = 340, HOLD = 4600, SWAP = 520, SCROLL = 820;
+    const toTop = (scr) => { if (!scr) return; scr.classList.add('now', 'top'); void scr.offsetWidth; scr.classList.remove('now'); };
+    screens.forEach(toTop);
     let g = 0;
     const fly = (t, rows) => {
       const r0 = rows[0];
       if (!r0) return;
-      const a = t.getBoundingClientRect(), b = r0.getBoundingClientRect();
-      const tx = b.left + b.width * 0.3, ty = b.top + b.height / 2;
+      // Onto the photo of what they had: the row it lands on is where that video went.
+      const a = t.getBoundingClientRect(), b = (r0.querySelector('.dsh') || r0).getBoundingClientRect();
+      const tx = b.left + b.width / 2, ty = b.top + b.height / 2;
       t.style.setProperty('--fx', Math.round(tx - (a.left + a.width / 2)) + 'px');
       t.style.setProperty('--fy', Math.round(ty - (a.top + a.height / 2)) + 'px');
-      t.style.setProperty('--fs', Math.max(0.14, (b.height * 1.1) / a.height).toFixed(3));
+      t.style.setProperty('--fs', Math.max(0.14, b.height / a.height).toFixed(3));
       t.classList.add('fly');
       rows.forEach((r, i) => this.later(() => r.classList.add('on'), 430 + i * 130));
     };
@@ -232,17 +242,19 @@ class Component extends DCLogic {
       if (st.classList.contains('paused') || document.hidden) { this.later(cycle, 700); return; }
       const tiles = groups[g] || [], scr = screens[g];
       const rows = scr ? this.$$('.krow', scr) : [];
+      if (scr) scr.classList.remove('top');
       tiles.forEach((t, k) => {
         const idx = (t.getAttribute('data-rows') || String(k)).split(',').map(Number);
-        this.later(() => fly(t, idx.map((i) => rows[i]).filter(Boolean)), k * GAP);
+        this.later(() => fly(t, idx.map((i) => rows[i]).filter(Boolean)), SCROLL + k * GAP);
       });
       const extra = rows.length - tiles.length;
-      const end = (tiles.length - 1) * GAP + 640 + Math.max(0, extra) * 130 + HOLD;
+      const end = SCROLL + (tiles.length - 1) * GAP + 640 + Math.max(0, extra) * 130 + HOLD;
       this.later(() => rows.forEach((r) => r.classList.add('off')), end);
       this.later(() => {
         rows.forEach((r) => r.classList.remove('on', 'off'));
         tiles.forEach((t) => { t.classList.add('hid'); t.classList.remove('fly'); });
         g = (g + 1) % groups.length;
+        toTop(screens[g]);
         screens.forEach((s, i) => s.classList.toggle('on', i === g));
         const next = groups[g] || [];
         next.forEach((t) => { t.classList.add('hid'); t.classList.remove('fly'); });
@@ -607,7 +619,7 @@ class Component extends DCLogic {
     if (o) o.observe(t); else { seen = 1; round(); }
   }
 
-  // The creators' film strip: each still gets its score slapped on as it passes the middle.
+  // The creators' film strip: each still gets its place's name slapped on as it passes the middle.
   strip() {
     const s = this.$('.strip');
     if (!s || this.rm) return;
