@@ -1,5 +1,5 @@
 {
-  "_about": "The landing page's hand-picked parts. Who and what is featured is chosen here; names, scores, counts, follower numbers and Just opened come live from Supabase on every build (data.py). Venue and creator ids are the database's.",
+  "_about": "The landing page's hand-picked parts. Who and what is featured is chosen here; names, what they had, counts, follower numbers and Just opened come live from Supabase on every build (data.py). Venue and creator ids are the database's.",
   "cards": [
     "eatwithkevin",
     "eatwithhendri",
@@ -15,22 +15,18 @@
     },
     {
       "handle": "melbfoodieee",
-      "category": "restaurants"
+      "category": "cafes"
     },
     {
-      "handle": "brosonbites",
-      "category": "cafes"
+      "handle": "eatwithhendri",
+      "category": "restaurants"
     }
   ],
   "ask": {
     "query": "Neapolitan pizza out west tonight",
-    "intro": "Three pizza spots out west, open tonight.",
-    "kind": "Pizza",
     "pick": {
       "venue": 255,
-      "line": "is the Neapolitan one",
-      "photo": "ph-naples",
-      "credit": "girlaboutmelb",
+      "why": "Neapolitan",
       "drive": "9 min drive"
     },
     "others": [
@@ -43,12 +39,6 @@
         "drive": "8 min drive"
       }
     ],
-    "videos": {
-      "delishdump": "nv-delish",
-      "girlaboutmelb": "nv-girl",
-      "brosonbites": "nv-bros",
-      "eatwithkevin": "nv-kevin"
-    },
     "map": {
       "title": "Pizza out west, tonight",
       "image": "ask-map",
@@ -79,11 +69,6 @@
       "nv-delish"
     ],
     [
-      "girlaboutmelb",
-      255,
-      "nv-girl"
-    ],
-    [
       "eatwithkevin",
       217,
       "still-kebabs"
@@ -97,14 +82,19 @@
       "brosonbites",
       468,
       "st-calle"
+    ],
+    [
+      "girlaboutmelb",
+      255,
+      "nv-girl"
     ]
   ],
   "guides": {
     "consensus": 144,
     "creators": [
-      18,
-      69,
-      66
+      10,
+      183,
+      187
     ]
   }
 }

@@ -188,14 +188,10 @@ def prepare(D):
         makers = [by_uid[s['user_id']] for s in src if s.get('user_id') in by_uid]
         ps = []
         for k, v in enumerate(places[con['id']][:10]):
-            sc = [t['score'] for hh in makers for t in cr[hh]['top'].get(V[v]['category'], []) if t['venue'] == v]
-            loved = [hh for hh in makers for t in cr[hh]['top'].get(V[v]['category'], []) if t['venue'] == v and t['score'] >= 8]
-            # Every creator on reccos who loved it (the app's ConsensusLine): its makers first, then the rest, best first.
-            others = sorted(((t['score'], hh) for hh, cc in cr.items() if hh not in loved
-                             for t in cc['top'].get(V[v]['category'], []) if t['venue'] == v and t['score'] >= 8), key=lambda x: (-x[0], x[1]))
-            lovers = loved + [hh for _, hh in others]
-            ps.append({'v': V[v], 'rank': k + 1, 'avg': (sum(sc) / len(sc)) if sc else None, 'loved': loved, 'lovers': lovers,
-                       'n': len(lovers), 'photo': D['photos'].get(v) or cover_place(D, v, loved)})
+            # Every creator on reccos who's been (the app's ConsensusLine): the Guide's makers first, then the rest.
+            went = [hh for hh, _ in B.live.been(D, v)]
+            went = [hh for hh in went if hh in makers] + [hh for hh in went if hh not in makers]
+            ps.append({'v': V[v], 'rank': k + 1, 'been': went, 'photo': D['photos'].get(v) or cover_place(D, v, went)})
         G['consensus'] = {'title': con['title'], 'makers': makers, 'covers': [cover(s) for s in src][:3], 'places': ps}
     # Creators' Guides beside it.
     G['picks'] = [card(gs[i]) for i in want.get('creators', []) if i in gs and len(places.get(i, [])) >= 4]
@@ -216,36 +212,64 @@ def prepare(D):
                              'near': hd.get('near') or m.get('place_label') or '', 'kind': hd.get('kind'),
                              'on': m.get('on_date') or (m.get('starts_at') or '')[:10], 'pics': pics[:3]})
 
-    # Or just ask: each place's lead video (the best-scoring creator with one), and what the creators ordered.
+    # Or just ask: each place with its newest creator's video, how many have been, and its Locals score if it has one.
     a = B.CONTENT['ask']
     ids = [a['pick']['venue']] + [o['venue'] for o in a['others']]
     rail = []
     for k, vid in enumerate(ids):
         if vid not in V: continue
-        revs = sorted(((t['score'], h) for h, c in cr.items() for t in c['top'].get(V[vid]['category'], []) if t['venue'] == vid),
-                      key=lambda x: (-x[0], x[1]))
-        lead = next(((s, h) for s, h in revs if D['video'].get('%s:%s' % (cr[h]['id'], vid))), None)
-        if not lead: continue
-        s, h = lead
-        loc = (D['locals'].get(vid) or {}).get('score')
+        went = B.live.been(D, vid)
+        h = next((h for h, _ in went if D['video'].get('%s:%s' % (cr[h]['id'], vid))), None)
+        if not h: continue
         drive = a['pick']['drive'] if k == 0 else next((o['drive'] for o in a['others'] if o['venue'] == vid), '')
         rail.append({'v': V[vid], 'h': h, 'still': B.live.still(D['video']['%s:%s' % (cr[h]['id'], vid)]),
-                     'score': loc if loc is not None else s, 'loved': sum(1 for x, _ in revs if x >= 8), 'drive': drive,
-                     'tint': cr[h]['tint'] % 6})
+                     'score': (D['locals'].get(vid) or {}).get('score'), 'been': len(went), 'drive': drive, 'tint': cr[h]['tint'] % 6})
     G['rail'] = rail
-    G['dishes'] = B.live.dishes(ids[:1]) if rail else {}
 
 
-def cover_place(D, v, loved):
-    for h in loved:
+def cover_place(D, v, went):
+    for h in went:
         c = D['creators'][h]
         vid = D['video'].get('%s:%s' % (c['id'], v))
         if vid: return B.live.still(vid)
     return D['photos'].get(v)
 
 
-# ---------- hero: someone else's reccos, as the app draws it now ----------
+# ---------- hero: a creator's reccos, as the app draws them ----------
+def owner(h, name):
+    """Whose page it is, inside a sentence: their name when it's one word, else their handle (the app's ownerName)."""
+    return name if len((name or '').split()) == 1 else h
+
+
+PLAY9 = '<i class="dpl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg></i>'
+DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+
+def creator_row(r):
+    """CreatorRow.tsx: led by what they had (their photo of it, which plays their video), then the place, the dish, and
+    what it is, where and when. No number: creators don't give those. On the right, your bookmark."""
+    hue, ground = B.CAT[r['cat']]
+    pic = '<img src="%s" alt="">' % r['photo'] if r['photo'] else B.mk('lm-' + r['cat'], '', 'color:%s' % hue)
+    meta = E(' · '.join(x for x in (r['kind'], r['suburb']) if x))
+    return ('<div class="krow crw"><span class="dsh" style="background:%s">%s%s</span><div class="tx"><div class="nm">%s</div>%s'
+            '<div class="mt"><span class="m1">%s</span><span class="m2">\u00a0· <i data-ago="%s">%s</i></span></div></div>%s</div>') % (
+        ground, pic, PLAY9, E(r['name']), ('<div class="hd1">%s</div>' % E(r['dish'])) if r['dish'] else '', meta, r['at'][:10],
+        B.live.ago(r['at'], B.D['today']), B.mk('lm-want', 'bk'))
+
+
+def glide_at(p):
+    """How far through its time the page's glide (site.css --glide) has covered p of its way."""
+    lo, hi = 0.0, 1.0
+    for _ in range(30):
+        t = (lo + hi) / 2
+        if 3 * (1 - t) ** 2 * t * .9 + 3 * (1 - t) * t * t + t ** 3 < p: lo = t
+        else: hi = t
+    return 3 * (1 - t) ** 2 * t * .25 + 3 * (1 - t) * t * t * .3 + t ** 3
+
+
 def profile_screen(h, name, fl, focus, tabs, rows, i_on):
+    """Their page from the top, scrolling to their list (site.js: .top is the top of the page; at rest it's on the list,
+    with the app's small title, List and Map and the kinds of place held under the bar)."""
     c = B.D['creators'][h]
     guides = G['mine'].get(h, [])[:3]
     gc = ''.join(
@@ -254,23 +278,28 @@ def profile_screen(h, name, fl, focus, tabs, rows, i_on):
             ('<img src="%s" alt="">' % img(g['cover'])) if g['cover'] else '',
             '<i class="gpl">%s</i>' % B.PLAY if g['video'] and g['cover'] else '', E(g['kicker'] or ''), E(g['title']), g['n'])
         for g in guides)
+    who = owner(h, name)
     band = ('<div class="gband"><div class="gb-h"><b>%s’s Guides</b><span>%d</span></div><div class="gb-r">%s</div></div>'
-            % (E(h), len(G['mine'].get(h, [])), gc)) if guides else ''
+            % (E(who), len(G['mine'].get(h, [])), gc)) if guides else ''
     on = tabs[4]
-    ct = B.ctabs([('restaurants', 'Restaurants', tabs[0], on == 'restaurants'), ('cafes', 'Cafés', tabs[1], on == 'cafes'),
-                  ('bars', 'Bars', tabs[2], False), ('pubs', 'Pubs', tabs[3], False)])
-    rr = ''.join('<div class="prow krow"><span class="rk">%d</span><div class="tx"><div class="nm">%s</div><div class="cap">%s · %s</div></div>'
-                 '<span class="sc %s">%s</span></div>' % (i + 1, E(n), E(sub), B.price(t), B.band(s), B.f1(s))
-                 for i, (n, sub, t, s) in enumerate(rows))
-    # The view switch (List · Map) under the band, as the app's pushed profile has it: a light thumb on List.
+    tb = [('restaurants', 'Restaurants', tabs[0], on == 'restaurants'), ('cafes', 'Cafés', tabs[1], on == 'cafes'),
+          ('bars', 'Bars', tabs[2], on == 'bars'), ('pubs', 'Pubs', tabs[3], on == 'pubs')]
+    # The view switch (List · Map), as the app's pushed profile has it: a light thumb on List.
     seg = '<div class="vseg"><span class="on">%sList</span><span>%sMap</span></div>' % (LISTI, MAPI)
-    return ('<div class="scr ks%s">%s<div class="tbar pbar">%s<span class="pr"><span class="fpill">Follow</span><i class="more">%s</i></span></div>'
-            '<div class="plock"><div class="lock" role="img" aria-label="%s’s reccos"><span class="lw" aria-hidden="true">%s’s</span><wbr>%s</div></div>'
-            '<div class="pid"><img src="%s" alt=""><div><div class="ph">@%s %s</div><div class="pfo">%s</div></div></div>'
-            '<div class="pnums"><div><b>%d</b><span>reccos</span></div><div><b>%s</b><span>on TikTok</span></div></div>'
-            '%s%s%s<div class="krows">%s</div><div class="home"></div></div>') % (
-        ' on' if i_on else '', B.SBAR, B.BACK, MORE, E(h), E(h), B.wm(label='', live=False), B.avatar(h), h, B.VER(), focus,
-        c['reviews'], fl, band, seg, ct, rr)
+    lock = lambda label: '<div class="plock"><div class="lock"%s><span class="lw" aria-hidden="true">%s’s</span><wbr>%s</div></div>' % (
+        (' role="img" aria-label="%s’s reccos"' % E(h)) if label else ' aria-hidden="true"', E(h), B.wm(label='', live=False))
+    chips = ''.join('<span>%s%s</span>' % (t, DOWN) for t in (('Cuisine' if on == 'restaurants' else 'Type'), 'Where', 'Price')) + '<span class="so">Newest%s</span>' % DOWN
+    said = '' if c['claimed'] else '<div class="kput">Put together by reccos from %s’s TikToks. <b>Is this you?</b></div>' % E(who)
+    top = ('<div class="ktop">%s<div class="pid"><img src="%s" alt=""><div><div class="ph">@%s %s</div><div class="pfo">%s</div></div></div>%s'
+           '<div class="pnums"><div><b>%d</b><span>reccos</span></div><div><b>%s</b><span>on TikTok</span></div></div>'
+           '%s%s%s<div class="kchips">%s</div></div>') % (lock(True), B.avatar(h), h, B.VER(h), focus, said, c['reviews'], fl, band, seg, B.ctabs(tb, True), chips)
+    # How far the list sits below where it rests, at the top of the page: the blocks above it, at their set heights.
+    drop = 376 + (48 if said else 0) + (136 if band else 0) - 154
+    # When List and Map reach the held bar, 68 short of the end: the bar takes over right then.
+    held = round(900 * glide_at(1 - 68 / drop))
+    return ('<div class="scr ks%s" style="--drop:%dpx;--held:%dms">%s<div class="krows">%s</div><div class="khd">%s<div class="khs">%s%s</div></div>'
+            '<div class="kbar">%s<div class="tbar pbar">%s<span class="pr"><span class="fpill">Follow</span><i class="more">%s</i></span></div></div><div class="home"></div></div>') % (
+        ' on' if i_on else '', drop, held, top, ''.join(creator_row(r) for r in rows), lock(False), seg, B.ctabs(tb, False), B.SBAR, B.BACK, MORE)
 
 
 # ---------- Discover: Guides ----------
@@ -286,20 +315,19 @@ def guides_block():
     reel = ''.join('<li>%s<span class="n">%s</span></li>' % (thumb(p), E(p['v']['name'])) for p in con['places'])
     land = []
     for p in con['places'][:4]:
-        # The creators' average, with "avg" right under it, as the Guide's rows and Spin it say it.
-        sc = ('<span class="lsc"><span class="s %s">%s</span><span class="avg">avg</span></span>' % (B.band(p['avg']), B.f1(p['avg']))) if p['avg'] is not None else ''
-        n = len(p['lovers'])
-        who = ('<span class="lb"><span class="fs">%s</span><span><b>%d creator%s</b> loved it</span></span>' % (
-            ''.join(face(h, 'f s') for h in p['lovers'][:4]), n, '' if n == 1 else 's')) if n else ''
+        # Who's been, as the Guide's rows say it (ConsensusLine). No average: creators don't give scores.
+        n = len(p['been'])
+        who = ('<span class="lb"><span class="fs">%s</span><span><b>%d creator%s</b> ha%s been</span></span>' % (
+            ''.join(face(h, 'f s') for h in p['been'][:4]), n, '' if n == 1 else 's', 's' if n == 1 else 've')) if n else ''
         hue, ground = B.CAT[p['v']['category']]
         # No photo: its category colour with the mark large in the corner (Small patterns › Loading details).
         ph = ('<span class="lph"><img src="%s" alt="" loading="lazy" decoding="async"></span>' % img(p['photo'])) if p['photo'] else \
             '<span class="lph none" style="background:%s">%s</span>' % (ground, B.mk('lm-' + p['v']['category'], '', 'color:%s' % hue))
         # The first place rests landed, so the card is whole before it spins (and without JavaScript).
         land.append('<div class="land%s" data-i="%d">%s<span class="lt"><span class="ln">%s</span>'
-                    '<span class="lm">%s · %s · #%d\u00a0in\u00a0the\u00a0Guide</span>%s</span>%s</div>' % (
+                    '<span class="lm">%s · %s · #%d\u00a0in\u00a0the\u00a0Guide</span>%s</span></div>' % (
                         ' on' if p['rank'] == 1 else '', p['rank'] - 1, ph, E(p['v']['name']),
-                        E(p['v']['suburb'] or ''), B.price(p['v']['price_tier'] or 1), p['rank'], who, sc))
+                        E(p['v']['suburb'] or ''), B.price(p['v']['price_tier'] or 1), p['rank'], who))
     picks = ''
     for g in G['picks'][:3]:
         picks += ('<a class="gpick" href="#get"><span class="gp-c">%s%s</span><span class="gp-t"><span class="k">%s</span><span class="t">%s</span>'
@@ -308,7 +336,7 @@ def guides_block():
             E(g['kicker'] or 'Guide'), E(g['title']), face(g['handle'], 'f s'), E(g['handle'] or ''), g['n'], B.CHEV)
     return ('<div class="guides">'
             '<div class="gd-h rv"><div class="sh">%s<h3 class="h3">Guides</h3></div>'
-            '<p class="sh-l">The foodies’ Top 10s, and Melbourne’s own, put together from theirs.</p></div>'
+            '<p class="sh-l">Lists from the foodies’ videos, and Melbourne’s own, put together from theirs.</p></div>'
             '<div class="gd-g">'
             '<div class="gcon" data-spin>'
             '<div class="gc-top"><span class="gstack" aria-hidden="true">%s</span><div class="gc-t"><span class="k">By %d creators</span>'
@@ -322,6 +350,11 @@ def guides_block():
 
 
 # ---------- Or just ask: a conversation ----------
+def locals_said(s):
+    """A place's Locals score beside words, as the app says it ("Locals 8.8"); nothing until it has one."""
+    return '' if s is None else '<span class="sc %s"><i class="lo">Locals </i>%s</span>' % (B.band(s), B.f1(s))
+
+
 def ask_block():
     rail = G.get('rail') or []
     if len(rail) < 2: return ''
@@ -329,24 +362,27 @@ def ask_block():
     P = rail[0]
     tiles = ''
     for k, r in enumerate(rail):
-        # The app's rail tile (chat.tsx OptionTile): the score in ink top left, the creator's face in a 2pt ring of their
+        # The app's rail tile (chat.tsx OptionTile): the Locals score in ink top left if it has one, the creator's face in a 2pt ring of their
         # colour top right, then the name, how far and what it costs, and their @handle in their colour.
         tiles += ('<div class="vtl%s"><img src="%s" alt=""><span class="vt-s">%s</span><span class="vt-f" style="--ac:%s">%s</span>'
                   '<span class="vt-b"><span class="n">%s</span><span class="mt">%s · %s</span><span class="vh" style="color:%s">@%s</span></span></div>') % (
-            ' first' if k == 0 else '', img(r['still']), B.f1(r['score']), B.ACC[r['tint']],
+            ' first' if k == 0 else '', img(r['still']), ('<b>%s</b><i>Locals</i>' % B.f1(r['score'])) if r['score'] is not None else '', B.ACC[r['tint']],
             face(r['h'], 'f b'), E(r['v']['name']), E(r['drive'] or r['v']['suburb'] or ''), B.price(r['v']['price_tier'] or 1),
             B.ACC[r['tint']], r['h'])
     names = ['<u>%s</u>' % E(r['v']['name']) for r in rail]
-    loved = P['loved']
-    first = ('%s is the one: %s creators loved it, and it’s %s. %s close behind.' % (
-        names[0], B.NUM[loved] if loved < len(B.NUM) else loved, ('a %s away' % E(P['drive'])) if P['drive'] else 'not far',
-        (' and '.join(names[1:3]) + (' are' if len(names) > 2 else ' is'))))
-    ds = (G.get('dishes') or {}).get(P['v']['id'], [])
+    n = P['been']
+    # Why it's the pick is what was asked for (content.json), never how many creators have been: others can have more.
+    first = ('%s is the one: %s, and %s creator%s been. %s too.' % (
+        names[0], ', '.join(x for x in (E(a['pick'].get('why') or ''), ('a %s' % E(P['drive'])) if P['drive'] else '') if x) or 'not far',
+        B.NUM[n] if n < len(B.NUM) else n, ' has' if n == 1 else 's have', ' and '.join(names[1:3]) + (' fit' if len(names) > 2 else ' fits')))
+    # What they had, by different people: the newest two dishes that aren't the same.
+    ds = []
+    for h, d in B.live.been(B.D, P['v']['id']):
+        if d and not any(d.split()[0] == x.split()[0] for _, x in ds): ds.append((h, d))
     if len(ds) >= 2:
-        (h1, d1, _), (h2, d2, s2) = ds[0], ds[1]
-        second = 'Go for the %s, @%s’s pick, or the %s @%s gave %s.' % (E(d1), h1, E(d2), h2, B.f1(s2))
+        second = 'Go for the %s @%s had, or the %s @%s had.' % (E(ds[0][1]), ds[0][0], E(ds[1][1]), ds[1][0])
     elif ds:
-        second = 'Go for the %s, @%s’s pick.' % (E(ds[0][1]), ds[0][0])
+        second = 'Go for the %s, as @%s did.' % (E(ds[0][1]), ds[0][0])
     else:
         second = ''
     follow = 'What to order at %s' % P['v']['name']
@@ -356,9 +392,9 @@ def ask_block():
     pv = P['v']
     # A question about one place answers with its row, then Save and Directions as text actions (chat.tsx PlaceLine).
     row = ('<div class="arow2"><span class="mk1">%s</span><span class="tx"><span class="nm">%s</span><span class="cap">%s · %s · %s</span></span>'
-           '<span class="sc %s">%s</span></div><div class="apills"><span class="ta">%sSave</span><span class="ta">Directions%s</span></div>') % (
+           '%s</div><div class="apills"><span class="ta">%sSave</span><span class="ta">Directions%s</span></div>') % (
         B.mk('lm-' + pv['category'], '', 'color:%s' % B.CAT[pv['category']][0]), E(pv['name']), E(pv['suburb'] or ''), B.price(pv['price_tier'] or 1), E(P['drive'] or ''),
-        B.band(P['score']), B.f1(P['score']), B.mk('lm-want', '', 'color:var(--redt)'), OUTA)
+        locals_said(P['score']), B.mk('lm-want', '', 'color:var(--redt)'), OUTA)
     vp = ask_player(P)
     screen = ('<div class="scr ascr2"><div class="frost"></div>%s<div class="th-top"><span class="shr">%s</span></div>'
               '<div class="thread2"><div class="turn t1"><div class="qb">%s</div>'
@@ -380,7 +416,7 @@ def ask_block():
             '<li>%s<span>Knows what’s open, how far it is and what it costs. See it all on a map.</span></li>'
             '<li>%s<span>Ask about your own lists and friends too: “what did Julie love?”</span></li></ul></div>'
             '%s</div>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, PLUSC, B.CLOCK, pfaces('J'), B.phone(screen, label=(
-        'reccos answering “%s”: %s is the one, with %s close behind, each with a foodie’s video; then the places on a map, '
+        'reccos answering “%s”: %s is the one, with %s too, each with a foodie’s video; then the places on a map, '
         'and a follow-up on what to order.') % (a['query'], P['v']['name'], ' and '.join(r['v']['name'] for r in rail[1:3]))))
 
 
@@ -397,7 +433,7 @@ def _merc(lng, lat, z):
 
 def ask_map(rail, chips):
     """Map mode over the thread: the map edge to edge (fading into navy under the header and behind the cards), each place
-    a dot in its verdict's colour with its score, the chosen one its creator's face; a row of boxless cards at the foot.
+    a dot (in its verdict's colour with its score where people have scored it), the chosen one its creator's face; a row of boxless cards at the foot.
     Two states: open on the first place, then a swipe to the second. Empty if any place would fall off the map's frame."""
     m = B.CONTENT['ask'].get('map')
     if not m or len(rail) < 2: return ''
@@ -410,7 +446,8 @@ def ask_map(rail, chips):
         x, y = round(x - cx + 195, 1), round(y - cy + 422, 1)
         if not (22 <= x <= 368 and 140 <= y <= 500): return ''
         pts.append((x, y))
-    hue = lambda s: 'var(--red)' if s >= 8 else 'var(--gold)' if s >= 5 else 'var(--slate)'
+    # A place with no Locals score has no verdict, so no verdict's colour and no number (AskMap): ink.
+    hue = lambda s: 'var(--ink)' if s is None else 'var(--red)' if s >= 8 else 'var(--gold)' if s >= 5 else 'var(--slate)'
 
     def side(x, y, reach, others):
         # AskMap's sideOf: the right, unless a neighbour or the screen's edge (16pt clear) is there and the left is clear.
@@ -421,6 +458,7 @@ def ask_map(rail, chips):
 
     def label(x, y, gap, reach, s, others, cls=''):
         # The score beside its pin: 15pt by a dot (2pt past its 16pt navy disc), 19pt by the face (6pt past its 54pt edge).
+        if s is None: return ''
         d = side(x, y, reach, others)
         return '<span class="am-sc %s%s" style="left:%spx;top:%spx">%s</span>' % (
             B.band(s), cls + (' l' if d < 0 else ''), round(x + d * gap, 1), y, B.f1(s))
@@ -453,10 +491,10 @@ def ask_map(rail, chips):
         mins = (r['drive'] or '').replace(' drive', '')
         meta = ' · '.join(x for x in (E(mins) if mins else E(v['suburb'] or ''), B.price(v['price_tier'] or 1)) if x)
         cards += ('<div class="am-card c%d"><div class="am-top"><span class="am-st"><img src="%s" alt=""><i>%s</i></span>'
-                  '<span class="am-tx"><span class="am-nm"><b>%s</b><span class="sc %s">%s</span></span><span class="am-mt">%s</span>'
+                  '<span class="am-tx"><span class="am-nm"><b>%s</b>%s</span><span class="am-mt">%s</span>'
                   '<span class="am-by">%s<span style="color:%s">@%s</span></span></span></div>'
                   '<div class="am-bt"><span class="am-w">%sWant to try</span><span class="am-r">Give it a recco</span></div></div>') % (
-            k, img(r['still']), B.PLAY, E(v['name']), B.band(r['score']), B.f1(r['score']), meta, face(r['h'], 'f'), B.ACC[r['tint']], r['h'],
+            k, img(r['still']), B.PLAY, E(v['name']), locals_said(r['score']), meta, face(r['h'], 'f'), B.ACC[r['tint']], r['h'],
             B.mk('lm-want', '', 'color:var(--fnt)'))
     # The header is the + search's (embedded): back, the title and the count, clear of the thread's share mark, which
     # stays top right over the map. The back chevron is the app's own BackIcon.
@@ -491,13 +529,10 @@ def keyboard():
 
 
 def pick_videos(P, n=4):
-    """The creators' videos of a place, best score first: [(score, handle, video id)]."""
+    """The creators' videos of a place, newest first: [(handle, what they had, video id)]."""
     D = B.D
-    cr = D['creators']
-    revs = sorted(((t['score'], h) for h, c in cr.items() for t in c['top'].get(P['v']['category'], []) if t['venue'] == P['v']['id']),
-                  key=lambda x: (-x[0], x[1]))
-    vids = [(s, h, D['video'].get('%s:%s' % (cr[h]['id'], P['v']['id']))) for s, h in revs]
-    return [(s, h, v) for s, h, v in vids if v][:n]
+    vids = [(h, d, D['video'].get('%s:%s' % (D['creators'][h]['id'], P['v']['id']))) for h, d in B.live.been(D, P['v']['id'])]
+    return [(h, d, v) for h, d, v in vids if v][:n]
 
 
 def ask_player(P):
@@ -507,12 +542,12 @@ def ask_player(P):
     vids = pick_videos(P)
     if len(vids) < 2: return ''
     cards = ''.join('<div class="vc%s"><img src="%s" alt=""><span class="pr"><i></i></span></div>' % (' live' if i == 0 else '', img(B.live.still(v)))
-                    for i, (s, h, v) in enumerate(vids))
+                    for i, (h, d, v) in enumerate(vids))
     metas = ''.join(('<div class="vm%s"><div class="r1"><img src="%s" alt=""><div class="t"><div class="hn">@%s %s</div><div class="cap">%s on TikTok</div></div>'
                      '<span class="gb">%s</span><span class="gb">%s</span></div>'
-                     '<div class="r2">%s<span class="chipS">%s</span></div></div>') % (
-        ' on' if i == 0 else '', B.avatar(h), h, B.VER(), B.fl_short(cr[h]['followers']), B.MUTE, B.OUT_ICON, B.mk('rx-loved'), B.f1(s))
-        for i, (s, h, v) in enumerate(vids))
+                     '<div class="r2">%s</div></div>') % (
+        ' on' if i == 0 else '', B.avatar(h), h, B.VER(h), B.fl_short(cr[h]['followers']), B.MUTE, B.OUT_ICON, ('Order this: <b>%s</b>' % E(d)) if d else '')
+        for i, (h, d, v) in enumerate(vids))
     dots = ''.join('<i%s></i>' % (' class="on"' if i == 0 else '') for i in range(len(vids)))
     return ('<div class="vp" aria-hidden="true"><div class="vp-bg"></div>%s<div class="vp-top"><div class="t"><div class="l">%s</div>'
             '<div class="cap">%d videos on TikTok</div></div><span class="gb">%s</span></div>'
@@ -588,7 +623,7 @@ def stack_screens():
     # The Locals line (vsLocals): Tori no Keiji's Locals score beside your 9.6.
     lo = (B.D.get('locals') or {}).get(35, {}).get('score')
     if lo is None:
-        LOCALS = '<div class="lloc">You’re one of the first to recco it.</div>'
+        LOCALS = '<div class="lloc">You’re one of the first locals to give it a recco.</div>'
     else:
         gap = 9.6 - lo
         LOCALS = '<div class="lloc">Locals %s · %s</div>' % (B.f1(lo), 'You’re in step with the locals.' if abs(gap) < 0.3 else 'You’re keener than the locals.' if gap > 0 else 'You’re tougher than the locals.')
@@ -625,7 +660,7 @@ def stack_screens():
     # there's no reason), the three faces, then Want to try's bookmark.
     guess = ''.join('<div class="gs"><span class="mw">%s</span><span class="tx"><b>%s</b><i>%s</i></span><span class="g3">%s%s%s</span><span class="gw">%s</span></div>' % (
         B.mk('lm-' + c, '', 'color:%s' % B.CAT[c][0]), E(n), E(m), B.mk('rx-loved'), B.mk('rx-fine-s'), B.mk('rx-disliked'), B.mk('lm-want', '', 'color:var(--fnt)'))
-        for c, n, m in [('restaurants', 'Supernormal', 'CBD · Saved 2 weeks ago'), ('cafes', 'Hector’s Deli', 'Richmond · @brosonbites loved it'),
+        for c, n, m in [('restaurants', 'Supernormal', 'CBD · Saved 2 weeks ago'), ('cafes', 'Hector’s Deli', 'Richmond · Reccoed by @brosonbites'),
                         ('bars', 'Bar Liberty', 'Fitzroy · Popular near you')])
     # My reccos' header marks (Simon, 6 Dec: header items are marks): the streak, share and your avatar.
     marks = ('<span class="hmarks"><span class="stk2">%s<b>4</b></span>%s%s</span>' % (
@@ -657,12 +692,12 @@ def whereto_block():
               '<div class="pp2"><div class="ptap">Tap your face to start</div><div class="part">Your part: up to 2 picks, then quick calls</div>'
               '<div class="then">then %s Simon</div></div><div class="home"></div></div>') % (
         jt, ja, B.SBAR, B.CHL, B.CLOSE, peek(), S)
-    # A blind call on the app's head-to-head (DuelPair): Julie's turn at the top, centred; each place with who loved it,
+    # A blind call on the app's head-to-head (DuelPair): Julie's turn at the top, centred; each place with who's been,
     # its name and where; the eyes between them on a hairline, looking from one to the other as the app's do; then the
     # app's one way out of a call, Too close to call (TieButton: the tie mark beside the words, no box). Where to? has no
     # Too different to compare: the app is right (Simon, 11 Dec, 11pm).
     def card(cls, r):
-        return ('<div class="dc %s"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">Loved by @%s</span>'
+        return ('<div class="dc %s"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">Reccoed by @%s</span>'
                 '<span class="n">%s</span><span class="m">%s · %s</span></div></div>') % (
             cls, img(r['still']), r['h'], E(r['v']['name']), E(r['v']['suburb'] or ''), B.price(r['v']['price_tier'] or 1))
     duel = ('<div class="scr wt2" style="--ja:%s">%s<div class="turnh"><span class="tf">%s</span><b>Julie’s turn</b>'
@@ -696,18 +731,15 @@ def whereto_block():
 
 
 def place_videos(P):
-    """A place's creators' videos (PlaceVideos), the one who loved it most first, as the place page's tiles
-    (VideoFace): their verdict and score top left, their face in a ring of their colour top right, play in the middle,
-    what they ordered and their @handle at the foot."""
+    """A place's creators' videos (PlaceVideos), as the place page's tiles (VideoFace): their face in a ring of their
+    colour top right, play in the middle, what they ordered and their @handle at the foot. No verdict: they give none."""
     cr = B.D['creators']
-    dish = {h: d for h, d, _ in (G.get('dishes') or {}).get(P['v']['id'], [])}
     tiles = ''
-    for sc, h, v in pick_videos(P, 3):
+    for h, d, v in pick_videos(P, 3):
         ac = B.ACC[cr[h]['tint'] % 6]
-        tiles += ('<div class="rvt"><img src="%s" alt=""><span class="rvs">%s<b>%s</b></span><span class="rvf" style="--ac:%s">%s</span>'
+        tiles += ('<div class="rvt"><img src="%s" alt=""><span class="rvf" style="--ac:%s">%s</span>'
                   '<i class="rvp">%s</i><span class="rvd">%s<span style="color:%s">@%s</span></span></div>') % (
-            img(B.live.still(v)), B.mk(*(('rx-loved', '', 'color:var(--red)') if sc >= 8 else ('rx-fine-s', '', 'color:var(--gold)') if sc >= 5 else ('rx-disliked', '', 'color:var(--slate)'))), B.f1(sc), ac, face(h, 'f'),
-            B.PLAY, ('<b>%s</b>' % E(dish[h])) if dish.get(h) else '', ac, h)
+            img(B.live.still(v)), ac, face(h, 'f'), B.PLAY, ('<b>%s</b>' % E(d)) if d else '', ac, h)
     return ('<div class="rvr">%s</div>' % tiles) if tiles else ''
 
 

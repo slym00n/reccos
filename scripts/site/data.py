@@ -5,6 +5,8 @@ nothing here is more than anyone can already see in the app. Row-level security 
 Standard library only, so the scheduled GitHub Action needs no installs.
 """
 import json
+import os
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -56,16 +58,17 @@ def melbourne_today():
 
 
 def load():
-    profiles = get('profiles?select=id,username,display_name,avatar_path,creator_verified_at,creator_focus,follower_label,tint'
+    profiles = get('profiles?select=id,username,display_name,avatar_path,creator_focus,follower_label,tint,claimed_at'
                    '&is_creator=is.true&order=id')
     by_id = {p['id']: p for p in profiles}
+    # Creators give no scores or order, so none is read (Simon, 15 Dec 2026): where they've been, what they had, and when.
     reccos = []
     users = sorted(by_id)
     for k in range(0, len(users), 40):
-        reccos += get('reccos?select=id,user_id,venue_id,category,score,position&user_id=in.(%s)&order=id'
+        reccos += get('reccos?select=id,user_id,venue_id,category,dish,created_at&user_id=in.(%s)&order=id'
                       % ','.join(users[k:k + 40]))
     opened = get('just_opened?select=venue_id,opened_on,created_at,sort,badge,note&order=venue_id')
-    locals_ = {r['venue_id']: r for r in get('venue_locals?select=venue_id,n,score&order=venue_id')}
+    locals_ = {r['venue_id']: r for r in get('venue_locals?select=venue_id,n,people_n,people_avg&order=venue_id')}
     reviews = get('creator_reviews?select=user_id,venue_id&order=user_id,venue_id')
 
     # Each creator's videos, newest first: the still and the loop behind a review (video-previews/<id>/).
@@ -129,7 +132,8 @@ def load():
     venues = {}
     wl = sorted(want)
     for k in range(0, len(wl), 150):
-        for v in get('venues?select=id,name,category,suburb,price_tier,cuisine,status,lat,lng&id=%s&order=id' % ids_in(wl[k:k + 150])):
+        for v in get('venues?select=id,name,category,suburb,price_tier,cuisine,tags,status,lat,lng&id=%s&order=id' % ids_in(wl[k:k + 150])):
+            v['name'] = v['name'].replace("'", '’')  # the database has both
             venues[v['id']] = v
 
     creators = {}
@@ -139,15 +143,15 @@ def load():
         for r in mine:
             cats.setdefault(r['category'], []).append(r)
         for c in cats:
-            cats[c].sort(key=lambda r: (-r['score'], r['position'] if r['position'] is not None else 0, r['id']))
+            cats[c].sort(key=lambda r: (r['created_at'] or '', r['id']), reverse=True)  # newest first, as their page
         creators[p['username']] = {
             'id': p['id'], 'handle': p['username'], 'name': p['display_name'] or p['username'],
             'focus': p['creator_focus'] or '', 'followers': p['follower_label'] or '',
             'avatar': storage('avatars', p['avatar_path']) if p['avatar_path'] else None,
-            'verified': bool(p['creator_verified_at']), 'tint': p['tint'] if p['tint'] is not None else 0,
+            'claimed': bool(p['claimed_at']), 'tint': p['tint'] if p['tint'] is not None else 0,
             'reviews': len(mine),
             'counts': {c: len(v) for c, v in cats.items()},
-            'top': {c: [{'venue': r['venue_id'], 'score': r['score']} for r in v] for c, v in cats.items()},
+            'been': {c: [{'venue': r['venue_id'], 'dish': r['dish'] or '', 'at': r['created_at'] or ''} for r in v] for c, v in cats.items()},
         }
 
     photos = {}
@@ -169,7 +173,8 @@ def load():
                   'places': len({r['venue_id'] for r in reccos if r['venue_id'] in venues})},
         'creators': creators,
         'venues': venues,
-        'locals': {k: {'n': v['n'], 'score': v['score']} for k, v in locals_.items()},
+        # The Locals score is people's, and shows from three of them (the app's localsShown). n counts everyone who's been.
+        'locals': {k: {'n': v['n'], 'score': v['people_avg'] if (v['people_n'] or 0) >= 3 else None} for k, v in locals_.items()},
         'reviewers': {k: len(v) for k, v in reviewers.items()},
         'opened': opened,
         'photos': photos,
@@ -181,16 +186,39 @@ def load():
     }
 
 
-def dishes(venue_ids):
-    """What each creator ordered, by place: {venue: [(handle, dish, score)]}, best score first."""
-    out = {}
-    for r in get('reccos?select=venue_id,dish,score,profiles(username,is_creator)&dish=not.is.null&venue_id=%s&order=id' % ids_in(venue_ids)):
-        p = r.get('profiles') or {}
-        if p.get('is_creator'):
-            out.setdefault(r['venue_id'], []).append((p['username'], r['dish'], r['score']))
-    for v in out.values():
-        v.sort(key=lambda x: -x[2])
-    return out
+def been(D, venue_id):
+    """The creators who've been to a place, newest first: [(handle, what they had)]."""
+    out = [(t['at'], h, t['dish']) for h, c in D['creators'].items() for ts in c['been'].values() for t in ts if t['venue'] == venue_id]
+    return [(h, dish) for _, h, dish in sorted(out, reverse=True)]
+
+
+def dish_photos(user_id):
+    """A creator's own photos of what they had, from their videos: {venue: address}."""
+    return {r['venue_id']: storage('recco-photos', r['path']) for r in get('rpc/dish_photos?p_user=%s&order=venue_id' % user_id)}
+
+
+KINDS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kinds.json'), encoding='utf-8'))
+
+
+def kind(v):
+    """What a place serves, in one word ("Seafood", "Wine bar"), as the app's kindName says it."""
+    tags = [*(v.get('tags') or []), *([v['cuisine'].lower()] if v.get('cuisine') else [])]
+    known = KINDS.get(v['category']) or {}
+    out = next((known[t] for t in tags if t in known), '')
+    if out or not tags: return out
+    # A tag with no name of its own: its places keep their capitals ("Southeast Asian", not "Southeast asian").
+    return re.sub(r'\b(asian|european|african|american|islander|thai|chinese|japanese|korean|lebanese|french)\b', lambda m: m[0].title(),
+                  tags[0][:1].upper() + tags[0][1:]) if len(tags[0]) > 4 else tags[0].upper()
+
+
+def ago(at, today):
+    """When they went, as the app's rows say it: "3d ago", "2w ago", then the month. site.js says it again on the visitor's day."""
+    d, t = datetime.fromisoformat(at.replace('Z', '+00:00')).astimezone(ZoneInfo('Australia/Melbourne')).date(), date.fromisoformat(today)
+    k = (t - d).days
+    if k <= 0: return 'today'
+    if k < 7: return '%dd ago' % k
+    if k < 63: return '%dw ago' % (k // 7)
+    return MON[d.month - 1] + ('' if d.year == t.year else ' %d' % d.year)
 
 
 def still(video_id):

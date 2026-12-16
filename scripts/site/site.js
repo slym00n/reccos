@@ -70,6 +70,12 @@ class Component extends DCLogic {
       hto.classList.toggle('hto-off', !n);
     }
     this.$$('.tk[data-on]').forEach((k) => k.classList.toggle('tk-off', k.dataset.on <= today));
+    // When a creator went, on the visitor's day (data.py's ago).
+    const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    this.$$('[data-ago]').forEach((n) => {
+      const at = n.dataset.ago, k = Math.round((new Date(today + 'T00:00:00Z') - new Date(at + 'T00:00:00Z')) / 864e5);
+      n.textContent = k <= 0 ? 'today' : k < 7 ? k + 'd ago' : k < 63 ? Math.floor(k / 7) + 'w ago' : M[+at.slice(5, 7) - 1] + (at.slice(0, 4) === today.slice(0, 4) ? '' : ' ' + at.slice(0, 4));
+    });
   }
 
   up(root) {
@@ -207,24 +213,31 @@ class Component extends DCLogic {
     this.later(again, d + 180 + 600 + HOLD);
   }
 
-  // The sort: one creator at a time (@eatwithkevin, @melbfoodieee, @brosonbites). Their video tiles fly into the phone
-  // and land as scored rows (a round-up video lands as several), the list holds, then the next creator's feed comes in.
+  // The sort: one creator at a time (content.json's sort). Their video tiles fly into the phone and land on the photos of
+  // what they had (a round-up video lands as several rows), the list holds, then the next creator's page comes in.
   sort(d) {
     const st = this.$('.sort');
     if (!st) return;
     const groups = this.$$('.tg', st).map((g) => this.$$('.tile', g));
     const screens = this.$$('.ks', st);
     if (this.rm) { if (screens[0]) this.$$('.krow', screens[0]).forEach((r) => r.classList.add('on')); return; }
-    const GAP = 340, HOLD = 4600, SWAP = 520;
+    // Each creator's page opens at the top (who they are), scrolls to their list, and their newest videos land on it.
+    const GAP = 340, HOLD = 4600, SWAP = 520, SCROLL = 640;
+    const toTop = (scr) => { if (!scr) return; scr.classList.add('now', 'top'); void scr.offsetWidth; scr.classList.remove('now', 'bye'); };
+    screens.forEach(toTop);
     let g = 0;
     const fly = (t, rows) => {
       const r0 = rows[0];
       if (!r0) return;
-      const a = t.getBoundingClientRect(), b = r0.getBoundingClientRect();
-      const tx = b.left + b.width * 0.3, ty = b.top + b.height / 2;
-      t.style.setProperty('--fx', Math.round(tx - (a.left + a.width / 2)) + 'px');
-      t.style.setProperty('--fy', Math.round(ty - (a.top + a.height / 2)) + 'px');
-      t.style.setProperty('--fs', Math.max(0.14, (b.height * 1.1) / a.height).toFixed(3));
+      // Onto the photo of what they had: the row it lands on is where that video went. Worked out from the phone's own
+      // layout (a 390pt screen, the list resting at 252), so the page can still be settling as the first one leaves, and
+      // browsers that measure inside a zoomed screen differently agree. The tile's drift shrinks with it, so it's taken out.
+      const mid = (n) => { const b = n.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+      const clip = r0.closest('.clip'), c = clip.getBoundingClientRect(), z = clip.clientWidth / 390, p = r0.querySelector('.dsh');
+      const fs = (p.offsetWidth * z) / t.offsetWidth, [ax, ay] = mid(t), [ix, iy] = mid(t.firstElementChild);
+      t.style.setProperty('--fx', (c.left + (p.offsetLeft + p.offsetWidth / 2) * z - ax - (ix - ax) * fs).toFixed(1) + 'px');
+      t.style.setProperty('--fy', (c.top + (252 + p.offsetTop + p.offsetHeight / 2) * z - ay - (iy - ay) * fs).toFixed(1) + 'px');
+      t.style.setProperty('--fs', fs.toFixed(3));
       t.classList.add('fly');
       rows.forEach((r, i) => this.later(() => r.classList.add('on'), 430 + i * 130));
     };
@@ -232,18 +245,21 @@ class Component extends DCLogic {
       if (st.classList.contains('paused') || document.hidden) { this.later(cycle, 700); return; }
       const tiles = groups[g] || [], scr = screens[g];
       const rows = scr ? this.$$('.krow', scr) : [];
+      if (scr) scr.classList.remove('top');
       tiles.forEach((t, k) => {
         const idx = (t.getAttribute('data-rows') || String(k)).split(',').map(Number);
-        this.later(() => fly(t, idx.map((i) => rows[i]).filter(Boolean)), k * GAP);
+        this.later(() => fly(t, idx.map((i) => rows[i]).filter(Boolean)), SCROLL + k * GAP);
       });
       const extra = rows.length - tiles.length;
-      const end = (tiles.length - 1) * GAP + 640 + Math.max(0, extra) * 130 + HOLD;
-      this.later(() => rows.forEach((r) => r.classList.add('off')), end);
+      const end = SCROLL + (tiles.length - 1) * GAP + 640 + Math.max(0, extra) * 130 + HOLD;
+      this.later(() => scr && scr.classList.add('bye'), end);
       this.later(() => {
-        rows.forEach((r) => r.classList.remove('on', 'off'));
+        rows.forEach((r) => r.classList.remove('on'));
         tiles.forEach((t) => { t.classList.add('hid'); t.classList.remove('fly'); });
         g = (g + 1) % groups.length;
+        if (screens[g]) screens[g].classList.add('bye');
         screens.forEach((s, i) => s.classList.toggle('on', i === g));
+        toTop(screens[g]);
         const next = groups[g] || [];
         next.forEach((t) => { t.classList.add('hid'); t.classList.remove('fly'); });
         void st.offsetWidth;
@@ -607,7 +623,7 @@ class Component extends DCLogic {
     if (o) o.observe(t); else { seen = 1; round(); }
   }
 
-  // The creators' film strip: each still gets its score slapped on as it passes the middle.
+  // The creators' film strip: each still gets its place's name slapped on as it passes the middle.
   strip() {
     const s = this.$('.strip');
     if (!s || this.rm) return;

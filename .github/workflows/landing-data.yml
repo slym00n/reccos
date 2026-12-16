@@ -24,8 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Pillow makes the small copies of live photos (site/img/t). If it can't be installed the page still builds, with the
+      # photos as they are.
       - name: Build the page from live data
-        run: python3 scripts/site/build.py
+        run: |
+          pip install --quiet pillow || true
+          python3 scripts/site/build.py
 
       - name: Commit if the page changed
         run: |

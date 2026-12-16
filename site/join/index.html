@@ -106,7 +106,7 @@
 
   <div class="peek in" style="--i:4" id="peek" hidden>
     <div class="lbl" id="peeklbl">Their top reccos rn</div>
-    <div class="lbl2">Lowkey goated.</div>
+    <div class="lbl2" id="peeksay">Lowkey goated.</div>
     <div class="tiles" id="rows"></div>
   </div>
 
@@ -229,36 +229,45 @@ document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click'
 
 function render(p, picked) {
   const words = (p.display_name || '').trim().split(/\s+/).filter(Boolean);
-  const first = cap(words[0] || p.username);
+  // A creator goes by their one-word name, else their @handle, as everywhere else on reccos.
+  const first = p.is_creator ? (words.length === 1 ? words[0] : '@' + p.username) : cap(words[0] || p.username);
   document.title = `${first} invited you to reccos`;
   $('title').innerHTML = `${esc(first)} invited you to <span class="hl">reccos${HL}</span> 👀`;
   $('s3d').textContent = `We'll already know ${first} sent you. No typing, we're not monsters.`;
   const av = $('av');
   av.style.background = TINTS[p.tint % 6]; av.style.color = ACCENTS[p.tint % 6];
-  av.innerHTML = p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(first[0]);
+  av.innerHTML = p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(first.replace('@', '')[0]);
   if (!picked.length) return;
-  $('peeklbl').textContent = `${first}'s top reccos rn`;
+  $('peeklbl').textContent = p.is_creator ? `Where ${first}'s been lately` : `${first}'s top reccos rn`;
+  if (p.is_creator) $('peeksay').textContent = 'Fresh off their TikTok.'; // where they've been, not a verdict on it
   $('rows').innerHTML = picked.map((r, i) => {
     const c = CATS[r.category] || CATS.restaurants;
     const img = r.photo ? `<img src="${esc(r.photo)}" alt="">` : `<div style="position:absolute;inset:0;background:${c[1]};display:grid;place-items:center">${mark(r.category, c[0], 28)}</div>`;
-    return `<div class="tile${still ? '' : ' deal'}" style="--tilt:${TILT[i]}deg;--k:${i}"><div class="ph">${img}<div class="score ${r.reaction}">${fmt(r.score)}</div></div><div class="name">${esc(r.name)}</div><div class="sub">${esc(r.suburb)}</div></div>`;
+    return `<div class="tile${still ? '' : ' deal'}" style="--tilt:${TILT[i]}deg;--k:${i}"><div class="ph">${img}${r.score == null ? '' : `<div class="score ${r.reaction}">${fmt(r.score)}</div>`}</div><div class="name">${esc(r.name)}</div><div class="sub">${esc(r.suburb)}</div></div>`;
   }).join('');
   $('peek').hidden = false;
 }
 
 async function load() {
   if (!/^[a-z0-9._]{2,30}$/.test(from)) return;
-  const [p] = await q(`profiles?select=id,username,display_name,tint,avatar_path&username=eq.${encodeURIComponent(from)}`);
+  const [p] = await q(`profiles?select=id,username,display_name,tint,avatar_path,is_creator&username=eq.${encodeURIComponent(from)}`);
   if (!p) return;
-  const rs = await q(`reccos?select=score,reaction,category,venue:venues(name,category,suburb,venue_photos(storage_path,sort))&user_id=eq.${p.id}&reaction=eq.loved&order=score.desc&limit=30`);
-  // Three of their best, one per category where they can.
+  // A creator's places carry no score (Simon, 15 Dec 2026), so theirs are the newest, with their own photos of what they
+  // had; a score shows only where they've given one themselves.
+  const V = 'venue:venues(id,name,category,suburb,venue_photos(storage_path,sort))';
+  const [rs, own] = await Promise.all(p.is_creator
+    ? [q(`reccos?select=score,scored,reaction,category,${V}&user_id=eq.${p.id}&order=created_at.desc&limit=30`), q(`rpc/dish_photos?p_user=${p.id}`).catch(() => [])]
+    : [q(`reccos?select=score,reaction,category,${V}&user_id=eq.${p.id}&reaction=eq.loved&order=score.desc&limit=30`), []]);
+  const had = new Map(own.map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]));
+  if (p.is_creator) rs.splice(0, rs.length, ...rs.filter((r) => had.has(r.venue.id) || (r.venue.venue_photos || []).length)); // photos first: that's the point of the row
+  // Three of them, one per category where they can.
   const picked = []; const seen = new Set();
   for (const r of rs) { if (!seen.has(r.category)) { picked.push(r); seen.add(r.category); } if (picked.length === 3) break; }
   for (const r of rs) { if (picked.length === 3) break; if (!picked.includes(r)) picked.push(r); }
   render({ ...p, avatar: p.avatar_path ? `${SUPABASE_URL}/storage/v1/object/public/avatars/${p.avatar_path}` : null }, picked.map((r) => {
     const ph = (r.venue.venue_photos || []).sort((a, b) => a.sort - b.sort)[0];
-    return { name: r.venue.name, suburb: r.venue.suburb, category: r.venue.category, reaction: r.reaction, score: r.score,
-      photo: ph ? `${SUPABASE_URL}/storage/v1/object/public/venue-photos/${ph.storage_path}` : null };
+    return { name: r.venue.name, suburb: r.venue.suburb, category: r.venue.category, reaction: r.reaction, score: p.is_creator && !r.scored ? null : r.score,
+      photo: had.get(r.venue.id) ?? (ph ? `${SUPABASE_URL}/storage/v1/object/public/venue-photos/${ph.storage_path}` : null) };
   }));
 }
 if (PREVIEW) {
