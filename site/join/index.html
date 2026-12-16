@@ -257,7 +257,8 @@ async function load() {
   const rs = p.is_creator ? await q(`reccos?select=score,scored,reaction,category,${V}&user_id=eq.${p.id}&order=created_at.desc&limit=30`)
     : await q(`reccos?select=score,reaction,category,${V}&user_id=eq.${p.id}&reaction=eq.loved&order=score.desc&limit=30`);
   const had = new Map(p.is_creator ? (await q(`rpc/dish_photos?p_user=${p.id}`).catch(() => [])).map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]) : []);
-  // Three of their best, one per category where they can.
+  if (p.is_creator) rs.splice(0, rs.length, ...rs.filter((r) => had.has(r.venue.id) || (r.venue.venue_photos || []).length)); // photos first: that's the point of the row
+  // Three of them, one per category where they can.
   const picked = []; const seen = new Set();
   for (const r of rs) { if (!seen.has(r.category)) { picked.push(r); seen.add(r.category); } if (picked.length === 3) break; }
   for (const r of rs) { if (picked.length === 3) break; if (!picked.includes(r)) picked.push(r); }
