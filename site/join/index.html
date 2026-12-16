@@ -106,7 +106,7 @@
 
   <div class="peek in" style="--i:4" id="peek" hidden>
     <div class="lbl" id="peeklbl">Their top reccos rn</div>
-    <div class="lbl2">Lowkey goated.</div>
+    <div class="lbl2" id="peeksay">Lowkey goated.</div>
     <div class="tiles" id="rows"></div>
   </div>
 
@@ -239,6 +239,7 @@ function render(p, picked) {
   av.innerHTML = p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(first.replace('@', '')[0]);
   if (!picked.length) return;
   $('peeklbl').textContent = p.is_creator ? `Where ${first}'s been lately` : `${first}'s top reccos rn`;
+  if (p.is_creator) $('peeksay').textContent = 'Fresh off their TikTok.'; // where they've been, not a verdict on it
   $('rows').innerHTML = picked.map((r, i) => {
     const c = CATS[r.category] || CATS.restaurants;
     const img = r.photo ? `<img src="${esc(r.photo)}" alt="">` : `<div style="position:absolute;inset:0;background:${c[1]};display:grid;place-items:center">${mark(r.category, c[0], 28)}</div>`;
@@ -254,9 +255,10 @@ async function load() {
   // A creator's places carry no score (Simon, 15 Dec 2026), so theirs are the newest, with their own photos of what they
   // had; a score shows only where they've given one themselves.
   const V = 'venue:venues(id,name,category,suburb,venue_photos(storage_path,sort))';
-  const rs = p.is_creator ? await q(`reccos?select=score,scored,reaction,category,${V}&user_id=eq.${p.id}&order=created_at.desc&limit=30`)
-    : await q(`reccos?select=score,reaction,category,${V}&user_id=eq.${p.id}&reaction=eq.loved&order=score.desc&limit=30`);
-  const had = new Map(p.is_creator ? (await q(`rpc/dish_photos?p_user=${p.id}`).catch(() => [])).map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]) : []);
+  const [rs, own] = await Promise.all(p.is_creator
+    ? [q(`reccos?select=score,scored,reaction,category,${V}&user_id=eq.${p.id}&order=created_at.desc&limit=30`), q(`rpc/dish_photos?p_user=${p.id}`).catch(() => [])]
+    : [q(`reccos?select=score,reaction,category,${V}&user_id=eq.${p.id}&reaction=eq.loved&order=score.desc&limit=30`), []]);
+  const had = new Map(own.map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]));
   if (p.is_creator) rs.splice(0, rs.length, ...rs.filter((r) => had.has(r.venue.id) || (r.venue.venue_photos || []).length)); // photos first: that's the point of the row
   // Three of them, one per category where they can.
   const picked = []; const seen = new Set();

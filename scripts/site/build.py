@@ -201,7 +201,7 @@ FAQ = [
     ('Is reccos free?', 'Yes. reccos is free to download and free to use.'),
     ('Is it only Melbourne?', 'For now, yes. reccos is starting with Melbourne and the people who review its food.'),
     ('Is there an Android app?', 'Not yet. reccos is iPhone only for now.'),
-    ('How do scores work?', 'Every recco starts as Loved it, It was alright or Not for me, and a few quick head\u2011to\u2011heads place it among the others in your list. That gives it a score out of 10: 8 and up is Loved, 5 to 7.9 is Alright, and under 5 is Not for me. A place’s Locals score is the average of people’s scores, once three have been. Food creators’ reviews don’t get one: you see where they’ve been, what they had and their video.'),
+    ('How do scores work?', 'Every recco you give starts as Loved it, It was alright or Not for me, and a few quick head\u2011to\u2011heads place it among the others in your list. That gives it a score out of 10: 8 and up is Loved, 5 to 7.9 is Alright, and under 5 is Not for me. A place’s Locals score is the average of people’s scores, once three of them have scored it. We don’t score food creators’ reviews: you see where they’ve been, what they had and their video.'),
     ('What’s a Guide?', 'A list worth saving, from a foodie’s own video: their best sandwiches, date night spots, what to eat at South Melbourne Market. Melbourne’s Guides put the foodies’ own together, and Pick one for me lands on one that’s open now.'),
     ('Who can see my reccos?', 'Your reccos sit on your profile, so anyone you send your link to can open your list, and people can follow you in the app. The <a href="privacy/">Privacy Policy</a> has the details.'),
     ('Where do the foodies’ reccos come from?', 'From their own TikTok reviews. reccos puts every place they’ve reviewed on one page, with what they had and the video a tap away. We don’t score their places for them. New reviews land within a couple of days of posting.'),
@@ -241,7 +241,7 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1">Stop scrolling for somewhere to eat.</h1>'
-            '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place</span>: searchable and on a map, with what to order and the video a tap away.</p>'
+            '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place</span>: searchable and on a map, with what to order and the\u00a0video\u00a0a\u00a0tap\u00a0away.</p>'
             '<div class="get" id="get">'
             # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
             # badge can't be used before reccos is on the App Store), with one honest line on how it installs today.
@@ -422,7 +422,7 @@ def canvas_page(w, h, title):
             '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\n%s\n</script>\n</body>\n</html>\n') % (e(title), css(), body(), w, h, JS)
 
 TITLE = 'reccos: Melbourne’s food creators’ reviews, in one place'
-DESC = ('Melbourne’s food creators have reviewed hundreds of places on TikTok. reccos puts all their reviews in one place: '
+DESC = ('Melbourne’s food creators have reviewed over a thousand places on TikTok. reccos puts all their reviews in one place: '
         'searchable and on a map, with what to order and the video a tap away. Free on iPhone.')
 
 def site_page():

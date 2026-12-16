@@ -18,14 +18,15 @@
       "category": "cafes"
     },
     {
-      "handle": "forksake",
-      "category": "bars"
+      "handle": "eatwithhendri",
+      "category": "restaurants"
     }
   ],
   "ask": {
     "query": "Neapolitan pizza out west tonight",
     "pick": {
       "venue": 255,
+      "why": "Neapolitan",
       "drive": "9 min drive"
     },
     "others": [
@@ -68,11 +69,6 @@
       "nv-delish"
     ],
     [
-      "girlaboutmelb",
-      255,
-      "nv-girl"
-    ],
-    [
       "eatwithkevin",
       217,
       "still-kebabs"
@@ -86,6 +82,11 @@
       "brosonbites",
       468,
       "st-calle"
+    ],
+    [
+      "girlaboutmelb",
+      255,
+      "nv-girl"
     ]
   ],
   "guides": {

@@ -6,6 +6,7 @@ Standard library only, so the scheduled GitHub Action needs no installs.
 """
 import json
 import os
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -132,6 +133,7 @@ def load():
     wl = sorted(want)
     for k in range(0, len(wl), 150):
         for v in get('venues?select=id,name,category,suburb,price_tier,cuisine,tags,status,lat,lng&id=%s&order=id' % ids_in(wl[k:k + 150])):
+            v['name'] = v['name'].replace("'", '’')  # the database has both
             venues[v['id']] = v
 
     creators = {}
@@ -203,7 +205,10 @@ def kind(v):
     tags = [*(v.get('tags') or []), *([v['cuisine'].lower()] if v.get('cuisine') else [])]
     known = KINDS.get(v['category']) or {}
     out = next((known[t] for t in tags if t in known), '')
-    return out or ((tags[0][:1].upper() + tags[0][1:]) if tags and len(tags[0]) > 4 else tags[0].upper() if tags else '')
+    if out or not tags: return out
+    # A tag with no name of its own: its places keep their capitals ("Southeast Asian", not "Southeast asian").
+    return re.sub(r'\b(asian|european|african|american|islander|thai|chinese|japanese|korean|lebanese|french)\b', lambda m: m[0].title(),
+                  tags[0][:1].upper() + tags[0][1:]) if len(tags[0]) > 4 else tags[0].upper()
 
 
 def ago(at, today):

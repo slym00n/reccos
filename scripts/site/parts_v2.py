@@ -257,6 +257,16 @@ def creator_row(r):
         B.live.ago(r['at'], B.D['today']), B.mk('lm-want', 'bk'))
 
 
+def glide_at(p):
+    """How far through its time the page's glide (site.css --glide) has covered p of its way."""
+    lo, hi = 0.0, 1.0
+    for _ in range(30):
+        t = (lo + hi) / 2
+        if 3 * (1 - t) ** 2 * t * .9 + 3 * (1 - t) * t * t + t ** 3 < p: lo = t
+        else: hi = t
+    return 3 * (1 - t) ** 2 * t * .25 + 3 * (1 - t) * t * t * .3 + t ** 3
+
+
 def profile_screen(h, name, fl, focus, tabs, rows, i_on):
     """Their page from the top, scrolling to their list (site.js: .top is the top of the page; at rest it's on the list,
     with the app's small title, List and Map and the kinds of place held under the bar)."""
@@ -285,9 +295,11 @@ def profile_screen(h, name, fl, focus, tabs, rows, i_on):
            '%s%s%s<div class="kchips">%s</div></div>') % (lock(True), B.avatar(h), h, B.VER(h), focus, said, c['reviews'], fl, band, seg, B.ctabs(tb, True), chips)
     # How far the list sits below where it rests, at the top of the page: the blocks above it, at their set heights.
     drop = 376 + (48 if said else 0) + (136 if band else 0) - 154
-    return ('<div class="scr ks%s" style="--drop:%dpx">%s<div class="krows">%s</div><div class="khd">%s%s%s</div>'
+    # When List and Map reach the held bar, 68 short of the end: the bar takes over right then.
+    held = round(900 * glide_at(1 - 68 / drop))
+    return ('<div class="scr ks%s" style="--drop:%dpx;--held:%dms">%s<div class="krows">%s</div><div class="khd">%s<div class="khs">%s%s</div></div>'
             '<div class="kbar">%s<div class="tbar pbar">%s<span class="pr"><span class="fpill">Follow</span><i class="more">%s</i></span></div></div><div class="home"></div></div>') % (
-        ' on' if i_on else '', drop, top, ''.join(creator_row(r) for r in rows), lock(False), seg, B.ctabs(tb, False), B.SBAR, B.BACK, MORE)
+        ' on' if i_on else '', drop, held, top, ''.join(creator_row(r) for r in rows), lock(False), seg, B.ctabs(tb, False), B.SBAR, B.BACK, MORE)
 
 
 # ---------- Discover: Guides ----------
@@ -324,7 +336,7 @@ def guides_block():
             E(g['kicker'] or 'Guide'), E(g['title']), face(g['handle'], 'f s'), E(g['handle'] or ''), g['n'], B.CHEV)
     return ('<div class="guides">'
             '<div class="gd-h rv"><div class="sh">%s<h3 class="h3">Guides</h3></div>'
-            '<p class="sh-l">The lists in the foodies’ own videos, and Melbourne’s, put together from theirs.</p></div>'
+            '<p class="sh-l">Lists from the foodies’ videos, and Melbourne’s own, put together from theirs.</p></div>'
             '<div class="gd-g">'
             '<div class="gcon" data-spin>'
             '<div class="gc-top"><span class="gstack" aria-hidden="true">%s</span><div class="gc-t"><span class="k">By %d creators</span>'
@@ -359,9 +371,10 @@ def ask_block():
             B.ACC[r['tint']], r['h'])
     names = ['<u>%s</u>' % E(r['v']['name']) for r in rail]
     n = P['been']
-    first = ('%s is the one: %s creator%s been, and it’s %s. %s close behind.' % (
-        names[0], B.NUM[n] if n < len(B.NUM) else n, ' has' if n == 1 else 's have', ('a %s away' % E(P['drive'])) if P['drive'] else 'not far',
-        (' and '.join(names[1:3]) + (' are' if len(names) > 2 else ' is'))))
+    # Why it's the pick is what was asked for (content.json), never how many creators have been: others can have more.
+    first = ('%s is the one: %s, and %s creator%s been. %s too.' % (
+        names[0], ', '.join(x for x in (E(a['pick'].get('why') or ''), ('a %s' % E(P['drive'])) if P['drive'] else '') if x) or 'not far',
+        B.NUM[n] if n < len(B.NUM) else n, ' has' if n == 1 else 's have', ' and '.join(names[1:3]) + (' fit' if len(names) > 2 else ' fits')))
     # What they had, by different people: the newest two dishes that aren't the same.
     ds = []
     for h, d in B.live.been(B.D, P['v']['id']):
@@ -403,7 +416,7 @@ def ask_block():
             '<li>%s<span>Knows what’s open, how far it is and what it costs. See it all on a map.</span></li>'
             '<li>%s<span>Ask about your own lists and friends too: “what did Julie love?”</span></li></ul></div>'
             '%s</div>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, PLUSC, B.CLOCK, pfaces('J'), B.phone(screen, label=(
-        'reccos answering “%s”: %s is the one, with %s close behind, each with a foodie’s video; then the places on a map, '
+        'reccos answering “%s”: %s is the one, with %s too, each with a foodie’s video; then the places on a map, '
         'and a follow-up on what to order.') % (a['query'], P['v']['name'], ' and '.join(r['v']['name'] for r in rail[1:3]))))
 
 
