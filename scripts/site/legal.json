@@ -1,6 +1,6 @@
 {
- "version": "2026-12-11",
- "updated": "Last updated 11 December 2026",
+ "version": "2026-12-16",
+ "updated": "Last updated 16 December 2026",
  "docs": {
   "terms": {
    "title": "Terms of Use",
@@ -559,15 +559,15 @@
     ],
     [
      "L",
-     "(c) identify the places you feature, decide whether each is Loved, Alright or Not for me, and rank them;"
+     "(c) identify the places you feature and what you had there;"
     ],
     [
      "L",
-     "(d) keep private notes about your posts, such as any scores and commercial disclosures;"
+     "(d) keep private notes about your posts, such as how positive each one is and any commercial disclosures;"
     ],
     [
      "L",
-     "(e) set up the profile with your handle, display name, profile photo, follower count, a short description and a verified badge; and"
+     "(e) set up the profile with your handle, display name, profile photo, follower count and a short description; and"
     ],
     [
      "L",
@@ -579,7 +579,7 @@
     ],
     [
      "P",
-     "**23.3** We choose which of your posts to use. Our reactions and rankings are our reading of your posts, and you can change them under clause 25."
+     "**23.3** We choose which of your posts to use. We don’t react to, score or rank places for you: a reaction, score or ranking is shown as yours only if you give it. We may use our notes about your posts to help order search results and recommendations."
     ],
     [
      "H",
@@ -599,7 +599,7 @@
     ],
     [
      "P",
-     "**25.1** You can reorder, rescore, add or remove any of your reccos at any time."
+     "**25.1** You can add, score or remove any of your reccos, and choose which to pin, at any time."
     ],
     [
      "P",
@@ -699,7 +699,7 @@
     ],
     [
      "L",
-     "(f) presenting it alongside reactions, rankings and summaries prepared by reccos;"
+     "(f) presenting it alongside other people’s reactions, scores and rankings, and summaries prepared by reccos;"
     ],
     [
      "L",
@@ -719,7 +719,7 @@
     ],
     [
      "P",
-     "**29.2** We label reccos as paid, invited or gifted based on your own disclosures and on platforms’ advertising flags. These labels may affect how we rank results."
+     "**29.2** We may label reccos as paid, invited or gifted based on your own disclosures and on platforms’ advertising flags. These labels may affect how we rank results."
     ],
     [
      "P",
@@ -840,7 +840,7 @@
     ],
     [
      "P",
-     "**2.2** **Your content and activity.** Your reccos, rankings, scores, reactions, dishes, notes, Want to try list, follows, blocks and reports."
+     "**2.2** **Your content and activity.** Your reccos, rankings, scores, reactions, dishes, notes, photos, Want to try list, follows, blocks and reports."
     ],
     [
      "P",
@@ -860,7 +860,7 @@
     ],
     [
      "P",
-     "**2.7** **Creators.** If you are a Creator, we also collect information from your public social media profiles and posts, with your permission: your handle, display name, profile photo, follower count, videos, photo posts and captions, transcripts of your videos, and notes we make about your posts, such as your scores and commercial disclosures."
+     "**2.7** **Creators.** If you are a Creator, we also collect information from your public social media profiles and posts, with your permission: your handle, display name, profile photo, follower count, videos, photo posts and captions, transcripts of your videos, and notes we make about your posts, such as how positive each one is and any commercial disclosures."
     ],
     [
      "P",
@@ -940,11 +940,15 @@
     ],
     [
      "P",
-     "**4.1** When you use Ask reccos, the text of your request, and of your earlier requests in the same conversation, is sent to a third-party AI provider, which works out what you are looking for and writes a short reply. To write the reply, it also receives the places that fit, with what’s public about them on reccos (such as creators’ scores, dishes and reviews, and scores from people you follow) and any scores you gave them. The provider processes this on our behalf. Please don’t include personal information in your requests."
+     "**4.1** When you use Ask reccos, the text of your request, and of the recent messages in the same conversation (yours and reccos’ replies), is sent to a third-party AI provider, which works out what you are looking for and writes a short reply. To write the reply, it also receives the day and time, the suburb or place you are searching from (but not your exact location), and the places that fit, with what’s on reccos about them (such as travel times, what creators had and said, Locals scores, and the names and scores of people you follow) and any scores you gave them. The provider processes this on our behalf. Please don’t include personal information in your requests."
     ],
     [
      "P",
      "**4.2** If you are a Creator, we may also use automated and AI tools to transcribe and analyse your content, as described in our Terms of Use."
+    ],
+    [
+     "P",
+     "**4.3** When you add a photo to a recco, it is sent to a third-party AI provider, which checks whether it is suitable to show to others, helps group it with similar photos of the place, and describes it so it can be found in search. The provider processes it on our behalf. We may keep a photo visible only to you, or remove it."
     ],
     [
      "H",
@@ -1004,7 +1008,7 @@
     ],
     [
      "P",
-     "**7.1** Your profile, reccos, rankings, scores, reactions, dishes, follows and Want to try list are public. Anyone can see them in the app and on your web profile, and search engines may index your web profile. Your notes are private to you. We may change which parts of the Service are public, and will tell you first if a change would make something you added as private visible to others."
+     "**7.1** Your profile, reccos, rankings, scores, reactions, dishes, photos, follows and Want to try list are public. Anyone can see them in the app and on your web profile, and search engines may index your web profile. Your notes are private to you. We may change which parts of the Service are public, and will tell you first if a change would make something you added as private visible to others."
     ],
     [
      "H",
