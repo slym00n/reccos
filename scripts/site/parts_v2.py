@@ -721,12 +721,12 @@ def whereto_block():
     return ('<div class="wt" data-io><div class="wt-t rv">'
             '<div class="wt-hd"><span class="wt-face" data-loop>%s</span>'
             '<h2 class="h2">Out together and can’t decide?</h2></div>'
-            '<p class="lede">Start a Where to? and pass one phone round. Everyone drops a pick or two in secret, makes a few quick calls, and reccos settles it.</p>'
+            '<p class="lede">Start a Food fight and pass one phone round. Everyone drops a pick or two in secret, makes a few quick calls, and reccos settles it.</p>'
             '<ul class="ask-n"><li>%s<span>Two to six of you, on one phone.</span></li><li>%s<span>Picks stay hidden. Nobody can tell whose is whose.</span></li>'
             '<li>%s<span>Nobody’s last beats somebody’s first.</span></li></ul></div>'
             '<div class="wt-p" data-loop>%s</div></div>') % (
         crowd(), pfaces('JS'), peek('peek li'), B.mk('rx-loved', '', 'color:var(--red)'), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal), label=(
-        'Where to? on one phone: it’s passed to Julie, who makes a blind call between %s and %s; then the reveal: tonight it’s %s, '
+        'Food fight on one phone: it’s passed to Julie, who makes a blind call between %s and %s; then the reveal: tonight it’s %s, '
         'Julie’s pick.') % (r1['v']['name'], r2['v']['name'], rv['v']['name'] if rv else 'Straight Outta Naples')))
 
 
