@@ -7,7 +7,7 @@
    "video": "brosonbites"
   },
   {
-   "creators": 5,
+   "creators": 6,
    "locals": null,
    "place": "Zaza",
    "video": "moodyfoodiemelb"
@@ -22,33 +22,33 @@
  "cards": [
   {
    "creator": "eatwithkevin",
-   "followers": "36.1k",
+   "followers": "36.2k",
    "lately": [
-    "Toto Fish Bar",
-    "Kenangan",
-    "Niku Ou"
+    "Halal Fusion Taco",
+    "Fides Bar and Grill",
+    "Toto Fish Bar"
    ],
-   "places": 305
+   "places": 311
   },
   {
    "creator": "eatwithhendri",
-   "followers": "48.2k",
+   "followers": "48.3k",
    "lately": [
+    "Halal Fusion Taco",
     "Criniti’s",
-    "Sokcho",
-    "Lasa Kuzina"
+    "Sokcho"
    ],
-   "places": 148
+   "places": 149
   },
   {
    "creator": "melbfoodieee",
-   "followers": "374.1k",
+   "followers": "374k",
    "lately": [
-    "Viet Rose",
-    "J Plus Gelato",
-    "Smithburg"
+    "Bistro 265",
+    "Tacoya",
+    "Half Shell"
    ],
-   "places": 188
+   "places": 191
   },
   {
    "creator": "gwensies",
@@ -68,32 +68,26 @@
     "Transit Rooftop",
     "Heist"
    ],
-   "places": 81
+   "places": 82
   },
   {
    "creator": "girlaboutmelb",
    "followers": "46.2k",
    "lately": [
+    "400 Gradi",
     "Ishizuka",
-    "Nobu Melbourne",
-    "Sangaweech"
+    "Nobu Melbourne"
    ],
-   "places": 125
+   "places": 126
   }
  ],
  "facts": {
-  "foodies": 30,
-  "places": 1511,
-  "reviews": 2800
+  "foodies": 31,
+  "places": 1652,
+  "reviews": 3155
  },
  "just_opened": {
   "rail": [
-   {
-    "date": "1 Dec",
-    "first_recco": false,
-    "name": "Bakatori",
-    "opens": false
-   },
    {
     "date": "10 Dec",
     "first_recco": false,
@@ -109,7 +103,13 @@
    {
     "date": "1 Dec",
     "first_recco": false,
-    "name": "Ultramarinos",
+    "name": "Bakatori",
+    "opens": false
+   },
+   {
+    "date": "18 Dec",
+    "first_recco": true,
+    "name": "Bruno",
     "opens": false
    },
    {
@@ -125,13 +125,28 @@
     "opens": true
    }
   ],
-  "total": 14
+  "total": 16
  },
  "sort": [
   {
    "creator": "eatwithkevin",
-   "followers": "36.1k",
+   "followers": "36.2k",
    "newest": [
+    [
+     "Halal Fusion Taco",
+     "Beef rendang & birria tacos",
+     "2026-12-17"
+    ],
+    [
+     "Fides Bar and Grill",
+     "Mixed grill & trio of dips",
+     "2026-12-17"
+    ],
+    [
+     "Mr Bun’s Burgers",
+     "The signature smash burger",
+     "2026-12-16"
+    ],
     [
      "Toto Fish Bar",
      "Four-course sushi course",
@@ -146,27 +161,12 @@
      "Khao Man Gai",
      "Thai chicken rice",
      "2026-12-08"
-    ],
-    [
-     "Haidilao",
-     "Wagyu & tomato soup base hot pot",
-     "2026-11-30"
-    ],
-    [
-     "Niku Ou",
-     "$79 sushi course & A5 wagyu",
-     "2026-11-29"
-    ],
-    [
-     "Red Chilli House",
-     "Crab noodles & Chongqing chicken",
-     "2026-11-28"
     ]
    ]
   },
   {
    "creator": "melbfoodieee",
-   "followers": "374.1k",
+   "followers": "374k",
    "newest": [
     [
      "J Plus Gelato",
@@ -202,8 +202,13 @@
   },
   {
    "creator": "eatwithhendri",
-   "followers": "48.2k",
+   "followers": "48.3k",
    "newest": [
+    [
+     "Halal Fusion Taco",
+     "Birria chicken quesadilla",
+     "2026-12-15"
+    ],
     [
      "Criniti’s",
      "Italiano breakfast platter",
@@ -228,11 +233,6 @@
      "Cô Thắm Cần Thơ",
      "Vietnamese salad platter with duck",
      "2026-11-27"
-    ],
-    [
-     "Red Chilli House",
-     "Crab noodles & Chongqing chicken",
-     "2026-11-26"
     ]
    ]
   }
