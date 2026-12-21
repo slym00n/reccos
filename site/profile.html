@@ -83,18 +83,22 @@
   .made button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
   /* Their four (Simon, 21 and 22 Dec): four places someone puts at the top of their page, creator or not, as photo prints
      put up with a red drawing pin. No ranks. The app's YourFour. */
-  h2.fourh { font-size: 20px; line-height: 25px; margin: 26px 0 0; }
+  h2.fourh { margin: 28px 0 0; overflow-wrap: anywhere; }
   .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 24px; }
   .print { cursor: pointer; min-width: 0; -webkit-tap-highlight-color: transparent; }
-  .print .ph { position: relative; aspect-ratio: 1 / 1.04; border-radius: 4px; background: var(--ink); padding: 2.5px; transition: transform .22s cubic-bezier(.2,.9,.3,1); }
+  .print .ph { position: relative; aspect-ratio: 1 / 1.04; border-radius: 4px; background: var(--ink); padding: 2.5px; }
   .print .in { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 1.5px; overflow: hidden; }
   .print .in img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .print .in svg { width: 46%; height: auto; }
+  .print .in span { width: 38%; height: auto !important; } .print .in svg { width: 100% !important; height: auto !important; } /* no photo: the mark grows with the print (over its own inline size) */
   .print .dp { position: absolute; left: 50%; top: -14px; width: 27px; height: 27px; margin-left: -13.5px; overflow: visible; }
   .print .nm { margin-top: 10px; font-size: var(--nm, 13px); line-height: 16px; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .four.tight .nm { overflow-wrap: break-word; }
-  .print:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; border-radius: 4px; }
-  @media (prefers-reduced-motion: no-preference) { .print:active .ph { scale: .96; } }
+  /* Still too wide at 11px (a 320px phone): the names take a little of the gap, and only then break. */
+  .four.tight .nm { margin-right: -7px; letter-spacing: -.2px; overflow-wrap: break-word; }
+  /* The ring goes round the print itself, under its pin and clear of its neighbour. */
+  .print[data-v]:focus-visible { outline: none; }
+  .print:focus-visible .ph { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .print:hover .nm { color: #fff; }
+  @media (prefers-reduced-motion: no-preference) { .print { transition: transform .32s cubic-bezier(.34,1.56,.64,1); } .print:active { transform: scale(.96); transition: transform .22s cubic-bezier(.2,.9,.3,1); } }
   @media (min-width: 700px) { .four { gap: 22px; max-width: 760px; padding-top: 32px; } .print .ph { padding: 4px; border-radius: 6px; } .print .in { border-radius: 2px; } .print .dp { width: 40px; height: 40px; top: -20px; margin-left: -20px; } .print .nm { font-size: 17px; line-height: 22px; margin-top: 14px; } }
   @media (prefers-reduced-motion: reduce) { .dish { transition: none; } a.dish:active { transform: none; } }
   .num { font-weight: 500; font-size: 19px; font-variant-numeric: tabular-nums; }

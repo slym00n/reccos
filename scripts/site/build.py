@@ -205,7 +205,7 @@ FAQ = [
     ('What’s a Guide?', 'A list worth saving, from a foodie’s own video: their best sandwiches, date night spots, what to eat at South Melbourne Market. Melbourne’s Guides put the foodies’ own together, and Pick one for me lands on one that’s open now.'),
     ('Who can see my reccos?', 'Your reccos sit on your profile, so anyone you send your link to can open your list, and people can follow you in the app. The <a href="privacy/">Privacy Policy</a> has the details.'),
     ('Where do the foodies’ reccos come from?', 'From their own TikTok reviews. reccos puts every place they’ve reviewed on one page, with what they had and the video a tap away. We don’t score their places for them. New reviews land within a couple of days of posting.'),
-    ('I make food videos. How do I claim my reccos?', 'Email us at <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. If your page is ready, we’ll send you a private link to claim it: sign in with Apple, and it’s yours, with the tick, and your four at the top.'),
+    ('I make food videos. How do I claim my reccos?', 'Email us at <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. If your page is ready, we’ll send you a private link to claim it: sign in with Apple, and it’s yours, with the tick, and at the top, the four places you’d send anyone.'),
     ('How do I get in touch?', 'Email <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. We read everything. Account questions, like how to delete yours, are answered in <a href="support/">Help</a>.'),
 ]
 
