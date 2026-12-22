@@ -204,7 +204,7 @@
   #place .wkw > div { min-height: 0; overflow: hidden; }
   #place .wk { padding: 2px 0 4px 23px; display: grid; grid-template-columns: 44px 1fr; row-gap: 6px; font-size: 14px; line-height: 19px; font-weight: 500; color: var(--muted); }
   #place .wk .today { color: var(--ink); font-weight: 700; }
-  #place .reg { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; } #place .reg .mat { width: 24px; height: 24px; margin: -2px 0; }
+  #place .reg { gap: 4.5px; overflow-wrap: anywhere; } #place .reg .mat { flex: none; margin: 0 0 0 -1.5px; } /* centred on the pin and clock's column, its words on theirs */
   #place .order { margin-top: 10px; font-size: 15px; line-height: 20px; } #place .order span { color: var(--muted); }
   /* Link pills inside glass are soft (10% ink), not navy-800; they press like a secondary button (0.97), 48pt touch. */
   #place .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -720,8 +720,8 @@ function placeHtml(v, r, first, page) {
         ${when && weekable ? `<button class="fact${when.dim ? ' dim' : ''}" aria-expanded="false" aria-controls="pl-week" aria-label="Opening hours: ${esc(when.lead)}${when.rest ? ', ' + esc(when.rest.replace(/^· /, '')) : ''}. Show the week">${whenText}${icon('down', 15, 'var(--faint)', 'chev')}</button>
           <div class="wkw" id="pl-week"><div><div class="wk">${v.hours.map((d, i) => `<span class="d${i === today ? ' today' : ''}">${DOW[i]}</span><span class="t${i === today ? ' today' : ''}">${fmtDay(d)}</span>`).join('')}</div></div></div>`
         : when ? `<p class="fact${when.dim ? ' dim' : ''}">${whenText}</p>` : ''}
+        ${r && r.regular ? `<p class="fact reg">${MAT}<span>${esc(first)}’s a regular</span></p>` : ''}
       </div>
-      ${r && r.regular ? `<div class="reg">${MAT}${esc(first)}’s a regular</div>` : ''}
       ${r && r.dish ? `<div class="order"><span>Order this: </span>${esc(r.dish)}</div>` : ''}
       ${links ? `<div class="links">${links}</div>` : ''}
       ${page ? page.end : '<button class="act">See it in reccos</button>'}
