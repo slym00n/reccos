@@ -47,7 +47,7 @@ const pin = (x, y, s, lean, k) => `<g transform="translate(${x} ${y}) scale(${s 
 async function places(p) {
   const V = 'venue:venues(id,name,category,venue_photos(storage_path,sort))';
   const [pins, reccos, dishes] = await Promise.all([
-    pinsOf(p).catch(() => []),
+    pinsOf(p),
     q(`reccos?select=venue_id,created_at,${V}&user_id=eq.${p.id}&order=${p.is_creator ? 'created_at.desc' : 'score.desc'}&limit=1000`),
     p.is_creator ? q(`rpc/dish_photos?p_user=${p.id}`).catch(() => []) : [],
   ]);

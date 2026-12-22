@@ -8,12 +8,13 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const set = (h, prop, val) => h.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*`), (_, a) => a + esc(val));
 
 export default async (req, context) => {
-  const res = await context.next();
+  const page = context.next();
   try {
     const url = new URL(req.url), path = url.pathname.replace(/^\/|\/$/g, ''), invite = path === 'join';
     const name = ((invite ? url.searchParams.get('from') : url.searchParams.get('u') || path) || '').trim().replace(/^@/, '').toLowerCase();
-    if (!okName(name) || (!invite && NOT_PEOPLE.has(name)) || !(res.headers.get('content-type') || '').includes('text/html')) return res;
-    const p = await person(name); if (!p) return res;
+    if (!okName(name) || (!invite && NOT_PEOPLE.has(name))) return page;
+    const [res, p] = await Promise.all([page, person(name).catch(() => null)]);
+    if (!p || !(res.headers.get('content-type') || '').includes('text/html')) return res;
     const { n, four, path: card } = await cardOf(p), img = url.origin + card, whose = `@${p.username}’s reccos`;
     if (n && context.waitUntil) context.waitUntil(fetch(img).then((x) => x.arrayBuffer()).catch(() => {})); // drawn by the time it's asked for
     let h = await res.text();
@@ -27,10 +28,12 @@ export default async (req, context) => {
       h = set(set(set(h, 'og:title', whose), 'og:description', about), 'description', about).replace(/<title>[^<]*/, `<title>${esc(whose)}`);
     }
     const head = new Headers(res.headers); head.delete('content-length'); head.delete('etag'); head.set('cache-control', 'public, max-age=300');
+    head.set('netlify-cdn-cache-control', 'public, max-age=600, stale-while-revalidate=86400'); head.set('netlify-vary', 'query=u|from'); // the next one to ask gets it at once
     return new Response(h, { status: res.status, headers: head });
   } catch (e) { console.error(e); return context.next(); }
 };
 export const config = {
+  cache: 'manual',
   path: ['/', '/:username', '/:username/'],
   excludedPath: ['/*.png', '/*.svg', '/*.xml', '/*.txt', '/*.json'],
   header: { 'user-agent': '(facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Applebot|Googlebot|bingbot|redditbot|Pinterest|SkypeUriPreview|Iframely|Embedly|SnapchatExternalHit|Viber|Mastodon|Bluesky|vkShare|Line/)' },
