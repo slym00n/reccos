@@ -374,6 +374,9 @@
   .face { pointer-events: none; z-index: 1; } .face > div { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 2.5px solid var(--ring); box-shadow: 0 6px 16px rgba(0,0,0,.5); }
   .face p { max-width: 230px; overflow: hidden; text-overflow: ellipsis; position: absolute; left: 48px; top: 50%; transform: translateY(-50%); margin: 0; white-space: nowrap; font-size: 15px; line-height: 18px; font-weight: 600; padding: 6px 12px; border-radius: 14px; background: rgba(29,32,64,.55); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 10px 30px rgba(0,0,0,.45); } /* a glass label: it can land on a bubble */ .face p b { display: block; font-size: 19px; line-height: 22px; font-weight: 500; }
   .face.l p { left: auto; right: 48px; text-align: right; }
+  /* The ring round what's focused is for keyboards alone: Safari shows it after a tap too, when a card opens or closes
+     (Simon, 22 Dec). */
+  html:not(.kb) :focus-visible, html:not(.kb) .print:focus-visible .ph { outline: none !important; }
   .hd1, .cs { display: none; }
   /* Four abreast, so none is left on a line of its own and they fill the row. */
   @media (min-width: 641px) { .ones { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -629,6 +632,9 @@ function placeCard(v, r, first, opener) {
   playMark(dlg, v, 420);
 }
 
+// Keyboard or finger: what you last used decides whether focus shows its ring.
+addEventListener('keydown', (e) => { if (/^(Tab|Arrow|Enter| |Escape|Home|End)/.test(e.key)) document.documentElement.classList.add('kb'); }, true);
+addEventListener('pointerdown', () => document.documentElement.classList.remove('kb'), true);
 // ——— Motion's moving parts (its CSS is in Motion, above) ———
 // Photos fade in as they land, never a hard cut. One that fails gives way to the mark that stands in for no photo, or a
 // face's initial.
