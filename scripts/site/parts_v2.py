@@ -722,7 +722,7 @@ def whereto_block():
             '<div class="wt-hd"><span class="wt-face" data-loop>%s</span>'
             '<h2 class="h2">Out together and can’t decide?</h2></div>'
             '<p class="lede">Start a Food fight and pass one phone round. Everyone drops a pick or two in secret, makes a few quick calls, and reccos settles it.</p>'
-            '<ul class="ask-n"><li>%s<span>Two to six of you, on one phone.</span></li><li>%s<span>Picks stay hidden. Nobody can tell whose is whose.</span></li>'
+            '<ul class="ask-n"><li>%s<span>On one phone, or up to 10 of you each on your own.</span></li><li>%s<span>Picks stay hidden. Nobody can tell whose is whose.</span></li>'
             '<li>%s<span>Nobody’s last beats somebody’s first.</span></li></ul></div>'
             '<div class="wt-p" data-loop>%s</div></div>') % (
         crowd(), pfaces('JS'), peek('peek li'), B.mk('rx-loved', '', 'color:var(--red)'), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal), label=(

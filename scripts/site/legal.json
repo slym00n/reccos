@@ -1,6 +1,6 @@
 {
- "version": "2026-12-16",
- "updated": "Last updated 16 December 2026",
+ "version": "2026-12-22",
+ "updated": "Last updated 22 December 2026",
  "docs": {
   "terms": {
    "title": "Terms of Use",
@@ -840,7 +840,7 @@
     ],
     [
      "P",
-     "**2.2** **Your content and activity.** Your reccos, rankings, scores, reactions, dishes, notes, photos, Want to try list, follows, blocks and reports."
+     "**2.2** **Your content and activity.** Your reccos, rankings, scores, reactions, dishes, notes, photos, Want to try list, follows, blocks and reports, and the Food fights you play."
     ],
     [
      "P",
@@ -877,6 +877,10 @@
     [
      "P",
      "**2.11** We collect information directly from you, automatically when you use the Service, and from third parties such as Apple, social media platforms and our service providers."
+    ],
+    [
+     "P",
+     "**2.12** **Food fight guests.** If someone sends you a link to a Food fight, you can play without an account. We collect the first name you type, the place you pick and the choices you make, along with technical information such as your IP address. Other people in that game can see your name, whether you’ve played and, if your pick wins, that it was yours."
     ],
     [
      "H",
@@ -1025,6 +1029,10 @@
     [
      "P",
      "**9.1** We keep personal information for as long as we need it for the purposes in this policy, or as the law requires. When you delete your account, we delete or de-identify your personal information, except where we need to keep it by law, to resolve disputes or to enforce our Terms. Copies in backups are deleted in the normal course."
+    ],
+    [
+     "P",
+     "**9.2** We delete each Food fight, including guests’ names, picks and choices, 30 days after it ends."
     ],
     [
      "H",

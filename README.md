@@ -8,6 +8,7 @@ Everything people can open is in `site/`:
 
 - `index.html`: the landing page, built from live data by `scripts/site/build.py`, with its images in `img/` and `data.json` (what the page shows, so each refresh's diff says what changed).
 - `profile.html`: someone's reccos at `getreccos.com/<username>`, and a shared place at `getreccos.com/p/<venue id>`. The old forms `/?u=<username>` and `/?p=<id>` still work. It's one static page that reads public data with the app's public (publishable) key; its source is the app's `web/index.html` (private repo `reccos-app`).
+- `fight.html`: a Food fight by link, at `getreccos.com/fight/<code>`, for anyone without the app; `/fight/<code>/done` is the same page with its result's own link preview. The game runs in the database; its source is the app's `web/fight.html`.
 - `join/`: the invite page (`/join/?from=<username>`). Until reccos is on the App Store, every Get the app on the site goes here; it walks people through Apple's TestFlight.
 - `terms/`, `privacy/`, `guidelines/` and `support/` (Help): built by `build.py` (through `scripts/site/docs.py`) from the app's own legal text. `/help` goes to `/support/`.
 - `test/`: test pages.
