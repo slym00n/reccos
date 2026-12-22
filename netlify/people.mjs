@@ -33,16 +33,16 @@ export async function place(id, from) {
   const r = s?.reccos?.[0], photo = [...(v.venue_photos || [])].sort((a, b) => a.sort - b.sort)[0] || null;
   return { ...v, photo, by: s ? { name: firstName(s), username: s.username, score: r?.scored ? Number(r.score) : null, feel: r?.scored ? r.reaction : null } : null };
 }
-export const fmt = (n) => Number(n).toFixed(1);
+export const fmt = (n) => (Math.round(n * 10 + 1e-9) / 10).toFixed(1); // as the page rounds it: 9.85 is 9.9
 export const placeTitle = (v) => [v.name, v.suburb].filter(Boolean).join(', ');
 export function placeLine(v) {
   const what = [v.cuisine || KINDS[v.category], v.price_known === false || !v.price_tier ? '' : '$'.repeat(v.price_tier === 3 && v.splurge ? 4 : v.price_tier)].filter(Boolean).join(' · ');
-  return v.by?.feel ? `${v.by.name}: ${RX[v.by.feel]}, ${fmt(v.by.score)}. ${what}.` : v.by ? `${v.by.name} sent you a place. ${what}.` : `${what}. On reccos.`;
+  return v.by?.feel ? `${v.by.name}: ${RX[v.by.feel]}, ${fmt(v.by.score)}. ${what}` : v.by ? `${v.by.name} sent you a place. ${what}` : `Found on reccos. ${what}`;
 }
 const short = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)))].slice(0, 5).map((b) => b.toString(16).padStart(2, '0')).join('');
 export async function placeCardOf(v) {
   const by = v.by?.feel ? v.by : null; // only a score changes the picture
-  const s = await short(JSON.stringify([1, v.name, v.suburb, v.cuisine, v.price_tier, v.splurge, v.photo?.storage_path, by && [by.name, by.score, by.feel]]));
+  const s = await short(JSON.stringify([2, v.name, v.category, v.suburb, v.cuisine, v.price_known, v.price_tier, v.splurge, v.photo?.storage_path, v.photo?.credit_required && v.photo.credit, by && [by.name, by.score, by.feel]]));
   return `/card/p/${v.id}.jpg?${by ? `from=${encodeURIComponent(by.username)}&` : ''}v=${s}`;
 }
 // Where someone's card is. ?v= changes when the card would look different, so a chat app never shows an old one.

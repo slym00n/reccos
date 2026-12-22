@@ -84,24 +84,29 @@ export async function draw(p) {
 }
 
 // A place someone's sharing: its photo edge to edge, going down into the navy under its name, with the sharer's score on
-// it in the page's own chip. No photo: its kind's mark, big, on its ground.
+// it in the page's own chip. No photo: its kind's mark, big, on its ground (and not again beside the name).
 const WM = 50 * 1116.65 / 304; // the wordmark's width on a place's card
+const MUTED = '#A6A8C8', TIGHT = -.02; // ink-muted; a big name tracks in, as titles do
 const FEEL = { loved: RED, fine: '#FFC247', disliked: '#8E91B8' };
 export async function drawPlace(v) {
   const bold = get('Bold'), mid = get('Medium'), [ink, ground] = KIND[v.category] || KIND.restaurants;
   const pic = v.photo ? await small(storage('venue-photos', v.photo.storage_path), 1200, 630, 86) : null;
-  const [name, z] = fit(bold, v.name, 1200 - 60 - 60 - 112, 84, 54);
+  // The name on one line, or a long one on two, broken where they come out most even; never cut unless two won't hold it.
+  const x = pic ? 168 : 54, room = 1148 - x, parts = has(bold, v.name).split(' '), one = fit(bold, v.name, room * 1.02, 84, 54);
+  const two = one[0].endsWith('…') && parts.length > 1 ? parts.slice(1).map((_, i) => [parts.slice(0, i + 1).join(' '), parts.slice(i + 1).join(' ')]).sort((a, b) => Math.max(...a.map((s) => wide(bold, s, 60))) - Math.max(...b.map((s) => wide(bold, s, 60))))[0] : null;
+  const z = two ? Math.min(...two.map((s) => fit(bold, s, room, 60, 48)[1])) : one[1], lines = two ? two.map((s) => fit(bold, s, room, z, z)[0]) : [one[0]];
+  const name = lines.map((s, i) => words(bold, s, x, 503 - (lines.length - 1 - i) * z * 1.08, z, INK, TIGHT)).join('');
   const tier = v.price_known === false || !v.price_tier ? 0 : v.price_tier === 3 && v.splurge ? 4 : v.price_tier;
   const [meta] = fit(mid, [v.cuisine || KINDS[v.category], v.suburb].filter(Boolean).join(' · '), 760, 38, 38), mw = wide(mid, meta, 38);
-  const signs = tier ? words(mid, ' · ', 172 + mw, 562, 38, '#C4C6E3') + [...'$$$$'].slice(0, Math.max(3, tier)).map((c, i) => `<g opacity="${i < tier ? 1 : .38}">${words(mid, c, 172 + mw + wide(mid, ' · ', 38) + i * wide(mid, '$', 38), 562, 38, '#C4C6E3')}</g>`).join('') : '';
-  const scrim = pic ? `<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NAVY}" stop-opacity=".5"/><stop offset=".2" stop-color="${NAVY}" stop-opacity="0"/><stop offset=".42" stop-color="${NAVY}" stop-opacity=".05"/><stop offset=".72" stop-color="${NAVY}" stop-opacity=".82"/><stop offset="1" stop-color="${NAVY}" stop-opacity=".97"/></linearGradient><rect width="1200" height="630" fill="url(#s)"/>` : '';
+  const signs = tier ? words(mid, ' · ', x + 3 + mw, 562, 38, MUTED) + [...'$$$$'].slice(0, Math.max(3, tier)).map((c, i) => `<g opacity="${i < tier ? 1 : i === tier ? .4 : .2}">${words(mid, c, x + 3 + mw + wide(mid, ' · ', 38) + i * wide(mid, '$', 38), 562, 38, MUTED)}</g>`).join('') : '';
+  const scrim = pic ? `<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NAVY}" stop-opacity=".5"/><stop offset=".2" stop-color="${NAVY}" stop-opacity="0"/><stop offset="${two ? .3 : .42}" stop-color="${NAVY}" stop-opacity=".05"/><stop offset="${two ? .6 : .72}" stop-color="${NAVY}" stop-opacity=".82"/><stop offset="1" stop-color="${NAVY}" stop-opacity=".97"/></linearGradient><rect width="1200" height="630" fill="url(#s)"/>` : '';
   let chip = '';
   if (v.by?.feel) {
-    const [who] = fit(mid, v.by.name, 300, 34, 34), num = fmt(v.by.score), nw = wide(bold, num, 42), w = 28 + 62 + 16 + nw + 14 + wide(mid, who, 34) + 30;
-    chip = `<rect x="52" y="48" width="${w}" height="82" rx="26" fill="${NAVY}" fill-opacity=".78"/><g>${mark(v.by.feel, 80, 62, 62, 'f', FEEL[v.by.feel], 54)}</g>${words(bold, num, 158, 104, 42, INK)}${words(mid, who, 158 + nw + 14, 102, 34, '#C4C6E3')}`;
+    const drawn = letters(has(mid, v.by.name)) === letters(v.by.name) ? v.by.name : v.by.username, [who] = fit(mid, drawn, 300, 34, 34), num = fmt(v.by.score), nw = wide(bold, num, 42), w = 28 + 62 + 16 + nw + 14 + wide(mid, who, 34) + 30;
+    chip = `<rect x="52" y="48" width="${w}" height="82" rx="26" fill="${NAVY}" fill-opacity=".78"/><g>${mark(v.by.feel, 80, 62, 62, 'f', FEEL[v.by.feel], 54)}</g>${words(bold, num, 158, 104, 42, INK)}${words(mid, who, 158 + nw + 14, 104, 34, INK)}`;
   }
-  const credit = pic && v.photo.credit && v.photo.credit_required ? (() => { const [c] = fit(mid, `Photo: ${v.photo.credit}`, 420, 20, 20), w = wide(mid, c, 20); return `<rect x="${1148 - w - 20}" y="566" width="${w + 20}" height="32" rx="11" fill="${NAVY}" fill-opacity=".72"/>${words(mid, c, 1148 - w - 10, 589, 20, INK)}`; })() : '';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${pic ? NAVY : ground}"/>${pic ? `<image width="1200" height="630" href="${pic}"/>` : mark(v.category, 435, 84, 330, 'big')}${scrim}${chip}${pic ? `<rect x="${1148 - WM - 52}" y="48" width="${WM + 52}" height="82" rx="26" fill="${NAVY}" fill-opacity=".78"/>` : ''}${wordmark(1148 - WM - 26, 64, 50)}${mark(v.category, 52, 474, 96, 'k')}${words(bold, name, 168, 510, z, INK)}${words(mid, meta, 172, 562, 38, '#C4C6E3')}${signs}${credit}</svg>`;
+  const credit = pic && v.photo.credit && v.photo.credit_required ? (() => { const [c] = fit(mid, `Photo: ${v.photo.credit}`, 420, 20, 20), w = wide(mid, c, 20), y = x + 3 + mw + (tier ? wide(mid, ' · ' + '$'.repeat(Math.max(3, tier)), 38) : 0) + 24 > 1128 - w ? 589 : 562; return `<rect x="${1148 - w - 20}" y="${y - 23}" width="${w + 20}" height="32" rx="11" fill="${NAVY}" fill-opacity=".72"/>${words(mid, c, 1148 - w - 10, y, 20, INK)}`; })() : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${pic ? NAVY : ground}"/>${pic ? `<image width="1200" height="630" href="${pic}"/>` : mark(v.category, two ? 455 : 435, two ? 76 : 84, two ? 290 : 330, 'big')}${scrim}${chip}${pic ? `<rect x="${1148 - WM - 52}" y="48" width="${WM + 52}" height="82" rx="26" fill="${NAVY}" fill-opacity=".78"/>` : ''}${wordmark(1148 - WM - (pic ? 26 : 0), 64, 50)}${pic ? mark(v.category, 52, 474, 96, 'k') : ''}${name}${words(mid, meta, x + 3, 562, 38, MUTED)}${signs}${credit}</svg>`;
   return sharp(Buffer.from(svg)).flatten({ background: NAVY }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
 }
 
