@@ -14,8 +14,9 @@ export default async (req, context) => {
     const p = await person(name); if (!p) return res;
     const [n, pins] = await Promise.all([q(`reccos?select=venue_id&user_id=eq.${p.id}`, true), pinsOf(p).catch(() => [])]);
     const v = await short(JSON.stringify([2, pins.map((x) => x.venue_id), pins.length > 2 ? 0 : n, p.avatar_path, p.display_name])); // a new card when it would look different
-    const title = `@${p.username}’s reccos`, about = `${n} ${n === 1 ? 'place' : 'places'} ${firstName(p)} reccos in Melbourne: restaurants, cafés, bars and pubs.`;
+    const title = `@${p.username}’s reccos`, about = `${firstName(p)}’s ${n} ${n === 1 ? 'recco' : 'reccos'} in Melbourne: restaurants, cafés, bars and pubs.`;
     const img = `${url.origin}/card/${encodeURIComponent(p.username)}.jpg?v=${v}`, set = (h, prop, val) => h.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*`), (_, a) => a + esc(val));
+    if (n && context.waitUntil) context.waitUntil(fetch(img).then((x) => x.arrayBuffer()).catch(() => {})); // drawn by the time it's asked for
     let h = await res.text();
     if (n) h = [['og:image', img], ['og:image:type', 'image/jpeg'], ['og:image:alt', pins.length > 2 ? `${title}: their four` : `${title}: some of what they’ve had`]].reduce((a, [k, x]) => set(a, k, x), h);
     h = set(set(set(h, 'og:title', title), 'og:description', about), 'description', about).replace(/<title>[^<]*/, `<title>${esc(title)}`);
