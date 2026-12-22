@@ -110,6 +110,7 @@
   .tile .big { position: absolute; right: -6%; bottom: -8%; width: 48%; }
   .closing { margin-top: 56px; background: var(--n900); border-radius: 22px; padding: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
   .closing .marks { display: flex; gap: 14px; } .closing .marks svg { height: 34px; width: auto; }
+  .closing .end { align-items: flex-end; } @media (max-width: 640px) { .closing .end { align-items: flex-start; } }
   .closing h3 { font-size: 32px; letter-spacing: -.5px; margin: 0 0 6px; font-weight: 700; }
   .note { color: var(--muted); font-size: 15px; line-height: 20px; }
   .empty { color: var(--muted); padding: 28px 4px; }
@@ -729,7 +730,7 @@ async function main() {
     return rows + wantHtml;
   };
   const tabs = `<div class="tabs" role="tablist"${lead ? '' : ' style="--at:.3s"'}>${CATS.map(([k, label, , hue]) => `<button class="tab" role="tab" aria-selected="${k === cat}" style="--hue:${hue}" data-k="${k}"><span class="mk"><span class="m">${tabMark(k, hue, k === cat)}</span>${by[k].length ? `<span class="count">${by[k].length}</span>` : ''}</span>${label}</button>`).join('')}</div>`;
-  const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></div></div>`;
+  const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px" class="end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></div></div>`;
   arrive(app, head + fourHtml + onesHtml + tabs + '<div class="list"></div>' + closing);
   fitFour();
   const list = app.querySelector('.list');
@@ -798,7 +799,7 @@ async function placePage(app, pid) {
   document.getElementById('joinlink').href = joinHref;
 }
 const GET_APP = 'https://testflight.apple.com/join/uKRSKRaE';
-main().catch((e) => { document.getElementById('app').innerHTML = `<div class="center"><p class="note">Couldn’t load these reccos. Try again in a moment.</p></div>`; console.error(e); });
+main().catch((e) => { document.getElementById('app').innerHTML = `<div class="center"><div><p class="note">Couldn’t load this just now.</p><button class="pill" style="margin:16px auto 0;padding:0 22px;min-height:44px" onclick="location.reload()">Try again</button></div></div>`; console.error(e); });
 </script>
 </body>
 </html>
