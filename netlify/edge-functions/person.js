@@ -1,7 +1,7 @@
 // Link previews, per person (Simon, 22 Dec). Chat apps don't run the page, so when one asks for getreccos.com/<username>
-// or someone's invite (/join/?from=<username>), the page goes out with that person's title and card. Everyone else gets
+// someone's invite (/join/?from=<username>) or a place (/p/<id>, maybe with from), the page goes out with its own title and card. Everyone else gets
 // the page as it is, untouched.
-import { cardOf, firstName, okName, person } from '../people.mjs';
+import { cardOf, firstName, okName, person, place, placeCardOf, placeLine, placeTitle } from '../people.mjs';
 
 const NOT_PEOPLE = new Set(['join', 'test', 'terms', 'privacy', 'guidelines', 'support', 'help', 'img', 'p', 'card']);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -12,6 +12,17 @@ export default async (req, context) => {
   try {
     const url = new URL(req.url), path = url.pathname.replace(/^\/|\/$/g, ''), invite = path === 'join';
     const name = ((invite ? url.searchParams.get('from') : url.searchParams.get('u') || path) || '').trim().replace(/^@/, '').toLowerCase();
+    // A place someone's sharing.
+    const pid = (path.match(/^p\/(\d{1,9})$/) || [])[1] || (!path && /^\d{1,9}$/.test(url.searchParams.get('p') || '') && url.searchParams.get('p'));
+    if (pid) {
+      const from = (url.searchParams.get('from') || '').trim().replace(/^@/, '').toLowerCase();
+      const [res, v] = await Promise.all([page, place(pid, okName(from) ? from : null).catch(() => null)]);
+      if (!v || !(res.headers.get('content-type') || '').includes('text/html')) return res;
+      const img = url.origin + await placeCardOf(v), title = placeTitle(v), line = placeLine(v);
+      if (context.waitUntil) context.waitUntil(fetch(img).then((x) => x.arrayBuffer()).catch(() => {}));
+      const h = [['og:image', img], ['og:image:type', 'image/jpeg'], ['og:image:alt', title], ['og:title', title], ['og:description', line], ['description', line]].reduce((a, [k, x]) => set(a, k, x), await res.text());
+      return send(res, h.replace(/<title>[^<]*/, `<title>${esc(v.name)} · reccos`));
+    }
     if (!okName(name) || (!invite && NOT_PEOPLE.has(name))) return page;
     const [res, p] = await Promise.all([page, person(name).catch(() => null)]);
     if (!p || !(res.headers.get('content-type') || '').includes('text/html')) return res;
@@ -27,14 +38,17 @@ export default async (req, context) => {
       const about = `${firstName(p)}’s ${n ? `${n} ` : ''}${n === 1 ? 'recco' : 'reccos'} in Melbourne: restaurants, cafés, bars and pubs.`;
       h = set(set(set(h, 'og:title', whose), 'og:description', about), 'description', about).replace(/<title>[^<]*/, `<title>${esc(whose)}`);
     }
-    const head = new Headers(res.headers); head.delete('content-length'); head.delete('etag'); head.set('cache-control', 'public, max-age=300');
-    head.set('netlify-cdn-cache-control', 'public, max-age=600, stale-while-revalidate=86400'); head.set('netlify-vary', 'query=u|from'); // the next one to ask gets it at once
-    return new Response(h, { status: res.status, headers: head });
+    return send(res, h);
   } catch (e) { console.error(e); return context.next(); }
+};
+const send = (res, h) => {
+  const head = new Headers(res.headers); head.delete('content-length'); head.delete('etag'); head.set('cache-control', 'public, max-age=300');
+  head.set('netlify-cdn-cache-control', 'public, max-age=600, stale-while-revalidate=86400'); head.set('netlify-vary', 'query=u|p|from'); // the next one to ask gets it at once
+  return new Response(h, { status: res.status, headers: head });
 };
 export const config = {
   cache: 'manual',
-  path: ['/', '/:username', '/:username/'],
+  path: ['/', '/:username', '/:username/', '/p/:id', '/p/:id/'],
   excludedPath: ['/*.png', '/*.svg', '/*.xml', '/*.txt', '/*.json'],
-  header: { 'user-agent': '(facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Applebot|Googlebot|bingbot|redditbot|Pinterest|SkypeUriPreview|Iframely|Embedly|SnapchatExternalHit|Viber|Mastodon|Bluesky|vkShare|Line/)' },
+  header: { 'user-agent': '(reccos-app|facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Applebot|Googlebot|bingbot|redditbot|Pinterest|SkypeUriPreview|Iframely|Embedly|SnapchatExternalHit|Viber|Mastodon|Bluesky|vkShare|Line/)' },
 };

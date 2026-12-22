@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import opentype from 'opentype.js';
 import sharp from 'sharp';
 import { MARKS, WM_L, WM_R } from './brand.mjs';
-import { firstName, okName, person, pinsOf, q, storage } from '../../people.mjs';
+import { KINDS, firstName, fmt, okName, person, pinsOf, place, q, storage } from '../../people.mjs';
 
 const INK = '#ECEBFF', NAVY = '#0B0C1E', RED = '#F5303F';
 const KIND = { restaurants: ['#9CCE62', '#242C34'], cafes: ['#DEA678', '#2C2737'], bars: ['#AA8CFF', '#262447'], pubs: ['#54C4D6', '#1C2B42'] };
@@ -33,11 +33,11 @@ function fit(f, s, room, z, least) {
 }
 
 // ——— Pictures ———
-const small = async (url, w, h) => { try { const r = await fetch(url, { signal: AbortSignal.timeout(6000) }); if (!r.ok) return null; return `data:image/jpeg;base64,${(await sharp(Buffer.from(await r.arrayBuffer())).rotate().resize(w, h, { fit: 'cover' }).jpeg({ quality: 90 }).toBuffer()).toString('base64')}`; } catch { return null; } };
+const small = async (url, w, h, quality = 90) => { try { const r = await fetch(url, { signal: AbortSignal.timeout(6000) }); if (!r.ok) return null; return `data:image/jpeg;base64,${(await sharp(Buffer.from(await r.arrayBuffer())).rotate().resize(w, h, { fit: 'cover' }).jpeg({ quality }).toBuffer()).toString('base64')}`; } catch { return null; } };
 
 const eye = (cx, id) => `<clipPath id="${id}"><ellipse cx="${cx}" cy="150" rx="111" ry="153"/></clipPath><ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="${INK}"/><g clip-path="url(#${id})"><rect fill="${NAVY}" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/></g>`;
 const wordmark = (x, y, h) => `<g transform="translate(${x} ${y}) scale(${h / 304}) translate(0 2)"><path fill="${INK}" fill-rule="evenodd" d="${WM_L}"/><path fill="${INK}" fill-rule="evenodd" d="${WM_R}"/>${eye(428.6, 'wa')}${eye(653.6, 'wb')}</g>`;
-const mark = (kind, x, y, s, id) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" color="${KIND[kind][0]}" fill="currentColor"${MARKS[kind].replaceAll('__U__', id).replace(/^<svg xmlns="[^"]*"/, '')}`;
+const mark = (kind, x, y, s, id, color, h = s) => `<svg x="${x}" y="${y}" width="${s}" height="${h}" color="${color || KIND[kind][0]}" fill="currentColor"${MARKS[kind].replaceAll('__U__', id).replace(/^<svg xmlns="[^"]*"/, '')}`;
 const HEAD = 'M11 2h26q3.5 0 3.5 3.5T37 9h-.5l.7 15.5Q43.5 27 44 33H4Q4.5 27 10.8 24.5L11.5 9H11Q7.5 9 7.5 5.5T11 2z';
 const pinEye = (x, id) => `<clipPath id="${id}"><ellipse cx="${x}" cy="17.5" rx="5.8" ry="8.06"/></clipPath><ellipse cx="${x}" cy="17.5" rx="4.46" ry="6.2" fill="${NAVY}"/><g clip-path="url(#${id})"><rect x="${x - 1.8}" y="15.02" width="10.27" height="4.96" rx="1.88" fill="${RED}" transform="translate(${x} 17.5) skewX(-10) translate(${-x} -17.5)"/></g>`;
 const pin = (x, y, s, lean, k) => `<g transform="translate(${x} ${y}) scale(${s / 48})"><g transform="rotate(${lean} 24 46)"><path d="${HEAD}M22 32h4l-1 14h-2z" fill="${NAVY}" stroke="${NAVY}" stroke-width="6" stroke-linejoin="round"/><path d="M22.4 32h3.2L24.8 46h-1.6z" fill="${INK}"/><path d="${HEAD}" fill="${RED}"/>${pinEye(18.6, `p${k}a`)}${pinEye(29.4, `p${k}b`)}</g></g>`;
@@ -83,14 +83,37 @@ export async function draw(p) {
   return sharp(Buffer.from(svg)).flatten({ background: NAVY }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
 }
 
+// A place someone's sharing: its photo edge to edge, going down into the navy under its name, with the sharer's score on
+// it in the page's own chip. No photo: its kind's mark, big, on its ground.
+const WM = 50 * 1116.65 / 304; // the wordmark's width on a place's card
+const FEEL = { loved: RED, fine: '#FFC247', disliked: '#8E91B8' };
+export async function drawPlace(v) {
+  const bold = get('Bold'), mid = get('Medium'), [ink, ground] = KIND[v.category] || KIND.restaurants;
+  const pic = v.photo ? await small(storage('venue-photos', v.photo.storage_path), 1200, 630, 86) : null;
+  const [name, z] = fit(bold, v.name, 1200 - 60 - 60 - 112, 84, 54);
+  const tier = v.price_known === false || !v.price_tier ? 0 : v.price_tier === 3 && v.splurge ? 4 : v.price_tier;
+  const [meta] = fit(mid, [v.cuisine || KINDS[v.category], v.suburb].filter(Boolean).join(' · '), 760, 38, 38), mw = wide(mid, meta, 38);
+  const signs = tier ? words(mid, ' · ', 172 + mw, 562, 38, '#C4C6E3') + [...'$$$$'].slice(0, Math.max(3, tier)).map((c, i) => `<g opacity="${i < tier ? 1 : .38}">${words(mid, c, 172 + mw + wide(mid, ' · ', 38) + i * wide(mid, '$', 38), 562, 38, '#C4C6E3')}</g>`).join('') : '';
+  const scrim = pic ? `<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NAVY}" stop-opacity=".5"/><stop offset=".2" stop-color="${NAVY}" stop-opacity="0"/><stop offset=".42" stop-color="${NAVY}" stop-opacity=".05"/><stop offset=".72" stop-color="${NAVY}" stop-opacity=".82"/><stop offset="1" stop-color="${NAVY}" stop-opacity=".97"/></linearGradient><rect width="1200" height="630" fill="url(#s)"/>` : '';
+  let chip = '';
+  if (v.by?.feel) {
+    const [who] = fit(mid, v.by.name, 300, 34, 34), num = fmt(v.by.score), nw = wide(bold, num, 42), w = 28 + 62 + 16 + nw + 14 + wide(mid, who, 34) + 30;
+    chip = `<rect x="52" y="48" width="${w}" height="82" rx="26" fill="${NAVY}" fill-opacity=".78"/><g>${mark(v.by.feel, 80, 62, 62, 'f', FEEL[v.by.feel], 54)}</g>${words(bold, num, 158, 104, 42, INK)}${words(mid, who, 158 + nw + 14, 102, 34, '#C4C6E3')}`;
+  }
+  const credit = pic && v.photo.credit && v.photo.credit_required ? (() => { const [c] = fit(mid, `Photo: ${v.photo.credit}`, 420, 20, 20), w = wide(mid, c, 20); return `<rect x="${1148 - w - 20}" y="566" width="${w + 20}" height="32" rx="11" fill="${NAVY}" fill-opacity=".72"/>${words(mid, c, 1148 - w - 10, 589, 20, INK)}`; })() : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${pic ? NAVY : ground}"/>${pic ? `<image width="1200" height="630" href="${pic}"/>` : mark(v.category, 435, 84, 330, 'big')}${scrim}${chip}${pic ? `<rect x="${1148 - WM - 52}" y="48" width="${WM + 52}" height="82" rx="26" fill="${NAVY}" fill-opacity=".78"/>` : ''}${wordmark(1148 - WM - 26, 64, 50)}${mark(v.category, 52, 474, 96, 'k')}${words(bold, name, 168, 510, z, INK)}${words(mid, meta, 172, 562, 38, '#C4C6E3')}${signs}${credit}</svg>`;
+  return sharp(Buffer.from(svg)).flatten({ background: NAVY }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+}
+
 export default async (req) => {
-  const name = decodeURIComponent(new URL(req.url).pathname.split('/').pop() || '').replace(/\.jpg$/, '').toLowerCase();
+  const url = new URL(req.url), of = url.pathname.startsWith('/card/p/'), name = decodeURIComponent(url.pathname.split('/').pop() || '').replace(/\.jpg$/, '').toLowerCase();
+  const from = (url.searchParams.get('from') || '').toLowerCase();
   const plain = () => Response.redirect('https://getreccos.com/og.png', 302);
-  if (!okName(name)) return plain();
+  if (of ? !/^\d{1,9}$/.test(name) : !okName(name)) return plain();
   try {
-    const p = await person(name), jpg = p && await draw(p);
+    const p = of ? await place(name, okName(from) ? from : null) : await person(name), jpg = p && await (of ? drawPlace(p) : draw(p));
     if (!jpg) return plain();
-    return new Response(jpg, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, durable, max-age=604800, stale-while-revalidate=604800', 'Netlify-Vary': 'query=v' } });
+    return new Response(jpg, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, durable, max-age=604800, stale-while-revalidate=604800', 'Netlify-Vary': 'query=v|from' } });
   } catch (e) { console.error(name, e); return plain(); }
 };
-export const config = { path: '/card/:name' };
+export const config = { path: ['/card/:name', '/card/p/:id'] };
