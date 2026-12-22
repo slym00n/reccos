@@ -146,6 +146,10 @@
             "comment": "A shared place, old form: /?p=<venue id>[&from=<sharer>]"
           },
           {
+            "/": "/g/*",
+            "comment": "A shared Guide: /g/<guide id>[?from=<sharer>]"
+          },
+          {
             "/": "/p/*",
             "comment": "A shared place: /p/<venue id>[?from=<sharer>]"
           },

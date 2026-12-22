@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import opentype from 'opentype.js';
 import sharp from 'sharp';
 import { MARKS, WM_L, WM_R } from './brand.mjs';
-import { KINDS, firstName, fmt, okName, person, pinsOf, place, q, storage } from '../../people.mjs';
+import { KINDS, firstName, fmt, guide, okName, person, pinsOf, place, q, storage } from '../../people.mjs';
 
 const INK = '#ECEBFF', NAVY = '#0B0C1E', RED = '#F5303F';
 const KIND = { restaurants: ['#9CCE62', '#242C34'], cafes: ['#DEA678', '#2C2737'], bars: ['#AA8CFF', '#262447'], pubs: ['#54C4D6', '#1C2B42'] };
@@ -35,8 +35,9 @@ function fit(f, s, room, z, least) {
 // ——— Pictures ———
 const small = async (url, w, h, quality = 90) => { try { const r = await fetch(url, { signal: AbortSignal.timeout(6000) }); if (!r.ok) return null; return `data:image/jpeg;base64,${(await sharp(Buffer.from(await r.arrayBuffer())).rotate().resize(w, h, { fit: 'cover' }).jpeg({ quality }).toBuffer()).toString('base64')}`; } catch { return null; } };
 
-const eye = (cx, id) => `<clipPath id="${id}"><ellipse cx="${cx}" cy="150" rx="111" ry="153"/></clipPath><ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="${INK}"/><g clip-path="url(#${id})"><rect fill="${NAVY}" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/></g>`;
-const wordmark = (x, y, h) => `<g transform="translate(${x} ${y}) scale(${h / 304}) translate(0 2)"><path fill="${INK}" fill-rule="evenodd" d="${WM_L}"/><path fill="${INK}" fill-rule="evenodd" d="${WM_R}"/>${eye(428.6, 'wa')}${eye(653.6, 'wb')}</g>`;
+// On a light ground the c's openings are an eighth shorter: dark on light looks thinner, so the same opening reads wider.
+const eye = (cx, id, ink = INK, bg = NAVY) => `<clipPath id="${id}"><ellipse cx="${cx}" cy="150" rx="111" ry="153"/></clipPath><ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="${ink}"/><g clip-path="url(#${id})"><rect fill="${bg}" x="${cx - 44}" y="${ink === INK ? 70 : 80}" width="344" height="${ink === INK ? 160 : 140}" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/></g>`;
+const wordmark = (x, y, h, ink = INK, bg = NAVY) => `<g transform="translate(${x} ${y}) scale(${h / 304}) translate(0 2)"><path fill="${ink}" fill-rule="evenodd" d="${WM_L}"/><path fill="${ink}" fill-rule="evenodd" d="${WM_R}"/>${eye(428.6, 'wa', ink, bg)}${eye(653.6, 'wb', ink, bg)}</g>`;
 const mark = (kind, x, y, s, id, color, h = s) => `<svg x="${x}" y="${y}" width="${s}" height="${h}" color="${color || KIND[kind][0]}" fill="currentColor"${MARKS[kind].replaceAll('__U__', id).replace(/^<svg xmlns="[^"]*"/, '')}`;
 const HEAD = 'M11 2h26q3.5 0 3.5 3.5T37 9h-.5l.7 15.5Q43.5 27 44 33H4Q4.5 27 10.8 24.5L11.5 9H11Q7.5 9 7.5 5.5T11 2z';
 const pinEye = (x, id) => `<clipPath id="${id}"><ellipse cx="${x}" cy="17.5" rx="5.8" ry="8.06"/></clipPath><ellipse cx="${x}" cy="17.5" rx="4.46" ry="6.2" fill="${NAVY}"/><g clip-path="url(#${id})"><rect x="${x - 1.8}" y="15.02" width="10.27" height="4.96" rx="1.88" fill="${RED}" transform="translate(${x} 17.5) skewX(-10) translate(${-x} -17.5)"/></g>`;
@@ -110,15 +111,38 @@ export async function drawPlace(v) {
   return sharp(Buffer.from(svg)).flatten({ background: NAVY }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
 }
 
+// A Guide: on its foodie's own colour, as its card for Stories is, with their face slapped on and four of its places. One put
+// together from several foodies' is on ink, with all their faces.
+const SOFT = '#0B0C1ECC';
+export async function drawGuide(g) {
+  const bold = get('Bold'), mid = get('Medium'), o = g.owner, bg = o ? ACCENTS[(o.accent || 0) % 6] : INK, four = [...g.places].sort((a, b) => !a.url - !b.url).slice(0, 4);
+  if (!four.length) return null;
+  const S = 236, faces = o ? [o] : g.makers.slice(0, 5);
+  const [pics, avs] = await Promise.all([Promise.all(four.map((r) => (r.url ? small(r.url, S * 2, S * 2) : null))), Promise.all(faces.map((f) => (f.avatar_path ? small(storage('avatars', f.avatar_path), 200, 200) : null)))]);
+  const face = (f, i, x, y, s, ring) => { const T = TINTS[(f.tint || 0) % 6], A = ACCENTS[(f.tint || 0) % 6], L = letters(f.display_name || f.username).slice(0, 1).toUpperCase() || 'R', r = s * .28;
+    return `<rect x="${x - ring}" y="${y - ring}" width="${s + 2 * ring}" height="${s + 2 * ring}" rx="${r + ring}" fill="${o ? INK : bg}"/><clipPath id="f${i}"><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${r}"/></clipPath><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${r}" fill="${T}"/>${avs[i] ? `<image clip-path="url(#f${i})" x="${x}" y="${y}" width="${s}" height="${s}" href="${avs[i]}"/>` : words(mid, L, x + s / 2 - wide(mid, L, s * .46) / 2, y + s * .66, s * .46, A)}`; };
+  // Whose, at the top; the kicker and title under it, as big as fits on one line or two.
+  const whose = o ? `<g transform="rotate(-6 104 104)">${face(o, 0, 62, 62, 84, 6)}</g>${words(bold, fit(bold, `@${o.username}`, 400, 34, 24)[0], 172, 116, fit(bold, `@${o.username}`, 400, 34, 24)[1], NAVY)}`
+    : faces.map((f, i) => face(f, i, 60 + i * 58, 66, 72, 5)).join('');
+  const kick = o ? g.kicker || 'Guide' : `By ${g.makers.length} foodies`, room = 540, parts = has(bold, g.title).split(' '), one = fit(bold, g.title, room * 1.02, 104, 64);
+  const two = one[0].endsWith('…') && parts.length > 1 ? parts.slice(1).map((_, i) => [parts.slice(0, i + 1).join(' '), parts.slice(i + 1).join(' ')]).sort((a, b) => Math.max(...a.map((s) => wide(bold, s, 60))) - Math.max(...b.map((s) => wide(bold, s, 60))))[0] : null;
+  const z = two ? Math.min(...two.map((s) => fit(bold, s, room, 82, 44)[1])) : one[1], lines = two ? two.map((s) => fit(bold, s, room, z, z)[0]) : [one[0]], foot = 440, top = foot - (lines.length - 1) * z * 1.04;
+  const title = lines.map((s, i) => words(bold, s, 57, top + i * z * 1.04, z, NAVY, TIGHT)).join('');
+  const n = g.places.length, cells = four.map((r, i) => { const x = 660 + (i % 2) * (S + 16), y = 71 + (i >> 1) * (S + 16), [ink, ground] = KIND[r.kind] || KIND.restaurants;
+    return `<g transform="rotate(${[-2.2, 1.6, 1.4, -2][i]} ${x + S / 2} ${y + S / 2})"><rect x="${x}" y="${y}" width="${S}" height="${S}" rx="30" fill="${o ? INK : NAVY}"/><clipPath id="c${i}"><rect x="${x + 7}" y="${y + 7}" width="${S - 14}" height="${S - 14}" rx="24"/></clipPath><rect x="${x + 7}" y="${y + 7}" width="${S - 14}" height="${S - 14}" rx="24" fill="${ground}"/>${pics[i] ? `<image clip-path="url(#c${i})" x="${x + 7}" y="${y + 7}" width="${S - 14}" height="${S - 14}" preserveAspectRatio="xMidYMid slice" href="${pics[i]}"/>` : mark(r.kind, x + S / 2 - 55, y + S / 2 - 55, 110, `m${i}`, ink)}</g>`; }).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${bg}"/>${whose}${words(mid, fit(mid, kick, room, 36, 30)[0], 60, top - z * .86 - 14, 36, SOFT)}${title}${wordmark(60, 508, 58, NAVY, bg)}${words(mid, `${n} ${n === 1 ? 'place' : 'places'}`, 60 + 58 * 1116.65 / 304 + 24, 551, 32, SOFT)}${cells}</svg>`;
+  return sharp(Buffer.from(svg)).flatten({ background: bg }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+}
+
 export default async (req) => {
-  const url = new URL(req.url), of = url.pathname.startsWith('/card/p/'), name = decodeURIComponent(url.pathname.split('/').pop() || '').replace(/\.jpg$/, '').toLowerCase();
+  const url = new URL(req.url), of = url.pathname.startsWith('/card/p/') ? 'p' : url.pathname.startsWith('/card/g/') ? 'g' : '', name = decodeURIComponent(url.pathname.split('/').pop() || '').replace(/\.jpg$/, '').toLowerCase();
   const from = (url.searchParams.get('from') || '').toLowerCase();
   const plain = () => Response.redirect('https://getreccos.com/og.png', 302);
   if (of ? !/^\d{1,9}$/.test(name) : !okName(name)) return plain();
   try {
-    const p = of ? await place(name, okName(from) ? from : null) : await person(name), jpg = p && await (of ? drawPlace(p) : draw(p));
+    const p = await (of === 'p' ? place(name, okName(from) ? from : null) : of ? guide(name) : person(name)), jpg = p && await (of === 'p' ? drawPlace(p) : of ? drawGuide(p) : draw(p));
     if (!jpg) return plain();
     return new Response(jpg, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, durable, max-age=604800, stale-while-revalidate=604800', 'Netlify-Vary': 'query=v|from' } });
   } catch (e) { console.error(name, e); return plain(); }
 };
-export const config = { path: ['/card/:name', '/card/p/:id'] };
+export const config = { path: ['/card/:name', '/card/p/:id', '/card/g/:id'] };

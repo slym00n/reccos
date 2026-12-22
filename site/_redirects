@@ -16,5 +16,6 @@
 /  p=:p             /profile.html  200!
 # Everything else is a reccos link, shown by the profile page with a 200 so link previews work.
 /p/:id         /profile.html    200
+/g/:id         /profile.html    200
 /:username     /profile.html    200
 /:username/    /profile.html    200
