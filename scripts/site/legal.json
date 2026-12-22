@@ -1,6 +1,6 @@
 {
- "version": "2026-12-22",
- "updated": "Last updated 22 December 2026",
+ "version": "2026-12-23",
+ "updated": "Last updated 23 December 2026",
  "docs": {
   "terms": {
    "title": "Terms of Use",
@@ -127,7 +127,7 @@
     ],
     [
      "P",
-     "**5.4** **What’s public.** Your profile, reccos, rankings, scores, reactions, dishes, follows and Want to try list are public. Anyone can see them in the app and on the web, and search engines may index your web profile. Your notes are private to you. Don’t put anything in a public field that you don’t want others to see. We may change which parts of the Service are public. If a change would make something you added as private visible to others, we will tell you first."
+     "**5.4** **What’s public.** Your profile, reccos, rankings, scores, reactions, dishes, follows, Want to try list and the places you’re a regular at are public. Anyone can see them in the app and on the web, and search engines may index your web profile. Your notes are private to you. The dates and number of your visits are private to you. Don’t put anything in a public field that you don’t want others to see. We may change which parts of the Service are public. If a change would make something you added as private visible to others, we will tell you first."
     ],
     [
      "P",
@@ -840,7 +840,7 @@
     ],
     [
      "P",
-     "**2.2** **Your content and activity.** Your reccos, rankings, scores, reactions, dishes, notes, photos, Want to try list, follows, blocks and reports, and the Food fights you play."
+     "**2.2** **Your content and activity.** Your reccos, rankings, scores, reactions, dishes, notes, photos, the visits you log, Want to try list, follows, blocks and reports, and the Food fights you play."
     ],
     [
      "P",
@@ -1012,7 +1012,7 @@
     ],
     [
      "P",
-     "**7.1** Your profile, reccos, rankings, scores, reactions, dishes, photos, follows and Want to try list are public. Anyone can see them in the app and on your web profile, and search engines may index your web profile. Your notes are private to you. We may change which parts of the Service are public, and will tell you first if a change would make something you added as private visible to others."
+     "**7.1** Your profile, reccos, rankings, scores, reactions, dishes, photos, follows, Want to try list and the places you’re a regular at are public. Anyone can see them in the app and on your web profile, and search engines may index your web profile. Your notes are private to you. The dates and number of your visits are private to you. We may change which parts of the Service are public, and will tell you first if a change would make something you added as private visible to others."
     ],
     [
      "H",
