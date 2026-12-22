@@ -22,6 +22,9 @@ const get = (n) => { fonts = fonts || {}; return (fonts[n] = fonts[n] || font(n)
 const has = (f, s) => [...s.normalize('NFC')].filter((c) => c === ' ' || f.charToGlyphIndex(c) > 0).join('').replace(/\s+/g, ' ').trim(); // an emoji or a script we don't carry is left out
 const wide = (f, s, z) => f.getAdvanceWidth(s, z);
 const words = (f, s, x, y, z, fill, track = 0) => `<path fill="${fill}" d="${f.getPath(s, x, y, z, { letterSpacing: track }).toPathData(2)}"/>`;
+// Someone's name as we can draw it; if letters would be lost, or it has none, their handle.
+const letters = (s) => (s.normalize('NFC').match(/[\p{L}\p{N}]/gu) || []).join('');
+const nameOf = (f, p) => { const n = firstName(p).toLowerCase(), s = has(f, n); return letters(s) && letters(s) === letters(n) ? s : p.username; };
 // A name in the room it has: smaller first, then cut short.
 function fit(f, s, room, z, least) {
   s = has(f, s); while (z > least && wide(f, s, z) > room) z -= .5;
@@ -34,26 +37,27 @@ const small = async (url, w, h) => { try { const r = await fetch(url, { signal: 
 
 const eye = (cx, id) => `<clipPath id="${id}"><ellipse cx="${cx}" cy="150" rx="111" ry="153"/></clipPath><ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="${INK}"/><g clip-path="url(#${id})"><rect fill="${NAVY}" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/></g>`;
 const wordmark = (x, y, h) => `<g transform="translate(${x} ${y}) scale(${h / 304}) translate(0 2)"><path fill="${INK}" fill-rule="evenodd" d="${WM_L}"/><path fill="${INK}" fill-rule="evenodd" d="${WM_R}"/>${eye(428.6, 'wa')}${eye(653.6, 'wb')}</g>`;
-const mark = (kind, x, y, s, id) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" color="${KIND[kind][0]}" fill="currentColor"${MARKS[kind].replaceAll('__U__', id).replace(/^<svg/, '').replace(/ (xmlns|width|height|style|fill)="[^"]*"/g, '')}`;
+const mark = (kind, x, y, s, id) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" color="${KIND[kind][0]}" fill="currentColor"${MARKS[kind].replaceAll('__U__', id).replace(/^<svg xmlns="[^"]*"/, '')}`;
 const HEAD = 'M11 2h26q3.5 0 3.5 3.5T37 9h-.5l.7 15.5Q43.5 27 44 33H4Q4.5 27 10.8 24.5L11.5 9H11Q7.5 9 7.5 5.5T11 2z';
 const pinEye = (x, id) => `<clipPath id="${id}"><ellipse cx="${x}" cy="17.5" rx="5.8" ry="8.06"/></clipPath><ellipse cx="${x}" cy="17.5" rx="4.46" ry="6.2" fill="${NAVY}"/><g clip-path="url(#${id})"><rect x="${x - 1.8}" y="15.02" width="10.27" height="4.96" rx="1.88" fill="${RED}" transform="translate(${x} 17.5) skewX(-10) translate(${-x} -17.5)"/></g>`;
 const pin = (x, y, s, lean, k) => `<g transform="translate(${x} ${y}) scale(${s / 48})"><g transform="rotate(${lean} 24 46)"><path d="${HEAD}M22 32h4l-1 14h-2z" fill="${NAVY}" stroke="${NAVY}" stroke-width="6" stroke-linejoin="round"/><path d="M22.4 32h3.2L24.8 46h-1.6z" fill="${INK}"/><path d="${HEAD}" fill="${RED}"/>${pinEye(18.6, `p${k}a`)}${pinEye(29.4, `p${k}b`)}</g></g>`;
 
-// Four places: their four, else what they've had, newest first for a creator and best first for anyone else.
+// Four places: their four, else what they've had, newest first for a creator and best first for anyone else. A four not
+// finished yet leads, unpinned; places with no photo come last, as their category mark.
 async function places(p) {
   const V = 'venue:venues(id,name,category,venue_photos(storage_path,sort))';
   const [pins, reccos, dishes] = await Promise.all([
     pinsOf(p).catch(() => []),
-    q(`reccos?select=venue_id,created_at,${V}&user_id=eq.${p.id}&order=${p.is_creator ? 'created_at.desc' : 'score.desc'}&limit=400`),
+    q(`reccos?select=venue_id,created_at,${V}&user_id=eq.${p.id}&order=${p.is_creator ? 'created_at.desc' : 'score.desc'}&limit=1000`),
     p.is_creator ? q(`rpc/dish_photos?p_user=${p.id}`).catch(() => []) : [],
   ]);
   const had = new Map(dishes.map((d) => [d.venue_id, storage('recco-photos', d.path)]));
   const at = (v) => { const x = [...(v.venue_photos || [])].sort((a, b) => a.sort - b.sort)[0]; return had.get(v.id) || (x ? storage('venue-photos', x.storage_path) : null); };
   const all = reccos.filter((r) => r.venue).map((r) => ({ name: r.venue.name, kind: r.venue.category, url: at(r.venue), id: r.venue.id, own: had.has(r.venue.id) }));
   const four = pins.map((x) => all.find((r) => r.id === x.venue_id)).filter(Boolean);
-  if (four.length >= 3) return { four, pinned: true };
-  const shown = all.filter((r) => r.url); if (p.is_creator) shown.sort((a, b) => b.own - a.own);
-  return { four: [...new Map(shown.map((r) => [r.url, r])).values()].slice(0, 4), pinned: false };
+  if (four.length === 4) return { four, pinned: true };
+  const rank = (r) => (!r.url ? 3 : four.includes(r) ? 0 : p.is_creator && !r.own ? 2 : 1), shown = [...four, ...all.filter((r) => !four.includes(r))].sort((a, b) => rank(a) - rank(b));
+  return { four: [...new Map(shown.map((r) => [r.url || r.id, r])).values()].slice(0, 4), pinned: false };
 }
 
 export async function draw(p) {
@@ -62,8 +66,9 @@ export async function draw(p) {
   const COL = 249, GAP = 28, W = pinned ? COL - 12 : COL, H = Math.round(COL * 1.04) - (pinned ? 12 : 0);
   const [face, ...pics] = await Promise.all([p.avatar_path ? small(storage('avatars', p.avatar_path), 200, 200) : null, ...four.map((r) => (r.url ? small(r.url, W * 2, H * 2) : null))]);
   // The lockup: their name in Thin, then the wordmark, as big as fits beside their face.
-  const who = has(thin, `${firstName(p).toLowerCase()}’s`); let z = 90; const span = () => wide(thin, who, z) - who.length * .02 * z + .17 * z + z * 1.045 * 1116.65 / 304;
+  let name = nameOf(thin, p), who = `${name}’s`, z = 90; const span = () => wide(thin, who, z) - who.length * .02 * z + .17 * z + z * 1.045 * 1116.65 / 304;
   while (z > 40 && span() > 924) z -= 1;
+  while (name.length > 1 && span() > 924) { name = name.slice(0, -1); who = `${name}…’s`; }
   const base = 112 + z * .36, nameW = wide(thin, who, z) - who.length * .02 * z, wm = z * 1.045;
   const size = Math.min(...four.map((r) => fit(mid, r.name, COL + 8, 31, 28)[1])); // the four names share one size
   const top = 240, cells = four.map((r, i) => {
@@ -72,7 +77,7 @@ export async function draw(p) {
     const tile = pinned ? `<g transform="rotate(${TILT[i]} ${x + COL / 2} ${top + bh / 2})"><rect x="${x}" y="${top}" width="${COL}" height="${bh}" rx="8" fill="${INK}"/>${inner(x + 6, top + 6, COL - 12, bh - 12, 3)}${pin(x + COL / 2 - 31, top - 32, 62, LEAN[i], i)}</g>` : inner(x, top, COL, bh, 32);
     return tile + words(mid, s, x, top + bh + 50, size, INK);
   }).join('');
-  const T = TINTS[(p.tint || 0) % 6], A = ACCENTS[(p.tint || 0) % 6], first = has(mid, firstName(p)).slice(0, 1).toUpperCase() || 'R';
+  const T = TINTS[(p.tint || 0) % 6], A = ACCENTS[(p.tint || 0) % 6], first = letters(name).slice(0, 1).toUpperCase() || 'R';
   const av = `<clipPath id="av"><rect x="1040" y="62" width="100" height="100" rx="28"/></clipPath><rect x="1040" y="62" width="100" height="100" rx="28" fill="${T}"/>${face ? `<image clip-path="url(#av)" x="1040" y="62" width="100" height="100" href="${face}"/>` : words(mid, first, 1090 - wide(mid, first, 46) / 2, 129, 46, A)}`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${NAVY}"/>${words(thin, who, 58, base, z, INK, -.02)}${wordmark(58 + nameW + .17 * z, base - wm * .872, wm)}${av}${cells}</svg>`;
   return sharp(Buffer.from(svg)).flatten({ background: NAVY }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
