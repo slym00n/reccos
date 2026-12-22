@@ -17,5 +17,10 @@
 # Everything else is a reccos link, shown by the profile page with a 200 so link previews work.
 /p/:id         /profile.html    200
 /g/:id         /profile.html    200
+# A Food fight by link, and its result (the same page, with its own preview).
+/fight/:code        /fight.html  200
+/fight/:code/       /fight.html  200
+/fight/:code/done   /fight.html  200
+/fight              /            302!
 /:username     /profile.html    200
 /:username/    /profile.html    200

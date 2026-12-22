@@ -146,6 +146,15 @@
             "comment": "A shared place, old form: /?p=<venue id>[&from=<sharer>]"
           },
           {
+            "/": "/fight.html",
+            "exclude": true,
+            "comment": "The Food fight page's own file"
+          },
+          {
+            "/": "/fight/*",
+            "comment": "A Food fight: /fight/<code>[/done]"
+          },
+          {
             "/": "/g/*",
             "comment": "A shared Guide: /g/<guide id>[?from=<sharer>]"
           },

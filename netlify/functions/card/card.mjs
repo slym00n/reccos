@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import opentype from 'opentype.js';
 import sharp from 'sharp';
 import { MARKS, WM_L, WM_R } from './brand.mjs';
-import { KINDS, firstName, fmt, guide, okName, person, pinsOf, place, q, storage } from '../../people.mjs';
+import { KINDS, fight, firstName, fmt, guide, okCode, okName, person, pinsOf, place, q, storage } from '../../people.mjs';
 
 const INK = '#ECEBFF', NAVY = '#0B0C1E', RED = '#F5303F';
 const KIND = { restaurants: ['#9CCE62', '#242C34'], cafes: ['#DEA678', '#2C2737'], bars: ['#AA8CFF', '#262447'], pubs: ['#54C4D6', '#1C2B42'] };
@@ -134,10 +134,46 @@ export async function drawGuide(g) {
   return sharp(Buffer.from(svg)).flatten({ background: bg }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
 }
 
+// A Food fight by link: the starter's own colours, as the page opens on, with the crowd of eyes. No places: they'd give away
+// whose picks are whose. Once it's settled, its result has a card of its own: the place.
+const crowdEye = (cx, id, ink, bg) => `<clipPath id="${id}"><ellipse cx="${cx}" cy="0" rx="111" ry="153"/></clipPath><ellipse cx="${cx}" cy="0" rx="108" ry="150" fill="${ink}"/><g clip-path="url(#${id})"><rect fill="${bg}" x="${cx - 44}" y="-80" width="344" height="160" rx="60" transform="translate(${cx} 0) skewX(-10) translate(${-cx} 0)"/></g>`;
+const crowd = (x, y, s) => `<circle cx="${x + s / 2}" cy="${y + s / 2}" r="${s / 2}" fill="${NAVY}"/>` + [[14.5, 17.564, -10, .02766, '#A6A8C8'], [33, 16.617, 7, .03404, INK], [22.5, 31.67, -4, .04043, INK]]
+  .map(([a, b, r, k, ink], i) => `<g transform="translate(${x + (a / 48) * s} ${y + (b / 48) * s}) rotate(${r}) scale(${(k / 48) * s})">${crowdEye(-112.5, `q${i}a`, ink, NAVY)}${crowdEye(112.5, `q${i}b`, ink, NAVY)}</g>`).join('');
+export async function drawFight(f, done) {
+  const bold = get('Bold'), mid = get('Medium');
+  if (done && f.result) {
+    const w = f.result.win, [ink, ground] = KIND[w.category] || KIND.restaurants, pic = w.photo ? await small(storage('venue-photos', w.photo), 1200, 630, 86) : null;
+    const [name, z] = fit(bold, w.name, 1080, 112, 60);
+    const scrim = `<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NAVY}" stop-opacity=".45"/><stop offset=".25" stop-color="${NAVY}" stop-opacity=".1"/><stop offset=".45" stop-color="${NAVY}" stop-opacity=".35"/><stop offset=".8" stop-color="${NAVY}" stop-opacity=".94"/><stop offset="1" stop-color="${NAVY}"/></linearGradient>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs>${scrim}</defs><rect width="1200" height="630" fill="${pic ? NAVY : ground}"/>${pic ? `<image width="1200" height="630" href="${pic}"/><rect width="1200" height="630" fill="url(#s)"/>` : mark(w.category, 760, 60, 360, 'k', ink)}`
+      + `<rect x="${1152 - WM - 52}" y="44" width="${WM + 52}" height="86" rx="43" fill="${NAVY}" fill-opacity=".78"/>${wordmark(1152 - WM - 26, 62, 50)}`
+      + `${words(mid, `${f.day}, it’s`, 60, 478 - z * .74, 46, INK)}${words(bold, name, 57, 566 - 62, z, INK, TIGHT)}${words(mid, fit(mid, [f.time, w.suburb].filter(Boolean).join(' · '), 1000, 40, 40)[0], 60, 566, 40, MUTED)}`
+      + `${pic && w.credit ? words(mid, fit(mid, `Photo: ${w.credit}`, 400, 20, 20)[0], 60, 606, 20, MUTED) : ''}</svg>`;
+    return sharp(Buffer.from(svg)).flatten({ background: NAVY }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  }
+  const T = TINTS[(f.host.tint || 0) % 6], A = ACCENTS[(f.host.tint || 0) % 6], face = f.host.avatar_path ? await small(storage('avatars', f.host.avatar_path), 200, 200) : null, first = letters(f.host.name).slice(0, 1).toUpperCase() || 'R';
+  const av = `<clipPath id="av"><rect x="60" y="56" width="84" height="84" rx="24"/></clipPath><rect x="60" y="56" width="84" height="84" rx="24" fill="${A}"/>${face ? `<image clip-path="url(#av)" x="60" y="56" width="84" height="84" href="${face}"/>` : words(bold, first, 102 - wide(bold, first, 44) / 2, 114, 44, T)}`;
+  const who = letters(has(mid, f.host.name)) === letters(f.host.name) ? f.host.name : f.host.username;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${T}"/>${av}${words(mid, fit(mid, `${who} started a`, 480, 44, 30)[0], 166, 113, fit(mid, `${who} started a`, 480, 44, 30)[1], INK)}`
+    + `${words(bold, 'Food', 53, 286, 136, A, -.035)}${words(bold, 'fight', 53, 408, 136, A, -.035)}${words(mid, `${f.day}, ${f.time}`, 60, 494, 46, INK)}${wordmark(60, 532, 46, INK, T)}${crowd(652, 65, 500)}</svg>`;
+  return sharp(Buffer.from(svg)).flatten({ background: T }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+}
+
 export default async (req) => {
-  const url = new URL(req.url), of = url.pathname.startsWith('/card/p/') ? 'p' : url.pathname.startsWith('/card/g/') ? 'g' : '', name = decodeURIComponent(url.pathname.split('/').pop() || '').replace(/\.jpg$/, '').toLowerCase();
+  const url = new URL(req.url), of = url.pathname.startsWith('/card/p/') ? 'p' : url.pathname.startsWith('/card/g/') ? 'g' : url.pathname.startsWith('/card/f/') ? 'f' : '', name = decodeURIComponent(url.pathname.split('/').pop() || '').replace(/\.jpg$/, '').toLowerCase();
   const from = (url.searchParams.get('from') || '').toLowerCase();
   const plain = () => Response.redirect('https://getreccos.com/og.png', 302);
+  if (of === 'f') {
+    const done = name.endsWith('-done'), code = name.replace(/-done$/, '');
+    if (!okCode(code)) return plain();
+    try {
+      const f = await fight(code), jpg = f && await drawFight(f, done);
+      if (!jpg) return plain();
+      // Kept a day: a result asked for before it's settled is the invite's card, and mustn't stick.
+      const keep = done && !f.result ? 60 : 86400;
+      return new Response(jpg, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': `public, max-age=${keep}`, 'Netlify-CDN-Cache-Control': `public, durable, max-age=${keep}` } });
+    } catch (e) { console.error(name, e); return plain(); }
+  }
   if (of ? !/^\d{1,9}$/.test(name) : !okName(name)) return plain();
   try {
     const p = await (of === 'p' ? place(name, okName(from) ? from : null) : of ? guide(name) : person(name)), jpg = p && await (of === 'p' ? drawPlace(p) : of ? drawGuide(p) : draw(p));
@@ -145,4 +181,4 @@ export default async (req) => {
     return new Response(jpg, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, durable, max-age=604800, stale-while-revalidate=604800', 'Netlify-Vary': 'query=v|from' } });
   } catch (e) { console.error(name, e); return plain(); }
 };
-export const config = { path: ['/card/:name', '/card/p/:id', '/card/g/:id'] };
+export const config = { path: ['/card/:name', '/card/p/:id', '/card/g/:id', '/card/f/:code'] };

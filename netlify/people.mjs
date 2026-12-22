@@ -53,6 +53,21 @@ export async function cardOf(p) {
   return { n, four: pins.length > 3, path: `/card/${encodeURIComponent(p.username)}.jpg?v=${v}` };
 }
 
+// A Food fight by link (22 Dec): who started it, when, and where it landed. The days are named ("Sunday"), never "tonight":
+// a chat keeps the words it first saw.
+export const okCode = (s) => /^[a-z0-9]{6,12}$/.test(s);
+export async function fight(code) {
+  const r = await fetch(`${URL_}/rest/v1/rpc/fight_view`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code }) });
+  if (!r.ok) throw new Error(`${r.status} fight_view`);
+  const f = await r.json();
+  if (!f) return null;
+  const p = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Melbourne', weekday: 'long', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(f.at)), g = (k) => p.find((x) => x.type === k)?.value;
+  const h = Number(g('hour')) % 24, m = Number(g('minute'));
+  return { ...f, day: g('weekday'), time: `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}` };
+}
+export const fightTitle = (f, done) => (done && f.result ? `${f.day}, it’s ${f.result.win.name}` : `${f.host.name} started a Food fight`);
+export const fightLine = (f, done) => (done && f.result ? `${[f.result.win.suburb, f.time].filter(Boolean).join(' · ')}. ${f.host.name}’s Food fight is settled.` : `${f.day}, ${f.time}. Drop a pick, then choose between a few. Takes a minute, no app needed.`);
+
 // A Guide someone's sharing: whose it is (or, put together from several foodies' ones, all of theirs), and its first places.
 const FACE = 'id,username,display_name,is_creator,claimed_at,avatar_path,tint,accent';
 export async function guide(id) {

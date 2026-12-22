@@ -689,7 +689,7 @@ def whereto_block():
     poster = ('<div class="scr wt1" style="--jt:%s;--ja:%s"><div class="pbg"></div>%s<div class="wtbar">%s<span>%s</span></div>'
               '<div class="pp"><div class="k">Pass the phone to</div><div class="nm">Julie</div><div class="hidn">%s<span>Simon’s picks stay hidden</span></div></div>'
               '<div class="bigf"><i class="rg"></i><i class="rg r2"></i><span>J</span></div>'
-              '<div class="pp2"><div class="ptap">Tap your face to start</div><div class="part">Your part: up to 2 picks, then quick calls</div>'
+              '<div class="pp2"><div class="ptap">Tap your face to start</div><div class="part">Your part: up to 2 picks, then quick choices</div>'
               '<div class="then">then %s Simon</div></div><div class="home"></div></div>') % (
         jt, ja, B.SBAR, B.CHL, B.CLOSE, peek(), S)
     # A blind call on the app's head-to-head (DuelPair): Julie's turn at the top, centred; each place with who's been,
@@ -702,7 +702,7 @@ def whereto_block():
             cls, img(r['still']), r['h'], E(r['v']['name']), E(r['v']['suburb'] or ''), B.price(r['v']['price_tier'] or 1))
     duel = ('<div class="scr wt2" style="--ja:%s">%s<div class="turnh"><span class="tf">%s</span><b>Julie’s turn</b>'
             '<span class="pips"><i class="d"></i><i class="d"></i><i class="now"></i></span></div>'
-            '<div class="wtq">Which tonight?</div><div class="wtc">Call 2 of 3. Go with your gut.</div>'
+            '<div class="wtq">Which tonight?</div><div class="wtc">2 of 3. Go with your gut.</div>'
             '<div class="wduo">%s<div class="du-d"><i></i>%s<i></i></div>%s</div>'
             '<div class="wtie">%s<b>Too close to call</b></div>'
             '<div class="home"></div></div>') % (
@@ -721,12 +721,12 @@ def whereto_block():
     return ('<div class="wt" data-io><div class="wt-t rv">'
             '<div class="wt-hd"><span class="wt-face" data-loop>%s</span>'
             '<h2 class="h2">Out together and can’t decide?</h2></div>'
-            '<p class="lede">Start a Food fight and pass one phone round. Everyone drops a pick or two in secret, makes a few quick calls, and reccos settles it.</p>'
-            '<ul class="ask-n"><li>%s<span>Two to six of you, on one phone.</span></li><li>%s<span>Picks stay hidden. Nobody can tell whose is whose.</span></li>'
+            '<p class="lede">Start a Food fight and pass one phone round. Everyone drops a pick or two in secret, makes a few quick choices, and reccos settles it.</p>'
+            '<ul class="ask-n"><li>%s<span>On one phone, or up to 10 of you each on your own.</span></li><li>%s<span>Picks stay hidden. Nobody can tell whose is whose.</span></li>'
             '<li>%s<span>Nobody’s last beats somebody’s first.</span></li></ul></div>'
             '<div class="wt-p" data-loop>%s</div></div>') % (
         crowd(), pfaces('JS'), peek('peek li'), B.mk('rx-loved', '', 'color:var(--red)'), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal), label=(
-        'Food fight on one phone: it’s passed to Julie, who makes a blind call between %s and %s; then the reveal: tonight it’s %s, '
+        'Food fight on one phone: it’s passed to Julie, who makes a blind choice between %s and %s; then the reveal: tonight it’s %s, '
         'Julie’s pick.') % (r1['v']['name'], r2['v']['name'], rv['v']['name'] if rv else 'Straight Outta Naples')))
 
 

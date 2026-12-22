@@ -1,9 +1,9 @@
 // Link previews, per person (Simon, 22 Dec). Chat apps don't run the page, so when one asks for getreccos.com/<username>
 // someone's invite (/join/?from=<username>), a place (/p/<id>, maybe with from) or a Guide (/g/<id>), the page goes out with its own title and card. Everyone else gets
 // the page as it is, untouched.
-import { cardOf, firstName, guide, guideCardOf, guideLine, guideTitle, okName, person, place, placeCardOf, placeLine, placeTitle } from '../people.mjs';
+import { cardOf, fight, fightLine, fightTitle, firstName, guide, guideCardOf, guideLine, guideTitle, okCode, okName, person, place, placeCardOf, placeLine, placeTitle } from '../people.mjs';
 
-const NOT_PEOPLE = new Set(['join', 'test', 'terms', 'privacy', 'guidelines', 'support', 'help', 'img', 'p', 'g', 'card']);
+const NOT_PEOPLE = new Set(['join', 'test', 'terms', 'privacy', 'guidelines', 'support', 'help', 'img', 'p', 'g', 'fight', 'card']);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const set = (h, prop, val) => h.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*`), (_, a) => a + esc(val));
 
@@ -28,6 +28,16 @@ export default async (req, context) => {
       const [res, g] = await Promise.all([page, guide(gid).catch(() => null)]);
       if (!g || !g.places.length || !(res.headers.get('content-type') || '').includes('text/html')) return res;
       const img = url.origin + await guideCardOf(g), title = guideTitle(g), line = guideLine(g);
+      if (context.waitUntil) context.waitUntil(fetch(img).then((x) => x.arrayBuffer()).catch(() => {}));
+      const h = [['og:image', img], ['og:image:type', 'image/jpeg'], ['og:image:alt', title], ['og:title', title], ['og:description', line], ['description', line]].reduce((a, [k, x]) => set(a, k, x), await res.text());
+      return send(res, h.replace(/<title>[^<]*/, `<title>${esc(title)} · reccos`));
+    }
+    // A Food fight by link, and (/done) where it landed.
+    const [, fc, fd] = path.match(/^fight\/([a-z0-9]{6,12})(\/done)?$/i) || [];
+    if (fc && okCode(fc.toLowerCase())) {
+      const [res, f] = await Promise.all([page, fight(fc.toLowerCase()).catch(() => null)]);
+      if (!f || !(res.headers.get('content-type') || '').includes('text/html')) return res;
+      const done = !!fd && !!f.result, img = `${url.origin}/card/f/${f.code}${done ? '-done' : ''}.jpg`, title = fightTitle(f, done), line = fightLine(f, done);
       if (context.waitUntil) context.waitUntil(fetch(img).then((x) => x.arrayBuffer()).catch(() => {}));
       const h = [['og:image', img], ['og:image:type', 'image/jpeg'], ['og:image:alt', title], ['og:title', title], ['og:description', line], ['description', line]].reduce((a, [k, x]) => set(a, k, x), await res.text());
       return send(res, h.replace(/<title>[^<]*/, `<title>${esc(title)} · reccos`));
@@ -57,7 +67,7 @@ const send = (res, h) => {
 };
 export const config = {
   cache: 'manual',
-  path: ['/', '/:username', '/:username/', '/p/:id', '/p/:id/', '/g/:id', '/g/:id/'],
+  path: ['/', '/:username', '/:username/', '/p/:id', '/p/:id/', '/g/:id', '/g/:id/', '/fight/:code', '/fight/:code/', '/fight/:code/done'],
   excludedPath: ['/*.png', '/*.svg', '/*.xml', '/*.txt', '/*.json'],
   header: { 'user-agent': '(reccos-app|facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Applebot|Googlebot|bingbot|redditbot|Pinterest|SkypeUriPreview|Iframely|Embedly|SnapchatExternalHit|Viber|Mastodon|Bluesky|vkShare|Line/)' },
 };
