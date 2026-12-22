@@ -883,9 +883,9 @@ async function inkStamps(root) {
   root.querySelectorAll('[data-st]').forEach((el) => {
     const id = el.dataset.st; el.removeAttribute('data-st');
     let k = d.names.get(id); if (!k) { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; k = `pin${h % 5}`; } // no drawing of its own yet: a map pin
-    const [, shape, tilt, art, eyes] = d.art[k], [x, y, ry, dx] = eyes, ink = (n, i) => art.replaceAll('{N}', n).replaceAll('{I}', i), img = (src, c = '') => `<img alt="" src="${src}"${c && ` class="${c}"`}>`;
+    const [, shape, tilt, art, eyes, fit] = d.art[k], [x, y, ry, dx] = eyes, [s, ox, oy] = fit || [.9, 6, 6.9], /* where it sits in a seal's ring, clear of it (the app's stampFit) */ ink = (n, i) => art.replaceAll('{N}', n).replaceAll('{I}', i), img = (src, c = '') => `<img alt="" src="${src}"${c && ` class="${c}"`}>`;
     el.innerHTML = `<span style="transform:rotate(${tilt}deg)">${el.dataset.state === 'seal'
-      ? img(d.foils.rest) + ['o1', 'o2', 'b1', 'b2'].map((c) => img(d.foils[c], c)).join('') + img(asImg(boxed(cutMask(`<g transform="translate(60 60) scale(.9) translate(-60 -59)">${ink('#fff', '#000')}</g>${openEyes([60 + (x - 60) * .9, 60 + (y - 59) * .9, ry * .9, dx * .9])}`), `<circle cx="60" cy="60" r="49.5" fill="none" stroke="${NAVY}" stroke-width="2.6"/>${cutOut}`)))
+      ? img(d.foils.rest) + ['o1', 'o2', 'b1', 'b2'].map((c) => img(d.foils[c], c)).join('') + img(asImg(boxed(cutMask(`<g transform="translate(${ox} ${oy}) scale(${s})">${ink('#fff', '#000')}</g>${openEyes([ox + x * s, oy + y * s, ry * s, dx * s])}`), `<circle cx="60" cy="60" r="49.5" fill="none" stroke="${NAVY}" stroke-width="2.6"/>${cutOut}`)))
       : img(asImg(boxed(`<linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="116"><stop offset="0" stop-color="#c9c8e6"/><stop offset="1" stop-color="#a3a3cd"/></linearGradient>${cutMask(ink('#fff', '#000') + openEyes(eyes))}`, `<path d="${d.shapes[shape]}" fill="url(#ink)"/>${cutOut}`)))}</span>`;
   });
   // Seals sway only while you can see them.
