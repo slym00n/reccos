@@ -2,3 +2,11 @@
 # scripts/site/build.py (by hand, or each Monday by .github/workflows/landing-data.yml); everything else is files.
 [build]
   publish = "site"
+
+# The link cards: getreccos.com/card/<username>.jpg (netlify/functions/card) and the tags that point to them
+# (netlify/edge-functions/person.js, only for chat apps' and search engines' readers).
+[functions]
+  node_bundler = "esbuild"
+[functions.card]
+  external_node_modules = ["sharp"]
+  included_files = ["netlify/functions/card/*.otf"]
