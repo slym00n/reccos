@@ -357,7 +357,8 @@
   .mapping .map { display: block; } .mapping .list { display: none; }
   .map .gl { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; } .map.on .gl { opacity: 1; }
   .map .cr { position: absolute; z-index: 2; left: 0; top: 0; padding: 10px 12px 21px; font-size: 11px; font-weight: 500; color: var(--faint); text-shadow: 0 0 3px var(--n900), 0 0 3px var(--n900); }
-  .zoom { position: absolute; z-index: 2; right: 12px; bottom: 12px; display: grid; gap: 8px; }
+  /* At the top: the site's host puts its own badge over the page's bottom right corner. */
+  .zoom { position: absolute; z-index: 2; right: 12px; top: 12px; display: grid; gap: 8px; }
   .zoom button { width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer; background: rgba(29,32,64,.55); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
   .zoom button:active, .more:active, .mapb:active { opacity: .8; }
   /* The library's own few rules, so its 70 KB stylesheet needn't load. */
