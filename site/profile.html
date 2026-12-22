@@ -503,10 +503,17 @@
   .gcard { flex: none; display: flex; align-items: stretch; min-width: 172px; max-width: 240px; height: 68px; border-radius: 14px; overflow: hidden; background: var(--n800); transition: transform .22s cubic-bezier(.2,.9,.3,1); } .gcard:active { transform: scale(.96); }
   .gcard .th { flex: none; width: 40px; overflow: hidden; display: grid; place-items: center; } .gcard .th img { width: 100%; height: 100%; object-fit: cover; display: block; } .gcard .th .big { width: 26px; } .gcard .th .big span { height: auto !important; } .gcard .th .big svg { width: 26px !important; height: auto !important; }
   .gcard .tx { flex: 1; min-width: 0; padding: 0 10px; display: grid; align-content: center; } .gcard .tx > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; line-height: 16px; } .gcard .tx b { color: var(--ink); font-size: 15px; line-height: 19px; font-weight: 500; letter-spacing: -.2px; }
+  /* On a foodie's page: their Guides, in the app's band. */
+  .gband { background: #10122A; margin: 24px -20px 0; padding: 14px 20px 8px; } .gbh { display: flex; align-items: center; gap: 8px; min-height: 22px; } .gbh h2 { flex: 1; min-width: 0; margin: 0; font-size: 17px; line-height: 22px; letter-spacing: -.2px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gbh span { color: var(--muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; } .gbh button { font: inherit; font-size: 15px; font-weight: 600; color: var(--redt); background: none; border: 0; line-height: 20px; padding: 12px 0; margin: -12px 0 -12px 8px; cursor: pointer; } .gbh button:active { opacity: .6; } .gbh button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+  .gcard[hidden], .gbh [hidden] { display: none; } .gband .grail { padding-top: 10px; }
+  @media (min-width: 641px) { .gband { margin: 32px 0 0; border-radius: 22px; padding: 18px 20px 14px; } } @media (min-width: 1000px) { .gband { padding-bottom: 20px; } }
+  .enter .gband { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gband { animation-name: fadeIn; } }
   .book.guide { margin-top: 0; } .book.guide .ctl { margin-top: 12px; padding-bottom: 6px; }
   @media (max-width: 999px) { .guide.mapping :is(.gend, .gmore) { display: none; } .row.gr { padding-left: 0; padding-right: 0; } .grail { scroll-snap-type: x mandatory; scroll-padding: 0 20px; } .gcard { scroll-snap-align: start; } } @media (max-width: 350px) { .home { font-size: 25px; } }
   @media (min-width: 641px) { .gcov { width: 128px; height: 228px; } .gh { gap: 24px; } .gt h1 { font-size: 40px; line-height: 44px; letter-spacing: -.8px; } }
-  @media (min-width: 1000px) { .book.mapped.guide { margin-top: 28px; } .book.mapped.guide .ctl { display: none; } .guide .gh { margin-top: 0; } .guide .list { margin-top: 14px; } .grail { flex-wrap: wrap; margin: 0; padding: 12px 0 0; } }
+  @media (min-width: 1000px) { .book.mapped.guide { margin-top: 28px; } .book.mapped.guide .ctl { display: none; } .guide .gh { margin-top: 0; } .guide .list { margin-top: 14px; } .grail { flex-wrap: wrap; margin: 0; padding: 12px 0 0; overflow: visible; } /* nothing to swipe, and a card's focus ring shows whole */
+    .gband .grail { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } .gband .gcard { max-width: none; } }
   .enter .gh { animation: rise .42s .12s var(--glide) both; } .enter .gsave { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gh, .enter .gsave { animation-name: fadeIn; } .gcov, .gcard { transition: none; } .gcov.vid:active, .gcard:active { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .sw.sw::before { transition: none; } dialog#place.dock[open], dialog#place.dock.shut { animation-name: fadeIn; animation-duration: .2s; } dialog#place.dock.shut { animation-name: fadeOut; } }
 </style>
@@ -1123,11 +1130,12 @@ async function main() {
   ]);
   // Their four, and on a creator's page (15 Dec) their own photos of what they had and their videos. Each is an extra: the
   // page still shows without it.
-  const [dishes, videos, pins, weeks] = await Promise.all([
+  const [dishes, videos, pins, weeks, guides] = await Promise.all([
     p.is_creator ? q(`rpc/dish_photos?p_user=${p.id}`).catch(() => []) : [],
     p.is_creator ? q(`creator_videos?select=venue_id,video_id,posted_at,preview_at&user_id=eq.${p.id}&order=posted_at.desc.nullslast,video_id`).catch(() => []) : [],
     p.is_creator && !p.claimed_at ? [] : q(`creator_pins?select=venue_id&user_id=eq.${p.id}&order=position`).catch(() => []),
     p.is_creator ? 0 : q(`rpc/best_streak_of?p_user=${p.id}`).catch(() => 0), // their longest streak, for its stamp; nothing under 4 weeks
+    p.is_creator ? q(`guide_cards?select=id,kicker,title,kind,video_id,preview_at,venue_ids,sources&user_id=eq.${p.id}&removed_at=is.null&order=position,id`).catch(() => []) : [],
   ]);
   const had = new Map(dishes.map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]));
   // Their video of each place: the newest about it alone, else the newest that has it (the app's useVideosBy). When
@@ -1141,7 +1149,7 @@ async function main() {
   const words = (p.display_name || '').trim().split(/\s+/).filter(Boolean);
   const first = p.is_creator ? (words.length === 1 ? words[0] : p.username) : (words[0] || p.username);
   const word = p.is_creator && words.length === 1 ? words[0] : first; // their name as they write it, inside a sentence
-  const lockSize = `clamp(28px, ${Math.min(12, 175 / (first.length + 10)).toFixed(1)}vw, 64px)`; // the reccos wordmark is about 4.1em wide
+  const lockSize = `clamp(18px, ${Math.min(12, 175 / (first.length + 10)).toFixed(1)}vw, 64px)`; // the reccos wordmark is about 4.1em wide
   const avatar = p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="" data-initial="${esc(first[0].toUpperCase())}">` : esc(first[0].toUpperCase());
   document.title = `@${p.username}’s reccos`;
   document.getElementById('getline').textContent = `${first} invited you.`;
@@ -1207,6 +1215,8 @@ async function main() {
     f.classList.add('tight');
   };
   addEventListener('resize', fitFour);
+  // A foodie's Guides, in the app's band: each opens its own page, still from whoever shared this one.
+  const guidesHtml = guides.length ? `<section class="gband" aria-labelledby="gband-h"><div class="gbh"><h2 id="gband-h">${esc(word)}’s Guides</h2><span role="img" aria-label="${guides.length} ${guides.length === 1 ? 'Guide' : 'Guides'}">${guides.length}</span><button hidden aria-label="See all ${guides.length} Guides">See all</button></div><div class="grail">${guides.map((g) => guideCard(g, (reccos.find((r) => r.venue_id === Number(g.venue_ids[0])) || {}).venue, /^[a-z0-9._]{2,30}$/.test(sharer) && sharer)).join('')}</div></section>` : '';
   const lead = four.length || ones.length; // with neither, the tabs and rows come straight after the name
   const tabMark = (k, hue, on) => (on ? live(k, hue, 32) : mark(k, hue, 30));
   // Which list, and which kind of place. Long ones open on their first few, with the rest behind See all.
@@ -1246,7 +1256,7 @@ async function main() {
   const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px" class="end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></div></div>`;
   app.classList.add('wide');
   const both = four.length && ones.length;
-  arrive(app, `${head}<div class="tops${both ? ' both' : ''}"><div>${fourHtml}</div><div>${onesHtml ? `<h2 class="fourh hd1">${esc(word)}’s #1s</h2>` : ''}${onesHtml}</div></div><section class="book${reccos.length || wants.length ? ' mapped' : ''}"><div class="side"><div class="ctl">${views ? `<div class="views">${views}${mapb}</div>` : ''}${tabs}</div><div class="list" id="rows" role="tabpanel" aria-labelledby="tab-${cat}"></div></div>${mapBox(`${esc(word)}’s reccos on a map`)}</section>${closing}`);
+  arrive(app, `${head}<div class="tops${both ? ' both' : ''}"><div>${fourHtml}</div><div>${onesHtml ? `<h2 class="fourh hd1">${esc(word)}’s #1s</h2>` : ''}${onesHtml}</div></div>${guidesHtml}<section class="book${reccos.length || wants.length ? ' mapped' : ''}"><div class="side"><div class="ctl">${views ? `<div class="views">${views}${mapb}</div>` : ''}${tabs}</div><div class="list" id="rows" role="tabpanel" aria-labelledby="tab-${cat}"></div></div>${mapBox(`${esc(word)}’s reccos on a map`)}</section>${closing}`);
   fitFour();
   const list = app.querySelector('.list');
   const thumb = thumbs(app);
@@ -1327,7 +1337,16 @@ async function main() {
   if (has) has.addEventListener('click', () => { pick('diary'); if (sw) sw.querySelector('[aria-checked=true]').focus({ preventScroll: true }); scrollBy({ top: book.getBoundingClientRect().top - 74, behavior: RM.matches ? 'auto' : 'smooth' }); });
   if (stamps.length) setTimeout(() => inkStamps(app), 300);
   topBar(app, `${esc(first.toLowerCase())}’s`);
-  lean(app.querySelector('.ones'));
+  lean(app.querySelector('.ones')); lean(app.querySelector('.gband .grail'));
+  // On a wide window the Guides sit in columns, two rows of them with the rest behind See all, so the list stays close.
+  // Under their four or number ones it's one row, or the list would start off the first screen.
+  const band = app.querySelector('.gband');
+  if (band) {
+    const rail = band.querySelector('.grail'), cards = [...rail.children], all = band.querySelector('button'), wide = matchMedia('(min-width: 1000px)');
+    const fold = () => { const n = wide.matches && !all.dataset.on ? getComputedStyle(rail).gridTemplateColumns.split(' ').length * (lead ? 1 : 2) : cards.length; cards.forEach((x, i) => { x.hidden = i >= n; }); all.hidden = cards.length <= n; };
+    all.addEventListener('click', () => { const next = cards.find((x) => x.hidden); all.dataset.on = '1'; fold(); if (next) next.focus(); });
+    fold(); addEventListener('resize', fold);
+  }
   signOff(app.querySelector('.closing .marks'));
 }
 // A shared place (8 Dec: the place page's share button sends ?p=<venue id>&from=<sharer>). The place card as the page,
@@ -1371,6 +1390,9 @@ async function placePage(app, pid) {
   document.getElementById('openline').style.display = '';
   document.getElementById('joinlink').href = joinHref;
 }
+// A Guide's card in a rail, as the app's: its video's still or its first place, its kicker and title, and how many places.
+const guideStill = (g) => (g.video_id && g.preview_at ? `${SUPABASE_URL}/storage/v1/object/public/video-previews/${g.video_id}/still.jpg?v=${Math.floor(Date.parse(g.preview_at) / 1000)}` : null);
+const guideCard = (g, v, from) => { const s = guideStill(g), n = g.venue_ids.length; return `<a class="gcard" href="/g/${g.id}${from ? `?from=${encodeURIComponent(from)}` : ''}"><span class="th"${v ? ` ${ground(v)}` : ''}>${s ? `<img src="${esc(s)}" alt="" loading="lazy">` : v ? pic(v).replace(/alt="[^"]*"/, 'alt=""') : ''}</span><span class="tx"><span>${g.kind === 'consensus' ? `By ${g.sources.length} foodies` : esc(g.kicker || 'Made by reccos')}</span><b>${esc(g.title)}</b><span>${n} ${n === 1 ? 'place' : 'places'}</span></span></a>`; };
 // A shared Guide (Simon, 22 Dec: "yes build that now"): the app's Guide page on the web. Its places are listed in the Guide's own
 // order with their map; who else has been to each is under its name; Save Guide is the way into the app, where it does.
 // "Best of Melb: Vietnamese", but "Best of Italian": a kicker that leads into its title takes no colon (guideTitle in netlify/people.mjs).
@@ -1406,9 +1428,8 @@ async function guidePage(app, gid) {
   (been || []).forEach((r) => { if (all || r.profile.id !== g.user_id) by.set(r.venue_id, [...(by.get(r.venue_id) || []), r.profile]); });
   const fc = (x) => `<span class="fc" style="background:${TINTS[x.tint % 6]};color:${ACCENTS[x.tint % 6]}">${x.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(x.avatar_path)}" alt="" data-initial="${esc((x.display_name || x.username)[0].toUpperCase())}">` : esc((x.display_name || x.username)[0].toUpperCase())}</span>`;
   const fcs = (a) => `<span class="fcs" aria-hidden="true">${a.map(fc).join('')}</span>`;
-  const stillOf = (x) => (x.video_id && x.preview_at ? `${SUPABASE_URL}/storage/v1/object/public/video-previews/${x.video_id}/still.jpg?v=${Math.floor(Date.parse(x.preview_at) / 1000)}` : null);
   // Its cover: their video's still, which opens it on TikTok, or its first places.
-  const still = stillOf(g), PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg>';
+  const still = guideStill(g), PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg>';
   const cover = g.kind === 'video' && still
     ? (p.tiktok ? `<a class="gcov vid" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(g.video_id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(owner)}’s video on TikTok"><img src="${esc(still)}" alt=""><span class="pl">${PLAY}</span></a>` : `<div class="gcov"><img src="${esc(still)}" alt=""></div>`)
     : `<div class="gcov${n >= 4 ? ' four4' : ''}" aria-hidden="true">${places.slice(0, n >= 4 ? 4 : 1).map((v) => `<div class="c" ${ground(v)}>${pic(v).replace(' loading="lazy"', '')}</div>`).join('')}<span class="by">by reccos</span></div>`;
@@ -1431,7 +1452,7 @@ async function guidePage(app, gid) {
   const row = (v) => { const r = recOf.get(v.id), $ = v.price_known === false || !v.price_tier ? '' : ` · ${price(tierOf(v))}`;
     return `<div class="row gr" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="gp" ${ground(v)}>${pic(v).replace(/alt="[^"]*"/, 'alt=""')}</div><div class="grow"><div class="name">${esc(v.name)}</div><div class="sub">${esc(v.suburb || '')}${$}</div>${r && r.dish ? `<div class="sub">Order this: <em>${esc(r.dish)}</em></div>` : ''}${line(v)}</div>${r && r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
   const top = new Map(firsts.map((v) => [v.id, v]));
-  const gcard = (o) => { const v = top.get(Number(o.venue_ids[0])), s = stillOf(o); return `<a class="gcard" href="/g/${o.id}${sp ? `?from=${encodeURIComponent(sp.username)}` : ''}"><span class="th"${v ? ` ${ground(v)}` : ''}>${s ? `<img src="${esc(s)}" alt="" loading="lazy">` : v ? pic(v).replace(/alt="[^"]*"/, 'alt=""') : ''}</span><span class="tx"><span>${o.kind === 'consensus' ? `By ${some(o.sources.length, 'foodie')}` : esc(o.kicker || 'Made by reccos')}</span><b>${esc(o.title)}</b><span>${some(o.venue_ids.length, 'place')}</span></span></a>`; };
+  const gcard = (o) => guideCard(o, top.get(Number(o.venue_ids[0])), sp && sp.username);
   const next = [...others].sort((a, b) => (b.kind === 'consensus') - (a.kind === 'consensus'));
   const more = next.length ? `<section class="gmore"><h2>${all ? 'Made from their Guides' : 'More Guides'}</h2><div class="grail">${next.map(gcard).join('')}</div></section>` : '';
   const sw = `<div class="sw lm" role="radiogroup" aria-label="List or map">${['list', 'map'].map((m) => `<button role="radio" aria-checked="${m === 'list'}" tabindex="${m === 'list' ? 0 : -1}" data-m="${m}">${icon(m, 16, 'currentColor')}${m === 'list' ? 'List' : 'Map'}</button>`).join('')}</div>`;
