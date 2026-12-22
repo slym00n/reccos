@@ -419,6 +419,7 @@
   .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px 2px; margin: 0 -8px 30px; }
   @media (max-width: 480px) { .stamps { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } } .stampb { font: inherit; color: var(--ink); background: none; border: 0; border-radius: 16px; padding: 8px 2px; cursor: pointer; display: grid; justify-items: center; min-width: 0; font-size: 13px; line-height: 17px; font-weight: 500; }
   .stampb b { font-weight: 500; line-height: 17px; max-width: 100%; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stampb i { font-style: normal; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stampb.flat { cursor: default; } .stampb.flat:active .st { scale: none; }
   .stampb[aria-pressed=true] { background: var(--n800); }
   .st { position: relative; display: block; width: var(--s, 66px); height: var(--s, 66px); flex: none; } .st > span, .st > span > img { position: absolute; display: block; } .st > span { inset: 0; } .st > span > img { left: -5%; top: -5%; width: 110%; height: 110%; animation: fadeIn .2s both; }
   .bare .st { display: none; } .st .o1, .st .o2, .st .b1, .st .b2 { opacity: 0; animation: none; }
@@ -808,9 +809,10 @@ function topBar(app, whose) {
 }
 // Their stamps (the design system's Stamp): three places in a suburb wake its stamp, ten seal it, in foil. Worked out here
 // from their reccos, as the app does; the drawings are the app's (scripts/site/stamps.mjs).
-const stampsOf = (reccos) => {
+// The streak earns one too, at 4 weeks, sealed at 12.
+const stampsOf = (reccos, weeks) => {
   const at = new Map(); reccos.forEach((r) => { const s = r.venue && r.venue.suburb; if (s) at.set(s, (at.get(s) || 0) + 1); });
-  return [...at].filter(([, n]) => n >= 3).map(([name, n]) => ({ name, n, state: n >= 10 ? 'seal' : 'awake' })).sort((a, b) => (b.state === 'seal') - (a.state === 'seal') || b.n - a.n || a.name.localeCompare(b.name));
+  return [...at].filter(([, n]) => n >= 3).map(([name, n]) => ({ name, n, state: n >= 10 ? 'seal' : 'awake' })).concat(weeks >= 4 ? { name: 'Streak', n: weeks, state: weeks >= 12 ? 'seal' : 'awake', streak: true } : []).sort((a, b) => (b.state === 'seal') - (a.state === 'seal') || b.n - a.n || a.name.localeCompare(b.name));
 };
 const stampSpot = (s, i) => `<span class="st${s.state === 'seal' ? ' seal' : ''}" style="--w:${(i % 8) * 180}ms" data-st="${esc(s.name)}" data-state="${s.state}" aria-hidden="true"></span>`;
 let stampArt = null;
@@ -826,7 +828,7 @@ function foil(phase, D) {
   const band = [[at - .15, 0], [at, bright], [at + .15, 0]].map(([o, a]) => `<stop offset="${o.toFixed(3)}" stop-color="#fff" stop-opacity="${a}"/>`).join('');
   return asImg(boxed(`<linearGradient id="f" gradientUnits="userSpaceOnUse" x1="${x - 112}" y1="${y - 128}" x2="${x + 224}" y2="${y + 256}">${stops}</linearGradient><linearGradient id="l" gradientUnits="userSpaceOnUse" x1="8" y1="30" x2="112" y2="80">${band}</linearGradient>`, `<path d="${D}" fill="url(#f)"/><path d="${D}" fill="url(#l)"/>`));
 }
-const loadStamps = () => (stampArt = stampArt || fetch('/img/stamps.json').then((x) => { if (!x.ok) throw new Error('stamps'); return x.json(); }).then((d) => { const names = new Map(Object.entries(d.art).filter(([k, a]) => a[0] && k !== 'streak').map(([k, a]) => [a[0], k])); return { ...d, names, foils: { rest: foil(0, d.seal), o1: foil(.5, d.seal), o2: foil(1, d.seal), b1: foil(-.5, d.seal), b2: foil(-1, d.seal) } }; }).catch((e) => { stampArt = null; throw e; }));
+const loadStamps = () => (stampArt = stampArt || fetch('/img/stamps.json').then((x) => { if (!x.ok) throw new Error('stamps'); return x.json(); }).then((d) => { const names = new Map(Object.entries(d.art).filter(([k, a]) => a[0] && k !== 'streak').map(([k, a]) => [a[0], k])).set('Streak', 'streak'); return { ...d, names, foils: { rest: foil(0, d.seal), o1: foil(.5, d.seal), o2: foil(1, d.seal), b1: foil(-.5, d.seal), b2: foil(-1, d.seal) } }; }).catch((e) => { stampArt = null; throw e; }));
 // Draws every stamp waiting in root.
 async function inkStamps(root) {
   // A long suburb's name comes down to 80% before it's cut short, as the app's does.
@@ -1007,10 +1009,11 @@ async function main() {
   ]);
   // Their four, and on a creator's page (15 Dec) their own photos of what they had and their videos. Each is an extra: the
   // page still shows without it.
-  const [dishes, videos, pins] = await Promise.all([
+  const [dishes, videos, pins, weeks] = await Promise.all([
     p.is_creator ? q(`rpc/dish_photos?p_user=${p.id}`).catch(() => []) : [],
     p.is_creator ? q(`creator_videos?select=venue_id,video_id,posted_at,preview_at&user_id=eq.${p.id}&order=posted_at.desc.nullslast,video_id`).catch(() => []) : [],
     p.is_creator && !p.claimed_at ? [] : q(`creator_pins?select=venue_id&user_id=eq.${p.id}&order=position`).catch(() => []),
+    p.is_creator ? 0 : q(`rpc/best_streak_of?p_user=${p.id}`).catch(() => 0), // their longest streak, for its stamp; nothing under 4 weeks
   ]);
   const had = new Map(dishes.map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]));
   // Their video of each place: the newest about it alone, else the newest that has it (the app's useVideosBy). When
@@ -1057,7 +1060,7 @@ async function main() {
   const by = Object.fromEntries(CATS.map(([k]) => [k, reccos.filter((r) => r.category === k)]));
   const ones = p.is_creator ? [] : CATS.map(([k]) => by[k][0]).filter(Boolean);
   let cat = (CATS.find(([k]) => (reccos.length ? by[k].length : wants.some((w) => w.venue.category === k))) || CATS[0])[0];
-  const their = p.is_creator ? [] : stampsOf(reccos), had3 = their.length, some3 = `${had3} ${had3 === 1 ? 'stamp' : 'stamps'}`, top3 = their.slice(0, 4).map(stampSpot).join('');
+  const their = p.is_creator ? [] : stampsOf(reccos, weeks), had3 = their.length, some3 = `${had3} ${had3 === 1 ? 'stamp' : 'stamps'}`, top3 = their.slice(0, 4).map(stampSpot).join('');
   const head = `<header><div class="lockup" style="font-size:${lockSize}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</div>
     <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></header>
     <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}</div>
@@ -1097,7 +1100,7 @@ async function main() {
   const wby = Object.fromEntries(CATS.map(([k]) => [k, wants.filter((w) => w.venue.category === k)]));
   const lists = { been: by, want: wby }, opened = new Set();
   // The diary is a person's: a creator's page waits for their seals. Lately is newest first, with no dates.
-  const diary = !p.is_creator && reccos.length > 0, stamps = diary ? stampsOf(reccos) : [];
+  const diary = !p.is_creator && reccos.length > 0, stamps = diary ? stampsOf(reccos, weeks) : [];
   const lately = diary ? [...reccos].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 20) : [];
   let spot = null; // the stamp whose suburb you're looking at
   const inSpot = () => reccos.filter((r) => r.venue.suburb === spot);
@@ -1106,7 +1109,7 @@ async function main() {
   const drow = (r) => { const c = CATS.find((x) => x[0] === r.venue.category); return `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}, ${c[2].toLowerCase()}, ${fmt(r.score)}"><div class="rank"><span class="mkc">${mark(c[0], c[3], 26)}</span></div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`; };
   const diaryHtml = () => {
     const cols = Math.max(3, Math.floor((list.clientWidth + 18) / (innerWidth <= 480 ? 82 : 90))), fold = stamps.length > cols * 2 && !opened.has('stamps'), shown = fold ? stamps.slice(0, cols * 2) : stamps;
-    return `${stamps.length ? `<h2 class="dh">${some(stamps.length, 'stamp')}${fold ? '<button class="alls">See all</button>' : ''}</h2><div class="stamps">${shown.map((s, i) => `<button class="stampb" data-spot="${esc(s.name)}" aria-pressed="${s.name === spot}" aria-label="${esc(s.name)}, ${s.state === 'seal' ? 'sealed' : 'stamped'}. ${some(s.n, 'place')}">${stampSpot(s, i)}<b>${esc(s.name)}</b><i>${some(s.n, 'place')}</i></button>`).join('')}</div>` : ''}
+    return `${stamps.length ? `<h2 class="dh">${some(stamps.length, 'stamp')}${fold ? '<button class="alls">See all</button>' : ''}</h2><div class="stamps">${shown.map((s, i) => s.streak ? `<div class="stampb flat" role="img" aria-label="Streak, ${s.state === 'seal' ? 'sealed' : 'stamped'}. ${some(s.n, 'week')}">${stampSpot(s, i)}<b>Streak</b><i>${some(s.n, 'week')}</i></div>` : `<button class="stampb" data-spot="${esc(s.name)}" aria-pressed="${s.name === spot}" aria-label="${esc(s.name)}, ${s.state === 'seal' ? 'sealed' : 'stamped'}. ${some(s.n, 'place')}">${stampSpot(s, i)}<b>${esc(s.name)}</b><i>${some(s.n, 'place')}</i></button>`).join('')}</div>` : ''}
       <div class="dbody">${dbody()}</div>`;
   };
   const dbody = () => `<h2 class="dh" id="dlist">${spot ? `<span>${esc(spot)} <span class="q">${some(inSpot().length, 'place')}</span></span><button class="unspot">Show all</button>` : 'Lately'}</h2>${(spot ? inSpot() : lately).map(drow).join('')}`;
@@ -1180,8 +1183,8 @@ async function main() {
     sw.addEventListener('keydown', (e) => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); pick(order[(order.indexOf(on) + (/Right|Down/.test(e.key) ? 1 : order.length - 1)) % order.length]); sw.querySelector('[aria-checked=true]').focus(); });
   }
   list.addEventListener('click', (e) => {
-    const st = e.target.closest('.stampb');
-    const fix = (next) => { spot = next; undock(); list.querySelectorAll('.stampb').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.spot === spot))); const d = list.querySelector('.dbody'); d.innerHTML = dbody(); d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); atlas.set(...now(), true); };
+    const st = e.target.closest('button.stampb');
+    const fix = (next) => { spot = next; undock(); list.querySelectorAll('button.stampb').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.spot === spot))); const d = list.querySelector('.dbody'); d.innerHTML = dbody(); d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); atlas.set(...now(), true); };
     if (st) {
       fix(st.dataset.spot === spot ? null : st.dataset.spot);
       const h = list.querySelector('#dlist').getBoundingClientRect(); if (spot && !book.classList.contains('mapping') && h.top > innerHeight - 150) scrollBy({ top: h.top - innerHeight * .55, behavior: RM.matches ? 'auto' : 'smooth' });
