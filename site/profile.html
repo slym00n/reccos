@@ -505,14 +505,15 @@
   .gcard .tx { flex: 1; min-width: 0; padding: 0 10px; display: grid; align-content: center; } .gcard .tx > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; line-height: 16px; } .gcard .tx b { color: var(--ink); font-size: 15px; line-height: 19px; font-weight: 500; letter-spacing: -.2px; }
   /* On a foodie's page: their Guides, in the app's band. */
   .gband { background: #10122A; margin: 24px -20px 0; padding: 14px 20px 8px; } .gbh { display: flex; align-items: center; gap: 8px; min-height: 22px; } .gbh h2 { flex: 1; min-width: 0; margin: 0; font-size: 17px; line-height: 22px; letter-spacing: -.2px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gbh span { color: var(--muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; } .gbh button { font: inherit; font-size: 15px; font-weight: 600; color: var(--redt); background: none; border: 0; padding: 12px 0; margin: -12px 0 -12px 8px; cursor: pointer; } .gbh button:active { opacity: .6; } .gbh button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+  .gbh span { color: var(--muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; } .gbh button { font: inherit; font-size: 15px; font-weight: 600; color: var(--redt); background: none; border: 0; line-height: 20px; padding: 12px 0; margin: -12px 0 -12px 8px; cursor: pointer; } .gbh button:active { opacity: .6; } .gbh button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
   .gcard[hidden], .gbh [hidden] { display: none; } .gband .grail { padding-top: 10px; }
   @media (min-width: 641px) { .gband { margin: 32px 0 0; border-radius: 22px; padding: 18px 20px 14px; } } @media (min-width: 1000px) { .gband { padding-bottom: 20px; } }
   .enter .gband { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gband { animation-name: fadeIn; } }
   .book.guide { margin-top: 0; } .book.guide .ctl { margin-top: 12px; padding-bottom: 6px; }
   @media (max-width: 999px) { .guide.mapping :is(.gend, .gmore) { display: none; } .row.gr { padding-left: 0; padding-right: 0; } .grail { scroll-snap-type: x mandatory; scroll-padding: 0 20px; } .gcard { scroll-snap-align: start; } } @media (max-width: 350px) { .home { font-size: 25px; } }
   @media (min-width: 641px) { .gcov { width: 128px; height: 228px; } .gh { gap: 24px; } .gt h1 { font-size: 40px; line-height: 44px; letter-spacing: -.8px; } }
-  @media (min-width: 1000px) { .book.mapped.guide { margin-top: 28px; } .book.mapped.guide .ctl { display: none; } .guide .gh { margin-top: 0; } .guide .list { margin-top: 14px; } .grail { flex-wrap: wrap; margin: 0; padding: 12px 0 0; } }
+  @media (min-width: 1000px) { .book.mapped.guide { margin-top: 28px; } .book.mapped.guide .ctl { display: none; } .guide .gh { margin-top: 0; } .guide .list { margin-top: 14px; } .grail { flex-wrap: wrap; margin: 0; padding: 12px 0 0; overflow: visible; } /* nothing to swipe, and a card's focus ring shows whole */
+    .gband .grail { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } .gband .gcard { max-width: none; } }
   .enter .gh { animation: rise .42s .12s var(--glide) both; } .enter .gsave { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gh, .enter .gsave { animation-name: fadeIn; } .gcov, .gcard { transition: none; } .gcov.vid:active, .gcard:active { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .sw.sw::before { transition: none; } dialog#place.dock[open], dialog#place.dock.shut { animation-name: fadeIn; animation-duration: .2s; } dialog#place.dock.shut { animation-name: fadeOut; } }
 </style>
@@ -1148,7 +1149,7 @@ async function main() {
   const words = (p.display_name || '').trim().split(/\s+/).filter(Boolean);
   const first = p.is_creator ? (words.length === 1 ? words[0] : p.username) : (words[0] || p.username);
   const word = p.is_creator && words.length === 1 ? words[0] : first; // their name as they write it, inside a sentence
-  const lockSize = `clamp(28px, ${Math.min(12, 175 / (first.length + 10)).toFixed(1)}vw, 64px)`; // the reccos wordmark is about 4.1em wide
+  const lockSize = `clamp(18px, ${Math.min(12, 175 / (first.length + 10)).toFixed(1)}vw, 64px)`; // the reccos wordmark is about 4.1em wide
   const avatar = p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="" data-initial="${esc(first[0].toUpperCase())}">` : esc(first[0].toUpperCase());
   document.title = `@${p.username}’s reccos`;
   document.getElementById('getline').textContent = `${first} invited you.`;
@@ -1215,7 +1216,7 @@ async function main() {
   };
   addEventListener('resize', fitFour);
   // A foodie's Guides, in the app's band: each opens its own page, still from whoever shared this one.
-  const guidesHtml = guides.length ? `<section class="gband" aria-labelledby="gband-h"><div class="gbh"><h2 id="gband-h">${esc(word)}’s Guides</h2><span aria-label="${guides.length} ${guides.length === 1 ? 'Guide' : 'Guides'}">${guides.length}</span><button hidden>See all</button></div><div class="grail">${guides.map((g) => guideCard(g, (reccos.find((r) => r.venue_id === Number(g.venue_ids[0])) || {}).venue, /^[a-z0-9._]{2,30}$/.test(sharer) && sharer)).join('')}</div></section>` : '';
+  const guidesHtml = guides.length ? `<section class="gband" aria-labelledby="gband-h"><div class="gbh"><h2 id="gband-h">${esc(word)}’s Guides</h2><span role="img" aria-label="${guides.length} ${guides.length === 1 ? 'Guide' : 'Guides'}">${guides.length}</span><button hidden aria-label="See all ${guides.length} Guides">See all</button></div><div class="grail">${guides.map((g) => guideCard(g, (reccos.find((r) => r.venue_id === Number(g.venue_ids[0])) || {}).venue, /^[a-z0-9._]{2,30}$/.test(sharer) && sharer)).join('')}</div></section>` : '';
   const lead = four.length || ones.length; // with neither, the tabs and rows come straight after the name
   const tabMark = (k, hue, on) => (on ? live(k, hue, 32) : mark(k, hue, 30));
   // Which list, and which kind of place. Long ones open on their first few, with the rest behind See all.
@@ -1337,14 +1338,14 @@ async function main() {
   if (stamps.length) setTimeout(() => inkStamps(app), 300);
   topBar(app, `${esc(first.toLowerCase())}’s`);
   lean(app.querySelector('.ones')); lean(app.querySelector('.gband .grail'));
-  // On a wide window the Guides wrap, two rows of them with the rest behind See all, so the list stays close.
+  // On a wide window the Guides sit in columns, two rows of them with the rest behind See all, so the list stays close.
+  // Under their four or number ones it's one row, or the list would start off the first screen.
   const band = app.querySelector('.gband');
   if (band) {
-    const cards = [...band.querySelectorAll('.gcard')], all = band.querySelector('button');
-    const foldGuides = () => { if (!all) return; cards.forEach((x) => { x.hidden = false; }); const rows = [...new Set(cards.map((x) => x.offsetTop))], over = wideGuides.matches && !all.dataset.on && rows.length > 2; if (over) cards.forEach((x) => { if (x.offsetTop >= rows[2]) x.classList.add('cutg'); }); cards.forEach((x) => { x.hidden = x.classList.contains('cutg'); x.classList.remove('cutg'); }); all.hidden = !over; };
-    const wideGuides = matchMedia('(min-width: 1000px)');
-    all.addEventListener('click', () => { const n = cards.findIndex((x) => x.hidden); all.dataset.on = '1'; foldGuides(); cards[n].focus({ preventScroll: true }); });
-    foldGuides(); addEventListener('resize', foldGuides);
+    const rail = band.querySelector('.grail'), cards = [...rail.children], all = band.querySelector('button'), wide = matchMedia('(min-width: 1000px)');
+    const fold = () => { const n = wide.matches && !all.dataset.on ? getComputedStyle(rail).gridTemplateColumns.split(' ').length * (lead ? 1 : 2) : cards.length; cards.forEach((x, i) => { x.hidden = i >= n; }); all.hidden = cards.length <= n; };
+    all.addEventListener('click', () => { const next = cards.find((x) => x.hidden); all.dataset.on = '1'; fold(); if (next) next.focus(); });
+    fold(); addEventListener('resize', fold);
   }
   signOff(app.querySelector('.closing .marks'));
 }
