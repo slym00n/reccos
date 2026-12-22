@@ -58,7 +58,9 @@
   .tab .mk svg { height: 30px; width: auto; opacity: .5; }
   .tab[aria-selected=true] { color: var(--ink); }
   .tab[aria-selected=true] .mk svg { opacity: 1; }
-  .count { position: absolute; top: -4px; right: -14px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hue); color: var(--n950); font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
+  /* On the mark's shoulder, further out beside the coupe so it clears the glass's rim (as the app). */
+  .count { position: absolute; top: -4px; left: calc(50% + 14px); min-width: 18px; height: 18px; border-radius: 9px; background: var(--hue); color: var(--n950); font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
+  .tab[data-k=bars] .count { left: calc(50% + 21px); }
   /* Only the picked tab's count keeps its colour (as the app, 12 Dec). */
   .tab:not([aria-selected=true]) .count { background: var(--n800); color: var(--muted); }
   .row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--n800); }
@@ -314,6 +316,61 @@
     .pill:active { transform: scale(1.03, .9); transition: transform .22s var(--snap); }
   }
   @media (prefers-reduced-motion: reduce) { .lm.lm.lm * { animation: none!important; } .enter { animation: fadeIn .2s both; } .list.in > * { animation: none!important; } .list.in { animation: fadeIn .16s both; } .tab::after, .tab[aria-selected=true]::after { transition: none; } }
+  /* ——— The list and its map (22 Dec): Been or Want to try, as My reccos has them, with their map beside the list where
+     there's room, and behind a Map button where there isn't. ——— */
+  .views { display: flex; gap: 8px; margin-top: 32px; }
+  .sw { position: relative; flex: 1; display: grid; grid-template-columns: 2fr 3fr; background: var(--n900); border-radius: 23px; padding: 4px; }
+  .sw::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc((100% - 8px) * .4); border-radius: 19px; background: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .32s var(--bounce), width .32s var(--snap); }
+  .sw[data-on=want]::before { transform: translateX(66.667%); width: calc((100% - 8px) * .6); }
+  .sw button, .mapb { font: inherit; font-size: 14px; font-weight: 700; border: 0; background: none; color: var(--muted); height: 38px; border-radius: 19px; cursor: pointer; position: relative; transition: color .16s; white-space: nowrap; }
+  .sw button[aria-checked=true] { color: var(--n950); } .sw .n { font-weight: 500; opacity: .75; margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .mapb { flex: none; width: 92px; height: 46px; border-radius: 23px; background: var(--n800); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+  .sw button:focus-visible, .mapb:focus-visible, .more:focus-visible, .zoom button:focus-visible, .tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .views + .tabs { margin-top: 14px; }
+  .more { font: inherit; font-size: 15px; font-weight: 600; display: block; margin: 20px auto 0; height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: var(--n800); color: var(--ink); cursor: pointer; }
+  .list .tiles { padding-top: 18px; }
+  .map { display: none; position: relative; border-radius: 22px; overflow: hidden; background: var(--n900); height: calc(100svh - 190px); min-height: 380px; margin-top: 16px; }
+  .mapping .map { display: block; } .mapping .list { display: none; }
+  .map .gl { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; } .map.on .gl { opacity: 1; }
+  .map .cr { position: absolute; z-index: 2; left: 12px; top: 10px; font-size: 11px; font-weight: 500; color: var(--faint); text-shadow: 0 0 3px var(--n900), 0 0 3px var(--n900); }
+  .zoom { position: absolute; z-index: 2; right: 12px; bottom: 12px; display: grid; gap: 8px; }
+  .zoom button { width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer; background: rgba(29,32,64,.72); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
+  .zoom button:active, .more:active, .mapb:active { opacity: .8; }
+  /* The library's own few rules, so its 70 KB stylesheet needn't load. */
+  .maplibregl-map { overflow: hidden; } .maplibregl-canvas { position: absolute; left: 0; top: 0; outline: none; } .maplibregl-canary { background-color: salmon; } .maplibregl-marker { position: absolute; left: 0; top: 0; }
+  .maplibregl-canvas-container.maplibregl-interactive { cursor: grab; user-select: none; -webkit-user-select: none; } .maplibregl-canvas-container.maplibregl-interactive:active { cursor: grabbing; }
+  .maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas { touch-action: none; }
+  .gl.point .maplibregl-canvas-container { cursor: pointer; }
+  /* The place you're on: its kind's mark on its ground, ringed in how they felt, its name and score beside it. */
+  .face { pointer-events: none; z-index: 1; } .face > div { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 2.5px solid var(--ring); box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+  .face p { position: absolute; left: 54px; top: 50%; transform: translateY(-50%); margin: 0; white-space: nowrap; font-size: 15px; line-height: 18px; font-weight: 600; text-shadow: 0 0 3px var(--n950), 0 0 3px var(--n950), 0 0 6px var(--n950); } .face p b { display: block; font-size: 19px; line-height: 22px; font-weight: 500; }
+  .face.l p { left: auto; right: 54px; text-align: right; }
+  .hd1, .cs { display: none; }
+  @media (min-width: 1000px) {
+    .wrap.wide { max-width: 1240px; }
+    /* Their four and their #1s share a row, so the list starts on the first screen. */
+    .tops.both { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 0 44px; }
+    .tops.both .four { max-width: none; gap: 18px; } .tops.both .hd1 { display: flex; margin: 28px 0 0; }
+    .tops.both .ones { margin-top: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
+    .tops.both .one { display: flex; align-items: stretch; height: 92px; border-radius: 18px; } .tops.both .one .ph { width: 92px; flex: none; aspect-ratio: auto; }
+    .tops.both .one .ph .score, .tops.both .one .badge { display: none; }
+    .tops.both .one .body { flex: 1; min-width: 0; padding: 0 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; column-gap: 10px; } .tops.both .one .body .name { font-size: 15px; line-height: 20px; }
+    .tops.both .one .sub { grid-column: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tops.both .one .pr { display: none; } .tops.both .sub .cs { display: inline-block; vertical-align: -2px; margin-right: 6px; } .tops.both .sub .cs span { display: inline-flex; } .tops.both .num.cs { display: block; grid-column: 2; grid-row: 1 / 3; align-self: center; }
+    .book.mapped { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; margin-top: 40px; } .book.mapped .side { grid-column: 1; min-width: 0; }
+    .book.mapped .map { display: block; grid-column: 2; position: sticky; top: 20px; height: min(calc(100vh - 40px), 860px); margin: 0; }
+    .book.mapped .mapb { display: none; }
+    /* What you're looking through stays at the top as the list goes by. */
+    .ctl { position: sticky; top: 0; z-index: 3; background: var(--n950); padding-top: 20px; margin-top: -20px; } .ctl .views { margin-top: 0; }
+  }
+  @media (hover: hover) {
+    .row, .tile { border-radius: 0; } .row:hover { background: linear-gradient(90deg, transparent, var(--n900) 8%, var(--n900) 92%, transparent); } .tile:hover .name { color: #fff; }
+  }
+  /* Point at a print and it swings from its pin, which gives a wiggle (22 Dec). */
+  @keyframes swing { 0%, 100% { rotate: 0deg; } 18% { rotate: 3.4deg; } 40% { rotate: -2.5deg; } 62% { rotate: 1.4deg; } 82% { rotate: -.6deg; } }
+  @keyframes jiggle { 0%, 100% { transform: none; } 14% { transform: rotate(-16deg); } 34% { transform: rotate(12deg); } 54% { transform: rotate(-7deg); } 74% { transform: rotate(4deg); } }
+  .print .ph { transform-origin: 50% 0; } .print .dp { transform-origin: 50% 88%; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .print:hover .ph { animation: swing .9s ease-in-out; } .print:hover .dp { animation: jiggle .62s ease-in-out; } }
+  @media (prefers-reduced-motion: reduce) { .sw::before { transition: none; } }
 </style>
 </head>
 <body>
@@ -351,6 +408,10 @@ const pic = (v, cls) => { const url = photoOf(v); const c = CATS.find((x) => x[0
 const ground = (v) => `style="background:${CATS.find((x) => x[0] === v.category)[4]}"`;
 // The place card's line icons, as the app draws them (Icons.tsx): 24-unit boxes, 2pt round strokes.
 const ICONS = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  map: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6v.01M4.5 12v.01M4.5 18v.01" stroke-width="2.6"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   at: '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>',
@@ -608,6 +669,84 @@ function lean(rail) {
   };
   rail.addEventListener('scroll', () => { if (run || RM.matches) return; idle = then = 0; run = requestAnimationFrame(step); }, { passive: true });
 }
+// Their map, as the app draws it (the design system's Map and Pins): a dot in how they felt with its score, a bookmark
+// for Want to try, bubbles where places crowd. The library loads only once a map is asked for.
+const MAPLIBRE = ['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js', 'sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF'];
+const MAP_STYLE = {"version":8,"glyphs":"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf","sources":{"m":{"type":"vector","url":"https://tiles.openfreemap.org/planet"}},"layers":[{"id":"land","type":"background","paint":{"background-color":"#14162E"}},{"id":"green","type":"fill","source":"m","source-layer":"landcover","filter":["in",["get","class"],["literal",["grass","wood"]]],"paint":{"fill-color":"#182A2B","fill-opacity":0.7}},{"id":"park","type":"fill","source":"m","source-layer":"landuse","filter":["in",["get","class"],["literal",["park","cemetery","pitch","stadium"]]],"paint":{"fill-color":"#182A2B","fill-opacity":["interpolate",["linear"],["zoom"],11,0.6,14,1]}},{"id":"park2","type":"fill","source":"m","source-layer":"park","paint":{"fill-color":"#182A2B","fill-opacity":0.8}},{"id":"water","type":"fill","source":"m","source-layer":"water","filter":["!=",["get","brunnel"],"tunnel"],"paint":{"fill-color":"#16264A"}},{"id":"river","type":"line","source":"m","source-layer":"waterway","paint":{"line-color":"#16264A","line-width":["interpolate",["exponential",1.55],["zoom"],12,1,16,5]}},{"id":"bld","type":"fill","source":"m","source-layer":"building","minzoom":15,"paint":{"fill-color":"#1A1C3A","fill-opacity":["interpolate",["linear"],["zoom"],15,0,15.6,1]}},{"id":"minor","type":"line","source":"m","source-layer":"transportation","minzoom":12.5,"filter":["in",["get","class"],["literal",["minor","service"]]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#20233F","line-width":["interpolate",["exponential",1.55],["zoom"],13,0.5,15,1.8,17,6,18,10]}},{"id":"major","type":"line","source":"m","source-layer":"transportation","filter":["in",["get","class"],["literal",["primary","secondary","tertiary","trunk"]]],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#2A2C4E","line-width":["interpolate",["exponential",1.55],["zoom"],11,0.6,13,1.4,15,3.2,17,9,18,14]}},{"id":"highway","type":"line","source":"m","source-layer":"transportation","filter":["==",["get","class"],"motorway"],"layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#33304F","line-width":["interpolate",["exponential",1.55],["zoom"],10,0.8,13,2,15,4.4,17,11]}},{"id":"street-names","type":"symbol","source":"m","source-layer":"transportation_name","minzoom":14.6,"filter":["in",["get","class"],["literal",["primary","secondary","tertiary","minor"]]],"layout":{"symbol-placement":"line","text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],15,10,17,12],"text-max-angle":30,"text-padding":4},"paint":{"text-color":"#585B8C","text-halo-color":"#14162E","text-halo-width":1.2}},{"id":"water-names","type":"symbol","source":"m","source-layer":"water_name","minzoom":10,"layout":{"text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Regular"],"text-size":12,"text-letter-spacing":0.04},"paint":{"text-color":"#5B78B8","text-halo-color":"#16264A","text-halo-width":1}},{"id":"hoods","type":"symbol","source":"m","source-layer":"place","minzoom":15,"filter":["==",["get","class"],"neighbourhood"],"layout":{"text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Regular"],"text-size":10.5,"text-padding":8,"text-max-width":7},"paint":{"text-color":"#5F6288","text-halo-color":"#14162E","text-halo-width":1.4}},{"id":"suburbs","type":"symbol","source":"m","source-layer":"place","minzoom":10.4,"filter":["==",["get","class"],"suburb"],"layout":{"text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],10.4,10,12,11,14,13,17,15],"text-padding":12,"text-max-width":8},"paint":{"text-color":"#7C7FA6","text-halo-color":"#14162E","text-halo-width":1.6}},{"id":"city","type":"symbol","source":"m","source-layer":"place","maxzoom":11.5,"filter":["in",["get","class"],["literal",["city","town"]]],"layout":{"text-field":["coalesce",["get","name:en"],["get","name"]],"text-font":["Noto Sans Regular"],"text-size":12,"text-padding":10},"paint":{"text-color":"#7C7FA6","text-halo-color":"#14162E","text-halo-width":1.6}}]};
+const BUBBLE = { been: [47, 56, 66], want: [42, 51, 60] }, BAND = { loved: '#FF5A66', fine: '#FFD27A', disliked: '#C4C6E3' };
+let mapLib = null;
+const loadMaps = () => (mapLib = mapLib || new Promise((ok, no) => { const s = document.createElement('script'); s.src = MAPLIBRE[0]; s.integrity = MAPLIBRE[1]; s.crossOrigin = 'anonymous'; s.onload = () => ok(window.maplibregl); s.onerror = no; document.head.append(s); }));
+function atlasOf(box, onPick, giveUp) {
+  const gl = box.querySelector('.gl');
+  let map = null, now = null, ready = false, face = null, on = null, wait = 0;
+  const here = (list) => list.filter((x) => Number.isFinite(x.venue.lat) && Number.isFinite(x.venue.lng));
+  // Framed on where most of them are: one place down the coast doesn't shrink the city.
+  const frame = (list) => {
+    const mid = (k) => { const a = list.map((x) => x.venue[k]).sort((m, n) => m - n); return a[a.length >> 1]; }, y = mid('lat'), x = mid('lng');
+    const near = [...list].sort((a, b) => Math.hypot(a.venue.lat - y, (a.venue.lng - x) * .79) - Math.hypot(b.venue.lat - y, (b.venue.lng - x) * .79)).slice(0, Math.max(3, Math.ceil(list.length * .86)));
+    const b = new maplibregl.LngLatBounds(); near.forEach((v) => b.extend([v.venue.lng, v.venue.lat])); return b;
+  };
+  const data = ({ list, kind }) => ({ type: 'FeatureCollection', features: here(list).map((x) => { const s = kind === 'been' && x.scored !== false && x.score != null ? x : null; return { type: 'Feature', geometry: { type: 'Point', coordinates: [x.venue.lng, x.venue.lat] }, properties: { id: x.venue.id, icon: kind === 'want' ? 'want-ink' : s ? `dot-${x.reaction}` : 'dot-none', label: s ? fmt(x.score) : '', tc: s ? BAND[x.reaction] : '#ECEBFF', s: s ? Number(x.score) : 0 } }; }) });
+  const digits = ['length', ['to-string', ['get', 'point_count']]];
+  const draw = () => {
+    const w = BUBBLE[now.kind], m = now.kind === 'want' ? 8.4 : 14, off = (i) => ['literal', [(-w[i] / 2 + 10 + m + 4) / 16, 0]];
+    ['pin', 'bub'].forEach((l) => map.getLayer(l) && map.removeLayer(l)); if (map.getSource('p')) map.removeSource('p');
+    map.addSource('p', { type: 'geojson', data: data(now), cluster: true, clusterRadius: 38, clusterMaxZoom: 16 });
+    map.addLayer({ id: 'pin', type: 'symbol', source: 'p', filter: ['!', ['has', 'point_count']],
+      layout: { 'symbol-sort-key': ['get', 's'], 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-variable-anchor': ['left', 'right'], 'text-radial-offset': 1.05, 'text-allow-overlap': true },
+      paint: { 'text-color': ['get', 'tc'], 'text-halo-color': '#0B0C1E', 'text-halo-width': 1.6, 'text-halo-blur': .4 } });
+    map.addLayer({ id: 'bub', type: 'symbol', source: 'p', filter: ['has', 'point_count'],
+      layout: { 'icon-image': ['concat', `bub-${now.kind === 'want' ? 'w' : 'm'}-${now.cat}-`, ['to-string', digits]], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['to-string', ['get', 'point_count']], 'text-font': ['Noto Sans Bold'], 'text-size': 16, 'text-anchor': 'left', 'text-offset': ['match', digits, 1, off(0), 2, off(1), off(2)], 'text-allow-overlap': true, 'text-ignore-placement': true },
+      paint: { 'text-color': '#ECEBFF' } });
+  };
+  const point = (id) => {
+    if (id === on) return; on = id; clearTimeout(wait);
+    if (face) { face.remove(); face = null; }
+    if (!ready) return;
+    const x = id == null ? null : here(now.list).find((v) => v.venue.id === id);
+    map.setFilter('pin', x ? ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'id'], id]] : ['!', ['has', 'point_count']]);
+    if (!x) return;
+    const c = CATS.find((k) => k[0] === x.venue.category), at = [x.venue.lng, x.venue.lat], s = now.kind === 'been' && x.scored !== false && x.score != null;
+    const el = document.createElement('div'); el.className = `face${map.project(at).x > gl.clientWidth - 190 ? ' l' : ''}`; el.style.setProperty('--ring', s ? RX[x.reaction][1] : 'var(--ink)');
+    el.innerHTML = `<div style="background:${c[4]}">${mark(c[0], c[3], 24)}<p>${esc(x.venue.name)}${s ? `<b class="${x.reaction}">${fmt(x.score)}</b>` : ''}</p></div>`;
+    face = new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map);
+    if (!RM.matches) el.firstChild.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    // Off the edge: the map goes to it, once you've stayed on the row a moment.
+    if (!map.getBounds().contains(at)) wait = setTimeout(() => map.easeTo({ center: at, duration: RM.matches ? 0 : 520 }), 260);
+  };
+  const set = (list, kind, cat) => {
+    now = { list, kind, cat }; if (!ready) return;
+    on = null; if (face) { face.remove(); face = null; } draw();
+    const h = here(list), b = map.getBounds(), seen = h.filter((x) => b.contains([x.venue.lng, x.venue.lat])).length;
+    if (h.length && seen < h.length * .6) map.fitBounds(frame(h), { padding: 56, maxZoom: 14, duration: RM.matches ? 0 : 520 });
+  };
+  const open = async (list, kind, cat) => {
+    if (map) { map.resize(); return set(list, kind, cat); }
+    now = { list, kind, cat }; map = {};
+    try {
+      const ml = await loadMaps(), h = here(now.list);
+      map = new ml.Map({ container: gl, style: MAP_STYLE, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, minZoom: 8, maxZoom: 18, maxBounds: [[143.9, -38.7], [146.3, -36.9]], fadeDuration: 160, ...(h.length ? { bounds: frame(h), fitBoundsOptions: { padding: 56, maxZoom: 14 } } : { center: [144.9631, -37.8136], zoom: 11 }) });
+    } catch (e) { giveUp(); return; }
+    map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
+    // The page scrolls past the map; a pinch, or the wheel with Command or Control, zooms it.
+    gl.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true, passive: true });
+    map.on('styleimagemissing', async (e) => { const n = e.id; if (!/^(dot|want|bub)-/.test(n) || map.hasImage(n)) return; const im = await map.loadImage(`/img/map/${n}.png`).catch(() => null); if (im && !map.hasImage(n)) map.addImage(n, im.data, { pixelRatio: 2 }); });
+    map.on('load', () => { ready = true; draw(); map.once('idle', () => box.classList.add('on')); setTimeout(() => box.classList.add('on'), 1300); });
+    const hit = (e, l) => map.queryRenderedFeatures([[e.point.x - 12, e.point.y - 12], [e.point.x + 12, e.point.y + 12]], { layers: l })[0];
+    map.on('mousemove', (e) => { if (!ready || !map.getLayer('pin')) return; const f = hit(e, ['bub', 'pin']); const over = on != null && face && Math.hypot(map.project(face.getLngLat()).x - e.point.x, map.project(face.getLngLat()).y - e.point.y) < 24; gl.classList.toggle('point', !!f || over); if (!over) point(f && f.properties.id ? f.properties.id : null); });
+    map.getCanvas().addEventListener('mouseleave', () => point(null));
+    map.on('click', async (e) => {
+      if (!ready) return;
+      if (face && on != null && Math.hypot(map.project(face.getLngLat()).x - e.point.x, map.project(face.getLngLat()).y - e.point.y) < 26) return onPick(on, map.getCanvas());
+      const f = hit(e, ['bub', 'pin']); if (!f) return point(null);
+      if (f.properties.id) { point(f.properties.id); return onPick(f.properties.id, map.getCanvas()); }
+      const z = await map.getSource('p').getClusterExpansionZoom(f.properties.cluster_id);
+      map.easeTo({ center: f.geometry.coordinates, zoom: Math.min(17.2, z + .4), duration: RM.matches ? 0 : 450 });
+    });
+    box.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => map.easeTo({ zoom: map.getZoom() + Number(b.dataset.z), duration: RM.matches ? 0 : 320 })));
+  };
+  return { open, set, point };
+}
 // The four marks at the end play in turn, 600ms apart (Discover's sign-off), only while they're on screen.
 function signOff(box) {
   if (!box || RM.matches || !window.IntersectionObserver) return;
@@ -656,7 +795,7 @@ async function main() {
   const word = p.is_creator && words.length === 1 ? words[0] : first; // their name as they write it, inside a sentence
   const lockSize = `clamp(28px, ${Math.min(12, 175 / (first.length + 10)).toFixed(1)}vw, 64px)`; // the reccos wordmark is about 4.1em wide
   const avatar = p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="" data-initial="${esc(first[0].toUpperCase())}">` : esc(first[0].toUpperCase());
-  document.title = `${first}’s reccos`;
+  document.title = `@${p.username}’s reccos`;
   document.getElementById('getline').textContent = `${first} invited you.`;
   // Opening the app from here before onboarding counts as an invite: the app remembers who sent you.
   document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}`;
@@ -709,7 +848,7 @@ async function main() {
   const TILT = [-2.6, 1.8, -1.4, 2.4], LEAN = [9, -7, 6, -10];
   const fourHead = four.length === 4 ? `${esc(word)}’s four` : four.length === 1 ? 'Start here' : 'Start with these';
   const fourHtml = four.length ? `<h2 class="fourh">${fourHead}</h2><div class="four">${four.map((r, i) => { const ph = dishPic(r.venue); return `<div class="print" style="--i:${i};--t:${i % 2 ? -1 : 1}" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}, ${esc(r.venue.suburb)}"><div class="ph" style="transform:rotate(${TILT[i]}deg)"><div class="in" style="background:${ph.ground}">${ph.html.replace(' loading="lazy"', '')}</div>${drawingPin(i, LEAN[i])}</div><div class="nm">${esc(r.venue.name)}</div></div>`; }).join('')}</div>` : '';
-  const onesHtml = ones.length ? `<div class="ones">${ones.map((r, i) => { const c = CATS.find((x) => x[0] === r.category); return `<div class="onew" style="--i:${i};--t:${i % 2 ? -1 : 1}${four.length ? ';--from:520ms' : ''}"><div class="one" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}, ${first}’s number one, ${fmt(r.score)}"><div class="ph" ${ground(r.venue)}>${pic(r.venue)}<div class="badge">#1 ${mark(r.category, c[3], 16)}</div><div class="score ${r.reaction}">${fmt(r.score)}</div></div><div class="body"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)} · ${price(tierOf(r.venue))}</div></div></div></div>`; }).join('')}</div>` : '';
+  const onesHtml = ones.length ? `<div class="ones">${ones.map((r, i) => { const c = CATS.find((x) => x[0] === r.category); return `<div class="onew" style="--i:${i};--t:${i % 2 ? -1 : 1}${four.length ? ';--from:520ms' : ''}"><div class="one" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}, ${first}’s number one, ${fmt(r.score)}"><div class="ph" ${ground(r.venue)}>${pic(r.venue)}<div class="badge">#1 ${mark(r.category, c[3], 16)}</div><div class="score ${r.reaction}">${fmt(r.score)}</div></div><div class="body"><div class="name">${esc(r.venue.name)}</div><div class="sub"><span class="cs">${mark(r.category, c[3], 14)}</span>${esc(r.venue.suburb)}<span class="pr"> · ${price(tierOf(r.venue))}</span></div><div class="num cs ${r.reaction}">${fmt(r.score)}</div></div></div></div>`; }).join('')}</div>` : '';
   // One size for the four's names, from 13px down to 11, so a long word ("Croissanterie") doesn't break on a phone.
   const fitFour = () => {
     const f = app.querySelector('.four'); if (!f) return;
@@ -721,17 +860,27 @@ async function main() {
   addEventListener('resize', fitFour);
   const lead = four.length || ones.length; // with neither, the tabs and rows come straight after the name
   const tabMark = (k, hue, on) => (on ? live(k, hue, 32) : mark(k, hue, 30));
+  // Which list, and which kind of place. Long ones open on their first few, with the rest behind See all.
+  let on = reccos.length || !wants.length ? 'been' : 'want';
+  const wby = Object.fromEntries(CATS.map(([k]) => [k, wants.filter((w) => w.venue.category === k)]));
+  const lists = { been: by, want: wby }, opened = new Set();
+  const row = (r, i, c) => (p.is_creator ? creatorRow(r) : `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}"><div class="rank" style="color:${c[3]}">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`);
+  const tile = (w) => `<div class="tile" data-v="${w.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(w.venue.name)}, on ${first}’s Want to try"><div class="ph" ${ground(w.venue)}>${pic(w.venue)}</div><div class="name" style="margin-top:8px">${esc(w.venue.name)}</div><div class="sub">${esc(w.venue.suburb)} · ${price(tierOf(w.venue))}</div></div>`;
   const listHtml = () => {
-    const list = by[cat];
-    const c = CATS.find((x) => x[0] === cat);
-    const rows = list.length ? p.is_creator ? list.map(creatorRow).join('') : list.map((r, i) => `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}"><div class="rank" style="color:${c[3]}">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`).join('') : `<div class="empty">No ${c[1].toLowerCase()} yet.</div>`;
-    const ws = wants.filter((w) => w.venue.category === cat);
-    const wantHtml = ws.length ? `<h2>${mark('want', 'var(--ink)', 20)} Want to try</h2><div class="tiles">${ws.map((w) => `<div class="tile" data-v="${w.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(w.venue.name)}, on ${first}’s Want to try"><div class="ph" ${ground(w.venue)}>${pic(w.venue)}</div><div class="name" style="margin-top:8px">${esc(w.venue.name)}</div><div class="sub">${esc(w.venue.suburb)} · ${price(tierOf(w.venue))}</div></div>`).join('')}</div>` : '';
-    return rows + wantHtml;
+    const c = CATS.find((x) => x[0] === cat), all = lists[on][cat], cap = on === 'been' ? 20 : 18;
+    if (!all.length) return `<div class="empty">${on === 'been' ? `No ${c[1].toLowerCase()} yet.` : `No ${c[1].toLowerCase()} saved to try yet.`}</div>`;
+    const some = opened.has(on + cat) || all.length <= cap + 4 ? all : all.slice(0, cap);
+    return (on === 'been' ? some.map((r, i) => row(r, i, c)).join('') : `<div class="tiles">${some.map(tile).join('')}</div>`)
+      + (some.length < all.length ? `<button class="more">See all ${all.length} ${c[1].toLowerCase()}</button>` : '');
   };
-  const tabs = `<div class="tabs" role="tablist"${lead ? '' : ' style="--at:.3s"'}>${CATS.map(([k, label, , hue]) => `<button class="tab" role="tab" aria-selected="${k === cat}" style="--hue:${hue}" data-k="${k}"><span class="mk"><span class="m">${tabMark(k, hue, k === cat)}</span>${by[k].length ? `<span class="count">${by[k].length}</span>` : ''}</span>${label}</button>`).join('')}</div>`;
+  const views = reccos.length && wants.length ? `<div class="sw" role="radiogroup" aria-label="Which list" data-on="${on}"><button role="radio" aria-checked="${on === 'been'}" data-l="been">Been<span class="n">${reccos.length}</span></button><button role="radio" aria-checked="${on === 'want'}" data-l="want">Want to try<span class="n">${wants.length}</span></button></div>` : '<span style="flex:1"></span>';
+  const mapb = `<button class="mapb" aria-pressed="false">${icon('map', 17, 'var(--ink)')}<span>Map</span></button>`;
+  const countOf = (k) => (lists[on][k].length ? `<span class="count">${lists[on][k].length}</span>` : '');
+  const tabs = `<div class="tabs" role="tablist"${lead ? '' : ' style="--at:.3s"'}>${CATS.map(([k, label, , hue]) => `<button class="tab" role="tab" aria-selected="${k === cat}" style="--hue:${hue}" data-k="${k}"><span class="mk"><span class="m">${tabMark(k, hue, k === cat)}</span>${countOf(k)}</span>${label}</button>`).join('')}</div>`;
   const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px" class="end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></div></div>`;
-  arrive(app, head + fourHtml + onesHtml + tabs + '<div class="list"></div>' + closing);
+  app.classList.add('wide');
+  const both = four.length && ones.length;
+  arrive(app, `${head}<div class="tops${both ? ' both' : ''}"><div>${fourHtml}</div><div>${onesHtml ? `<h2 class="fourh hd1">${esc(word)}’s #1s</h2>` : ''}${onesHtml}</div></div><section class="book mapped"><div class="side"><div class="ctl"><div class="views">${views}${mapb}</div>${tabs}</div><div class="list"></div></div><div class="map" role="region" aria-label="${esc(word)}’s reccos on a map"><div class="gl"></div><a class="cr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenMapTiles © OpenStreetMap</a><div class="zoom"><button aria-label="Zoom in" data-z="1">${icon('plus', 20, 'var(--ink)')}</button><button aria-label="Zoom out" data-z="-1">${icon('minus', 20, 'var(--ink)')}</button></div></div></section>${closing}`);
   fitFour();
   const list = app.querySelector('.list');
   // The rows fade in one after another, 30ms apart, each time you change the kind of place (the app's lists).
@@ -747,11 +896,48 @@ async function main() {
   app.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.k === cat) return;
     cat = b.dataset.k;
-    app.querySelectorAll('.tab').forEach((x) => { const on = x === b, was = x.getAttribute('aria-selected') === 'true'; if (on === was) return; x.setAttribute('aria-selected', String(on)); x.querySelector('.m').innerHTML = tabMark(x.dataset.k, CATS.find((y) => y[0] === x.dataset.k)[3], on); });
-    fill(0);
+    app.querySelectorAll('.tab').forEach((x) => { const sel = x === b, was = x.getAttribute('aria-selected') === 'true'; if (sel === was) return; x.setAttribute('aria-selected', String(sel)); x.querySelector('.m').innerHTML = tabMark(x.dataset.k, CATS.find((y) => y[0] === x.dataset.k)[3], sel); });
+    show();
   }));
+  // A new list or kind: its rows, its map, and back up to its first row if you'd gone past it.
+  const book = app.querySelector('.book'), ctl = app.querySelector('.ctl');
+  const show = () => {
+    fill(0); atlas.set(lists[on][cat], on, cat);
+    const top = list.getBoundingClientRect().top, want = ctl.getBoundingClientRect().bottom;
+    if (top < want - 4 && !book.classList.contains('mapping')) scrollBy(0, top - want);
+  };
+  const sw = app.querySelector('.sw');
+  if (sw) {
+    const pick = (l) => {
+      if (l === on) return; on = l; sw.dataset.on = l;
+      sw.querySelectorAll('button').forEach((x) => { x.setAttribute('aria-checked', String(x.dataset.l === l)); x.tabIndex = x.dataset.l === l ? 0 : -1; });
+      app.querySelectorAll('.tab').forEach((x) => { const n = x.querySelector('.count'); if (n) n.remove(); x.querySelector('.mk').insertAdjacentHTML('beforeend', countOf(x.dataset.k)); });
+      show();
+    };
+    sw.querySelectorAll('button').forEach((x) => { x.tabIndex = x.dataset.l === on ? 0 : -1; x.addEventListener('click', () => pick(x.dataset.l)); });
+    sw.addEventListener('keydown', (e) => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); pick(on === 'been' ? 'want' : 'been'); sw.querySelector('[aria-checked=true]').focus(); });
+  }
+  list.addEventListener('click', (e) => {
+    if (!e.target.closest('.more')) return;
+    const n = list.querySelectorAll('[data-v]').length;
+    opened.add(on + cat); list.innerHTML = listHtml(); softImages(list);
+    const next = list.querySelectorAll('[data-v]')[n]; if (next) next.focus({ preventScroll: true });
+  });
+  // Their map: beside the list on a wide window, behind the Map button on a phone. Pointing at a row finds it there.
+  const wide = matchMedia('(min-width: 1000px)');
+  const atlas = atlasOf(app.querySelector('.map'), (id, el) => open({ dataset: { v: id }, el }), () => book.classList.remove('mapped', 'mapping'));
+  const mb = app.querySelector('.mapb');
+  mb.addEventListener('click', () => {
+    const up = book.classList.toggle('mapping'); mb.setAttribute('aria-pressed', String(up));
+    mb.innerHTML = up ? `${icon('list', 17, 'var(--ink)')}<span>List</span>` : `${icon('map', 17, 'var(--ink)')}<span>Map</span>`;
+    if (up) { atlas.open(lists[on][cat], on, cat); const y = ctl.getBoundingClientRect().top; if (y > 16) scrollBy({ top: y - 16, behavior: RM.matches ? 'auto' : 'smooth' }); }
+  });
+  const side = () => { if (wide.matches) atlas.open(lists[on][cat], on, cat); };
+  setTimeout(side, 900); wide.addEventListener('change', side); // after the arrival, so neither waits for the other
+  const at = (e) => { const el = e.target.closest && e.target.closest('.list [data-v]'); atlas.point(el ? Number(el.dataset.v) : null); };
+  list.addEventListener('mouseover', at); list.addEventListener('mouseleave', () => atlas.point(null)); list.addEventListener('focusin', at);
   // Any print, number one, row or tile opens its place card.
-  const open = (el) => { const id = Number(el.dataset.v); const r = reccos.find((x) => x.venue.id === id); const w = wants.find((x) => x.venue.id === id); const v = (r || w).venue; placeCard(v, r || null, first, el); };
+  const open = (el) => { const id = Number(el.dataset.v); const r = reccos.find((x) => x.venue.id === id); const w = wants.find((x) => x.venue.id === id); const v = (r || w).venue; placeCard(v, r || null, first, el.el || el); };
   app.addEventListener('click', (e) => { const el = e.target.closest('[data-v]'); if (el) open(el); });
   app.addEventListener('keydown', (e) => { const el = e.target.closest && e.target.closest('[data-v]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(el); } });
   lean(app.querySelector('.ones'));
