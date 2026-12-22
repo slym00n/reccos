@@ -19,3 +19,10 @@ export function firstName(p) {
   const w = (p.display_name || '').trim().split(/\s+/).filter(Boolean);
   return p.is_creator ? (w.length === 1 ? w[0] : p.username) : w[0] || p.username;
 }
+// Where someone's card is. ?v= changes when the card would look different, so a chat app never shows an old one.
+export async function cardOf(p) {
+  const [n, pins] = await Promise.all([q(`reccos?select=venue_id&user_id=eq.${p.id}`, true), pinsOf(p).catch(() => [])]);
+  const s = JSON.stringify([3, pins.map((x) => x.venue_id), pins.length > 3 ? 0 : n, p.avatar_path, p.display_name]);
+  const v = [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)))].slice(0, 5).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return { n, four: pins.length > 3, path: `/card/${encodeURIComponent(p.username)}.jpg?v=${v}` };
+}
