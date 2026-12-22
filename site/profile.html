@@ -327,9 +327,10 @@
   .bar > div { max-width: 1240px; height: 100%; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .bar .lockup { font: inherit; font-weight: 100; font-size: 24px; line-height: 1; letter-spacing: -.4px; color: var(--ink); background: none; border: 0; padding: 10px 0; min-height: 44px; min-width: 0; align-items: center; cursor: pointer; white-space: nowrap; }
   .bar .lockup svg { margin: 0; } .bar .lockup:focus-visible, .bar .pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 12px; } .bar .pill:focus-visible { border-radius: 999px; }
-  .bar.bare .lockup > span { display: none; }
+  .bar.bare .lockup > span { display: none; } .bar .pill, header .pill { position: relative; z-index: 1; }
   html { scroll-padding-top: calc(var(--bar) + 12px); }
   @media (prefers-reduced-motion: no-preference) { .bar { transition: transform .42s cubic-bezier(.25,.9,.3,1); } html.back .bar { transform: scale(.955); } .bar.on .lockup { animation: rise .32s var(--glide) both; } }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 640px) { .bar.on .lockup { animation-delay: .14s; } } /* once the button has gone by */
   @media (prefers-reduced-motion: reduce) { .bar.on .lockup { animation: fadeIn .16s both; } }
   .ctl { position: relative; z-index: 3; background: var(--n950); margin: 20px -20px 0; padding: 12px 20px 0; }
   /* What you're looking through stays at the top as the list goes by, where the window has the height for it. */
@@ -723,6 +724,9 @@ function topBar(app, whose) {
     // Focus goes with the button, whichever of the two is showing.
     const had = document.activeElement === pill || bar.contains(document.activeElement);
     bar.inert = !on; bar.classList.toggle('on', on);
+    // On a phone the big one's button sits under the name, at the left: it slides across to its seat, and back.
+    const mine = bar.querySelector('.pill'), dx = b.left - mine.getBoundingClientRect().left;
+    if (Math.abs(dx) > 1 && !RM.matches) (on ? mine : pill).animate([{ transform: `translateX(${on ? dx : -dx}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.25,.9,.3,1)' });
     if (had) (on ? bar.querySelector('.pill') : pill).focus({ preventScroll: true });
   };
   fit(); look(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
