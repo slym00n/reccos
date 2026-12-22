@@ -51,6 +51,7 @@
   .one .body { padding: 12px 14px 14px; }
   .name { font-weight: 500; font-size: 17px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { color: var(--muted); font-size: 13px; line-height: 18px; }
+  .mat { width: 20px; height: 20px; margin: -2px 0 -2px 6px; vertical-align: -4px; } /* the coaster: a regular there. It never makes a row taller */
   .off1 { opacity: .4 } .off2 { opacity: .2 }
   .tabs { display: flex; margin-top: 32px; border-bottom: 1px solid var(--n800); }
   .tab { flex: 1; background: none; border: 0; color: var(--faint); font: inherit; font-size: 12px; font-weight: 600; padding: 8px 0 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
@@ -203,6 +204,7 @@
   #place .wkw > div { min-height: 0; overflow: hidden; }
   #place .wk { padding: 2px 0 4px 23px; display: grid; grid-template-columns: 44px 1fr; row-gap: 6px; font-size: 14px; line-height: 19px; font-weight: 500; color: var(--muted); }
   #place .wk .today { color: var(--ink); font-weight: 700; }
+  #place .reg { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; } #place .reg .mat { width: 24px; height: 24px; margin: -2px 0; }
   #place .order { margin-top: 10px; font-size: 15px; line-height: 20px; } #place .order span { color: var(--muted); }
   /* Link pills inside glass are soft (10% ink), not navy-800; they press like a secondary button (0.97), 48pt touch. */
   #place .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -658,6 +660,8 @@ document.addEventListener('touchstart', () => {}, { passive: true }); // lets iO
   d.addEventListener('touchend', end); d.addEventListener('touchcancel', end);
 })();
 
+// The coaster (the app's RegularMark): three visits or more. Only that is public; when, and how many, never leave the server.
+const MAT = '<img class="mat" src="/img/regular.webp" alt="" width="20" height="20">';
 const RX = { loved: ['Loved', '#F5303F'], fine: ['Alright', '#FFC247'], disliked: ['Not for me', '#8E91B8'] };
 // The place card. `r` is this person's recco for it (their score, reaction and dish), or null for a Want to try.
 // page: the shared place link (?p=<id>, 8 Dec), where the card is the page: no close, no sheet handle. page.top goes
@@ -717,6 +721,7 @@ function placeHtml(v, r, first, page) {
           <div class="wkw" id="pl-week"><div><div class="wk">${v.hours.map((d, i) => `<span class="d${i === today ? ' today' : ''}">${DOW[i]}</span><span class="t${i === today ? ' today' : ''}">${fmtDay(d)}</span>`).join('')}</div></div></div>`
         : when ? `<p class="fact${when.dim ? ' dim' : ''}">${whenText}</p>` : ''}
       </div>
+      ${r && r.regular ? `<div class="reg">${MAT}${esc(first)}’s a regular</div>` : ''}
       ${r && r.dish ? `<div class="order"><span>Order this: </span>${esc(r.dish)}</div>` : ''}
       ${links ? `<div class="links">${links}</div>` : ''}
       ${page ? page.end : '<button class="act">See it in reccos</button>'}
@@ -1130,13 +1135,15 @@ async function main() {
   ]);
   // Their four, and on a creator's page (15 Dec) their own photos of what they had and their videos. Each is an extra: the
   // page still shows without it.
-  const [dishes, videos, pins, weeks, guides] = await Promise.all([
+  const [dishes, videos, pins, weeks, guides, regulars] = await Promise.all([
     p.is_creator ? q(`rpc/dish_photos?p_user=${p.id}`).catch(() => []) : [],
     p.is_creator ? q(`creator_videos?select=venue_id,video_id,posted_at,preview_at&user_id=eq.${p.id}&order=posted_at.desc.nullslast,video_id`).catch(() => []) : [],
     p.is_creator && !p.claimed_at ? [] : q(`creator_pins?select=venue_id&user_id=eq.${p.id}&order=position`).catch(() => []),
     p.is_creator ? 0 : q(`rpc/best_streak_of?p_user=${p.id}`).catch(() => 0), // their longest streak, for its stamp; nothing under 4 weeks
     p.is_creator ? q(`guide_cards?select=id,kicker,title,kind,video_id,preview_at,venue_ids,sources&user_id=eq.${p.id}&removed_at=is.null&order=position,id`).catch(() => []) : [],
+    p.is_creator ? [] : q(`regulars?select=venue_id&user_id=eq.${p.id}`).catch(() => []), // where they keep going back
   ]);
+  const usual = new Set(regulars.map((x) => x.venue_id)); reccos.forEach((r) => { r.regular = usual.has(r.venue_id); });
   const had = new Map(dishes.map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]));
   // Their video of each place: the newest about it alone, else the newest that has it (the app's useVideosBy). When
   // they were last there comes from one about it alone; a roundup isn't a visit to each.
@@ -1237,7 +1244,7 @@ async function main() {
       <div class="dbody">${dbody()}</div>`;
   };
   const dbody = () => `<h2 class="dh" id="dlist">${spot ? `<span>${esc(spot)} <span class="q">${some(inSpot().length, 'place')}</span></span><button class="unspot">Show all</button>` : 'Lately'}</h2>${(spot ? inSpot() : lately).map(drow).join('')}`;
-  const row = (r, i, c) => (p.is_creator ? creatorRow(r) : `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}"><div class="rank" style="color:${c[3]}">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`);
+  const row = (r, i, c) => (p.is_creator ? creatorRow(r) : `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${i + 1}. ${esc(r.venue.name)}, ${fmt(r.score)}${r.regular ? `. ${esc(first)}’s a regular` : ''}"><div class="rank" style="color:${c[3]}">${i + 1}</div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · <span style="white-space:nowrap">${price(tierOf(r.venue))}${r.regular ? MAT : ''}</span></div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`);
   const tile = (w) => `<div class="tile" data-v="${w.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(w.venue.name)}, on ${first}’s Want to try"><div class="ph" ${ground(w.venue)}>${pic(w.venue)}</div><div class="name" style="margin-top:8px">${esc(w.venue.name)}</div><div class="sub">${esc(w.venue.suburb)} · ${price(tierOf(w.venue))}</div></div>`;
   const listHtml = () => {
     if (on === 'diary') return diaryHtml();
