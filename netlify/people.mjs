@@ -52,3 +52,31 @@ export async function cardOf(p) {
   const v = await short(s);
   return { n, four: pins.length > 3, path: `/card/${encodeURIComponent(p.username)}.jpg?v=${v}` };
 }
+
+// A Guide someone's sharing: whose it is (or, put together from several foodies' ones, all of theirs), and its first places.
+const FACE = 'id,username,display_name,is_creator,claimed_at,avatar_path,tint,accent';
+export async function guide(id) {
+  const [g] = await q(`guide_cards?select=id,user_id,kicker,title,kind,venue_ids,sources&id=eq.${id}&removed_at=is.null`);
+  if (!g) return null;
+  const ids = g.venue_ids.map(Number);
+  const [vs, who, dishes] = await Promise.all([
+    q(`venues?select=id,name,category,venue_photos(storage_path,sort)&id=in.(${ids.join(',') || 0})`),
+    g.user_id ? q(`profiles?select=${FACE}&id=eq.${g.user_id}`)
+      : q(`guide_cards?select=user_id&id=in.(${(g.sources || []).join(',') || 0})`).then((s) => (s.length ? q(`profiles?select=${FACE}&id=in.(${[...new Set(s.map((x) => x.user_id))].join(',')})&order=username`) : [])),
+    g.user_id ? q(`rpc/dish_photos?p_user=${g.user_id}`).catch(() => []) : [],
+  ]);
+  const had = new Map(dishes.map((d) => [d.venue_id, storage('recco-photos', d.path)]));
+  const places = ids.map((x) => vs.find((v) => v.id === x)).filter(Boolean).map((v) => { const x = [...(v.venue_photos || [])].sort((a, b) => a.sort - b.sort)[0]; return { name: v.name, kind: v.category, url: had.get(v.id) || (x ? storage('venue-photos', x.storage_path) : null) }; });
+  return { ...g, places, owner: g.user_id ? who[0] || null : null, makers: g.user_id ? [] : who };
+}
+// "Best of Melb: Vietnamese"; one reccos made reads on: "Where to go for sandwiches".
+export const guideTitle = (g) => (!g.kicker ? g.title : g.kind === 'video' ? `${g.kicker}: ${g.title}` : `${g.kicker} ${g.title}`);
+export function guideLine(g) {
+  const n = g.places.length, [a, b] = g.places, whose = g.owner ? `@${g.owner.username}’s Guide` : `By ${g.makers.length} foodies`;
+  return `${whose}. ${n > 3 ? `${n} places: ${a.name}, ${b.name} and ${n - 2} more.` : `${g.places.map((v) => v.name).join(', ')}.`}`;
+}
+// The app works this out too (guideCardUrl in reccos-app's src/lib/shareSheet.ts), so keep the two alike.
+export async function guideCardOf(g) {
+  const v = await short(JSON.stringify([1, g.kicker || '', g.title, g.venue_ids.map(Number), g.owner ? [g.owner.username, g.owner.avatar_path, g.owner.accent] : (g.sources || []).map(Number)]));
+  return `/card/g/${g.id}.jpg?v=${v}`;
+}
