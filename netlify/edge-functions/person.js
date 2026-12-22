@@ -43,7 +43,7 @@ export default async (req, context) => {
 };
 const send = (res, h) => {
   const head = new Headers(res.headers); head.delete('content-length'); head.delete('etag'); head.set('cache-control', 'public, max-age=300');
-  head.set('netlify-cdn-cache-control', 'public, max-age=600, stale-while-revalidate=86400'); head.set('netlify-vary', 'query=u|p|from'); // the next one to ask gets it at once
+  head.set('netlify-cdn-cache-control', 'public, max-age=60, stale-while-revalidate=86400'); head.set('netlify-vary', 'query=u|p|from'); // a minute, so a four just changed is what a friend sees; after that the next one to ask still gets an answer at once
   return new Response(h, { status: res.status, headers: head });
 };
 export const config = {
