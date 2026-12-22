@@ -364,7 +364,7 @@
   .maplibregl-map { overflow: hidden; } .maplibregl-canvas { position: absolute; left: 0; top: 0; outline: none; } .maplibregl-canary { background-color: salmon; } .maplibregl-marker { position: absolute; left: 0; top: 0; }
   .maplibregl-canvas-container.maplibregl-interactive { cursor: grab; user-select: none; -webkit-user-select: none; } .maplibregl-canvas-container.maplibregl-interactive:active { cursor: grabbing; }
   .maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas { touch-action: none; }
-  .map:has(canvas:focus-visible)::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; border: 2px solid var(--ink); pointer-events: none; }
+  html.kb .map:has(canvas:focus-visible)::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; border: 2px solid var(--ink); pointer-events: none; }
   /* Didn't load: say so, and offer it again. */
   .oops { position: absolute; z-index: 3; inset: 0; display: grid; place-content: center; justify-items: center; background: var(--n900); } .oops .more { margin-top: 14px; }
   .empty { display: grid; justify-items: center; gap: 12px; padding: 48px 4px; color: var(--ink); font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.5px; text-align: center; }
@@ -378,8 +378,8 @@
   html:not(.kb) :focus-visible, html:not(.kb) .print:focus-visible .ph { outline: none !important; }
   /* The place you pick sits on their map, at its foot, as on the app's (22 Dec): the map moves to put it just above, and
      its row stays lit. The page doesn't step back, so the two are read together. */
-  .map { container-type: inline-size; }
-  dialog#place.dock { position: absolute; z-index: 4; inset: auto 12px calc(12px + var(--cut, 0px)); width: auto; max-width: none; max-height: calc(100% - 24px); margin: 0; border-radius: 22px; box-shadow: 0 16px 48px rgba(0,0,0,.5); }
+  .map { container-type: size; }
+  dialog#place.dock { position: absolute; z-index: 4; inset: auto 12px calc(12px + var(--cut, 0px)); width: auto; max-width: none; max-height: calc(100% - 108px); margin: 0; border-radius: 22px; background: rgba(24,26,56,.9); box-shadow: 0 16px 48px rgba(0,0,0,.5); }
   dialog#place.dock[open] { display: grid; grid-template-columns: 190px minmax(0, 1fr); animation: dockIn .42s var(--glide) both; }
   dialog#place.dock[open] > * { animation: none; } dialog#place.dock.shut { animation: dockOut .22s ease both; }
   @keyframes dockIn { from { opacity: 0; transform: translateY(28px); } } @keyframes dockOut { to { opacity: 0; transform: translateY(20px); } }
@@ -392,13 +392,17 @@
   @container (max-width: 439px) {
     dialog#place.dock[open] { grid-template-columns: 72px minmax(0, 1fr); gap: 0 12px; padding: 12px 14px 14px; }
     #place.dock .pp { width: 72px; min-height: 72px; height: 72px; margin: 0; } #place.dock .sc, #place.dock .cr { display: none; }
-    #place.dock .bd { display: contents; } #place.dock .bd > * { grid-column: 1 / -1; } #place.dock .bd > .nm { grid-column: 2; align-self: center; } #place.dock .nm > :first-child { display: none; }
-    #place.dock .nm h3 { font-size: 18px; line-height: 22px; } #place.dock .nm .ds { display: inline; font-weight: 600; }
+    #place.dock .bd { display: contents; } #place.dock .bd > * { grid-column: 1 / -1; } #place.dock .bd > .nm { grid-column: 2; align-self: center; } #place.dock .nm > :first-child { display: none !important; }
+    #place.dock .nm h3 { font-size: 18px; line-height: 22px; } #place.dock .mt { font-size: 14px; } #place.dock .nm .ds { display: inline-block; white-space: pre; font-weight: 600; }
   }
+  /* Narrow: its links are one row that swipes. A short map (a phone on its side): they sit beside the button. */
+  @container (max-width: 439px) { #place.dock .links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 6px -14px -4px; padding: 4px 14px; } #place.dock .lk { flex: none; } #place.dock .act { margin-top: 12px; } }
+  @container (min-width: 640px) and (max-height: 460px) { #place.dock .bd { display: grid; grid-template-columns: auto minmax(150px, 1fr); gap: 0 16px; } #place.dock .bd > * { grid-column: 1 / -1; } #place.dock .links { grid-column: 1; align-self: end; margin: 0; padding-bottom: 4px; } #place.dock .links + .act { grid-column: 2; } #place.dock .pp { min-height: 150px; } }
+  @container (max-height: 460px) { .map:has(.dock[open]) .loc, .zoom:has(~ .dock[open]) .loc { visibility: hidden; } }
   .row, .tile .ph { transition: background-color .2s, box-shadow .2s; }
   .row.sel, .row.sel:hover, .crow.sel { background: var(--n800); border-radius: 14px; border-bottom-color: transparent; } .crow.sel { box-shadow: 0 0 0 6px var(--n800); }
   .tile.sel .ph { box-shadow: 0 0 0 3px var(--ink); }
-  .face.held { z-index: 2; } .face.held > div { width: 54px; height: 54px; } .face.held p { left: 56px; } .face.held.l p { right: 56px; }
+  .face.held { z-index: 2; } .face.held > div { width: 54px; height: 54px; } .face.held p { left: 56px; } .face.held.l p { left: auto; right: 56px; }
   .face.held > div::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--ring); opacity: 0; }
   @media (prefers-reduced-motion: no-preference) { .face.held > div::before { animation: ring 1.5s .45s 2 ease-out; } } @keyframes ring { from { opacity: .9; transform: none; } to { opacity: 0; transform: scale(1.9); } }
   /* You: the blue dot, only once you've asked for it. It breathes; the page alone knows where you are. */
@@ -413,11 +417,11 @@
   .dh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 12px 0 4px; font-size: 20px; line-height: 26px; } .dh + .stamps { margin-top: 14px; }
   .dh button { font: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--muted); background: none; border: 0; padding: 12px 0; margin: -12px 0; cursor: pointer; } .dh .q { color: var(--muted); font-weight: 500; font-size: 15px; letter-spacing: 0; }
   .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px 2px; margin: 0 -8px 30px; }
-  .stampb { font: inherit; color: var(--ink); background: none; border: 0; border-radius: 16px; padding: 8px 2px; cursor: pointer; display: grid; justify-items: center; min-width: 0; font-size: 13px; line-height: 17px; font-weight: 500; }
-  .stampb b { font-weight: 500; max-width: 100%; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stampb i { font-style: normal; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (max-width: 480px) { .stamps { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } } .stampb { font: inherit; color: var(--ink); background: none; border: 0; border-radius: 16px; padding: 8px 2px; cursor: pointer; display: grid; justify-items: center; min-width: 0; font-size: 13px; line-height: 17px; font-weight: 500; }
+  .stampb b { font-weight: 500; line-height: 17px; max-width: 100%; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stampb i { font-style: normal; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
   .stampb[aria-pressed=true] { background: var(--n800); }
   .st { position: relative; display: block; width: var(--s, 66px); height: var(--s, 66px); flex: none; } .st > span, .st > span > img { position: absolute; display: block; } .st > span { inset: 0; } .st > span > img { left: -5%; top: -5%; width: 110%; height: 110%; animation: fadeIn .2s both; }
-  .st .o1, .st .o2, .st .b1, .st .b2 { opacity: 0; animation: none; }
+  .bare .st { display: none; } .st .o1, .st .o2, .st .b1, .st .b2 { opacity: 0; animation: none; }
   @media (prefers-reduced-motion: no-preference) {
     .stampb .st { transition: scale .32s var(--bounce); } .stampb:active .st { scale: .94; transition: scale .22s var(--snap); }
     /* A seal tips 14 degrees one way and 10 the other, its colours running across it, for half of every 6.5 seconds. */
@@ -427,7 +431,7 @@
   @keyframes tip { 0%, 14%, 64%, 100% { transform: perspective(420px); } 30% { transform: perspective(420px) rotateY(14deg); } 48% { transform: perspective(420px) rotateY(-10deg); } }
   @keyframes o1 { 0%, 14%, 40.5%, 100% { opacity: 0; } 22%, 35.3% { opacity: 1; } } @keyframes o2 { 0%, 22%, 35.3%, 100% { opacity: 0; } 30% { opacity: 1; } }
   @keyframes b1 { 0%, 40.5%, 64%, 100% { opacity: 0; } 44.2%, 56% { opacity: 1; } } @keyframes b2 { 0%, 44.2%, 56%, 100% { opacity: 0; } 48% { opacity: 1; } }
-  .has { font: inherit; font-size: 14px; line-height: 18px; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 9px 0; min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; } .has .st { --s: 30px; margin-right: -4px; } .has svg { margin-left: -6px; }
+  .has { font: inherit; font-size: 14px; line-height: 18px; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 9px 0; min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; } .has .st { --s: 26px; margin-right: -4px; } .has svg { margin-left: -6px; }
   .has:focus-visible, .stampb:focus-visible, .dh button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 12px; }
   @media (min-width: 641px) { .who .has { margin-left: auto; } .has .st { --s: 40px; } } @media (max-width: 640px) { .who:has(.has) { flex-wrap: wrap; } .who:has(.has) > div:nth-child(2) { flex: 1; min-width: 0; } .who .has { width: 100%; margin: -6px 0 -10px; } }
   .rank .mkc { display: grid; place-items: center; height: 26px; }
@@ -687,9 +691,9 @@ function placeCard(v, r, first, opener, dock) {
   dlg.querySelector('.cx').addEventListener('click', () => shut(dlg));
   wireWeek(dlg);
   dlg.querySelector('.act').addEventListener('click', () => shut(dlg, () => openSheet(document.getElementById('get'))));
-  dlg.onclose = (e) => { if (dlg.open) return; if (dock) dock.done(); if (!(e && e.quiet) && kb && opener && document.contains(opener) && !document.getElementById('get').open) opener.focus({ preventScroll: true }); };
+  dlg.onclose = (e) => { if (dlg.open) return; if (dock) dock.done(); if (!(e && e.quiet) && kb && opener && document.contains(opener) && !document.getElementById('get').open) opener.focus(); };
   dlg.scrollTop = 0;
-  if (dock) { const had = document.activeElement; if (swap) { if (!RM.matches) dlg.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 200 }); } else dlg.show(); if (kb) dlg.querySelector('.cx').focus({ preventScroll: true }); else if (had && had !== document.body) had.focus({ preventScroll: true }); else document.activeElement.blur(); }
+  if (dock) { if (swap) { if (!RM.matches) dlg.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 200 }); } else dlg.setAttribute('open', ''); if (kb) dlg.querySelector('.cx').focus({ preventScroll: true }); } // not show(), which takes focus and jumps the page to it
   else { openSheet(dlg); dlg.querySelector('.cx').focus(); }
   playMark(dlg, v, 420);
 }
@@ -825,7 +829,10 @@ function foil(phase, D) {
 const loadStamps = () => (stampArt = stampArt || fetch('/img/stamps.json').then((x) => { if (!x.ok) throw new Error('stamps'); return x.json(); }).then((d) => { const names = new Map(Object.entries(d.art).filter(([k, a]) => a[0] && k !== 'streak').map(([k, a]) => [a[0], k])); return { ...d, names, foils: { rest: foil(0, d.seal), o1: foil(.5, d.seal), o2: foil(1, d.seal), b1: foil(-.5, d.seal), b2: foil(-1, d.seal) } }; }).catch((e) => { stampArt = null; throw e; }));
 // Draws every stamp waiting in root.
 async function inkStamps(root) {
-  const d = await loadStamps().catch(() => null); if (!d) return;
+  // A long suburb's name comes down to 80% before it's cut short, as the app's does.
+  root.querySelectorAll('.stampb b').forEach((b) => { for (let z = 13; b.scrollWidth > b.clientWidth && z > 10.5; z -= .5) b.style.fontSize = `${z - .5}px`; });
+  const d = await loadStamps().catch(() => null);
+  root.querySelectorAll('.stamps, .has').forEach((x) => x.classList.toggle('bare', !d)); if (!d) return; // no drawings: the names and counts stand alone
   root.querySelectorAll('[data-st]').forEach((el) => {
     const id = el.dataset.st; el.removeAttribute('data-st');
     let k = d.names.get(id); if (!k) { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; k = `pin${h % 5}`; } // no drawing of its own yet: a map pin
@@ -903,8 +910,10 @@ function atlasOf(box, onPick, first) {
     if (held) { held.remove(); held = null; } heldId = id;
     const x = find(id); if (face) { face.remove(); face = null; on = null; } hide(); if (!x) return;
     clearTimeout(wait); held = faceOf(x, 'held'); side(held, gl.clientWidth / 2);
-    map.easeTo({ center: [x.venue.lng, x.venue.lat], zoom: Math.min(16, Math.max(13.4, map.getZoom())), offset: [0, (room[0] + room[1]) / 2 - gl.clientHeight / 2], duration: RM.matches ? 0 : 620, easing: (k) => 1 - (1 - k) ** 3 });
+    aim(room, Math.min(16, Math.max(13.4, map.getZoom())));
   };
+  // Again when the card grows (its week opened) or the window changes size.
+  const aim = (room, zoom) => { if (!ready || !held) return; space = room; map.easeTo({ center: held.getLngLat(), ...(zoom && { zoom }), offset: [0, (room[0] + room[1]) / 2 - gl.clientHeight / 2], duration: RM.matches ? 0 : 620, easing: (k) => 1 - (1 - k) ** 3 }); };
   // ——— You ———
   const say = (words) => { box.querySelectorAll('.say').forEach((x) => x.remove()); const s = document.createElement('p'); s.className = 'say'; s.setAttribute('role', 'status'); s.textContent = words; box.append(s); setTimeout(() => s.remove(), 4500); };
   // To you; with a place picked, to the two of you, clear of its card.
@@ -967,7 +976,7 @@ function atlasOf(box, onPick, first) {
     box.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => map.easeTo({ zoom: map.getZoom() + Number(b.dataset.z), duration: RM.matches ? 0 : 320 })));
   };
   box.querySelector('.loc').addEventListener('click', (e) => locate(e.currentTarget));
-  return { open, set, point, hold, has: (id) => !!(now && find(id)), ok: () => !box.querySelector('.oops') };
+  return { open, set, point, hold, aim, has: (id) => !!(now && find(id)), ok: () => !box.querySelector('.oops') };
 }
 // The four marks at the end play in turn, 600ms apart (Discover's sign-off), only while they're on screen.
 function signOff(box) {
@@ -1096,7 +1105,7 @@ async function main() {
   const some = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const drow = (r) => { const c = CATS.find((x) => x[0] === r.venue.category); return `<div class="row" data-v="${r.venue.id}" role="button" aria-haspopup="dialog" tabindex="0" aria-label="${esc(r.venue.name)}, ${c[2].toLowerCase()}, ${fmt(r.score)}"><div class="rank"><span class="mkc">${mark(c[0], c[3], 26)}</span></div><div class="grow"><div class="name">${esc(r.venue.name)}</div><div class="sub">${esc(r.venue.suburb)}${r.dish ? ' · ' + esc(r.dish) : ''} · ${price(tierOf(r.venue))}</div></div><div class="num ${r.reaction}">${fmt(r.score)}</div></div>`; };
   const diaryHtml = () => {
-    const cols = Math.max(3, Math.floor((list.clientWidth + 18) / 90)), fold = stamps.length > cols * 2 + 1 && !opened.has('stamps'), shown = fold ? stamps.slice(0, cols * 2) : stamps;
+    const cols = Math.max(3, Math.floor((list.clientWidth + 18) / (innerWidth <= 480 ? 82 : 90))), fold = stamps.length > cols * 2 && !opened.has('stamps'), shown = fold ? stamps.slice(0, cols * 2) : stamps;
     return `${stamps.length ? `<h2 class="dh">${some(stamps.length, 'stamp')}${fold ? '<button class="alls">See all</button>' : ''}</h2><div class="stamps">${shown.map((s, i) => `<button class="stampb" data-spot="${esc(s.name)}" aria-pressed="${s.name === spot}" aria-label="${esc(s.name)}, ${s.state === 'seal' ? 'sealed' : 'stamped'}. ${some(s.n, 'place')}">${stampSpot(s, i)}<b>${esc(s.name)}</b><i>${some(s.n, 'place')}</i></button>`).join('')}</div>` : ''}
       <div class="dbody">${dbody()}</div>`;
   };
@@ -1178,8 +1187,9 @@ async function main() {
       const h = list.querySelector('#dlist').getBoundingClientRect(); if (spot && !book.classList.contains('mapping') && h.top > innerHeight - 150) scrollBy({ top: h.top - innerHeight * .55, behavior: RM.matches ? 'auto' : 'smooth' });
       return;
     }
-    if (e.target.closest('.unspot')) return fix(null);
-    if (e.target.closest('.alls')) { opened.add('stamps'); list.innerHTML = listHtml(); inkStamps(list); return; }
+    // What you pressed has gone: focus moves to the stamp it was about, or the first one that has just appeared.
+    if (e.target.closest('.unspot')) { const s = list.querySelector('.stampb[aria-pressed=true]'); fix(null); if (s) s.focus({ preventScroll: true }); return; }
+    if (e.target.closest('.alls')) { const n = list.querySelectorAll('.stampb').length; opened.add('stamps'); list.innerHTML = listHtml(); inkStamps(list); const s = list.querySelectorAll('.stampb')[n]; if (s) s.focus({ preventScroll: true }); return; }
     if (!e.target.closest('.more')) return;
     const n = list.querySelectorAll('[data-v]').length;
     opened.add(on + cat); list.innerHTML = listHtml(); softImages(list);
@@ -1220,8 +1230,16 @@ async function main() {
   const card = document.getElementById('place'), box = app.querySelector('.map');
   const undock = (slow) => { if (!card.classList.contains('dock') || !card.open) return; if (slow) return shut(card); clearTimeout(card.bye); card.classList.remove('shut'); const f = card.onclose; card.onclose = null; card.close(); if (f) f({ quiet: true }); };
   // How much of the map's foot is below the window: the card sits above that, and comes down as you scroll.
-  const cut = () => { if (card.classList.contains('dock')) card.style.setProperty('--cut', `${Math.max(0, Math.round(box.getBoundingClientRect().bottom - innerHeight))}px`); };
-  addEventListener('scroll', cut, { passive: true }); addEventListener('resize', cut);
+  // It stops short of its pin, and leaves with the map instead (most: as far up as it may go).
+  let most = 0;
+  const cut = () => { if (card.classList.contains('dock')) card.style.setProperty('--cut', `${Math.max(0, Math.round(Math.min(box.getBoundingClientRect().bottom - innerHeight, most)))}px`); };
+  // The part of the map the card leaves free, from the map's top.
+  const free = () => { const m = box.getBoundingClientRect(); return [Math.max(0, (wide.matches ? 62 : Math.max(62, ctl.getBoundingClientRect().bottom)) - m.top), m.height - lift() - card.offsetHeight - 24]; };
+  const roomy = () => box.clientHeight - card.offsetHeight - 108, under = ([t, b], c = 0) => { most = Math.min(roomy(), c + Math.max(0, (b - t) / 2 - 40)); cut(); return [t, b]; };
+  let again = 0;
+  const lift = () => parseFloat(card.style.getPropertyValue('--cut')) || 0;
+  const settle = (ms) => { cut(); clearTimeout(again); again = setTimeout(() => { if (card.classList.contains('dock') && card.open && !card.classList.contains('shut')) { most = roomy(); cut(); atlas.aim(under(free(), lift())); } }, ms); };
+  addEventListener('scroll', cut, { passive: true }); addEventListener('resize', () => settle(200));
   const lit = (id) => { list.querySelectorAll('.sel').forEach((x) => { x.classList.remove('sel'); x.removeAttribute('aria-current'); }); const el = id != null && list.querySelector(`[data-v="${id}"]`), x = el && el.closest('.row, .crow, .tile'); if (x) { x.classList.add('sel'); x.setAttribute('aria-current', 'true'); } return x; };
   const open = (el) => {
     const id = Number(el.dataset.v), r = reccos.find((x) => x.venue.id === id), w = wants.find((x) => x.venue.id === id), v = (r || w).venue, far = !el.map && !list.contains(el);
@@ -1229,15 +1247,15 @@ async function main() {
     if (!up) undock(); if (!up) return placeCard(v, r || null, first, el.el || el);
     if (wide.matches) side0();
     // One of their four or #1s: the list and the map go to it.
-    if (!atlas.has(id) || (far && on === 'diary' && spot)) { pick(r ? 'been' : 'want', true); kind(v.category, true); undock(); fill(0); atlas.set(...now()); }
+    if (!atlas.has(id) || (far && on === 'diary' && (spot || !list.querySelector(`[data-v="${id}"]`)))) { pick(r ? 'been' : 'want', true); kind(v.category, true); undock(); fill(0); atlas.set(...now()); }
     if (!list.querySelector(`[data-v="${id}"]`) && on !== 'diary') { opened.add(on + cat); undock(); fill(0); }
     placeCard(v, r || null, first, el.el || el, { box, done: () => { card.classList.remove('dock'); card.style.removeProperty('--cut'); document.body.append(card); lit(null); atlas.hold(null); } });
+    const wk = card.querySelector('button.fact[aria-expanded]'); if (wk) wk.addEventListener('click', () => settle(RM.matches ? 0 : 390)); // its week opens: the pin moves up with it
     const row = lit(id), m = box.getBoundingClientRect(), seen = Math.min(innerHeight, m.bottom) - Math.max(62, m.top);
     // Too little of the map in view for the two of them: the page goes down to it.
-    const go = wide.matches && (far || seen < 430) ? Math.max(0, book.getBoundingClientRect().top - 74) : 0;
-    cut();
-    const h = card.offsetHeight + 24, foot = go ? 0 : Math.max(0, m.bottom - innerHeight);
-    atlas.hold(id, [go ? 0 : Math.max(0, 62 - m.top), m.height - foot - h]);
+    const go = wide.matches ? (far || seen < 430 ? Math.max(0, book.getBoundingClientRect().top - 74) : 0) : seen < card.offsetHeight + 108 ? Math.max(0, m.bottom - innerHeight + 8) : 0;
+    most = go ? 0 : roomy(); cut();
+    atlas.hold(id, go ? under([0, m.height - card.offsetHeight - 24]) : under(free(), lift()));
     // Picked on the map: its row comes into view, if it wasn't.
     let by = go; if (row && wide.matches && (el.map || far)) { const q = row.getBoundingClientRect(), top = ctl.getBoundingClientRect().height + 74 + 12; if (go || q.top < top || q.bottom > innerHeight - 24) by = Math.max(go, 0) && q.bottom - go < innerHeight - 24 ? go : q.top - Math.max(top, innerHeight * .36); if (scrollY + by < scrollY + book.getBoundingClientRect().top - 74) by = book.getBoundingClientRect().top - 74; }
     if (Math.abs(by) > 1) scrollBy({ top: by, behavior: RM.matches ? 'auto' : 'smooth' });
@@ -1245,7 +1263,7 @@ async function main() {
   app.addEventListener('click', (e) => { const el = e.target.closest('[data-v]'); if (el) open(el); });
   app.addEventListener('keydown', (e) => { const el = e.target.closest && e.target.closest('[data-v]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(el); } });
   const has = app.querySelector('.has');
-  if (has) has.addEventListener('click', () => { pick('diary'); scrollBy({ top: book.getBoundingClientRect().top - 74, behavior: RM.matches ? 'auto' : 'smooth' }); });
+  if (has) has.addEventListener('click', () => { pick('diary'); if (sw) sw.querySelector('[aria-checked=true]').focus({ preventScroll: true }); scrollBy({ top: book.getBoundingClientRect().top - 74, behavior: RM.matches ? 'auto' : 'smooth' }); });
   if (stamps.length) setTimeout(() => inkStamps(app), 300);
   topBar(app, `${esc(first.toLowerCase())}’s`);
   lean(app.querySelector('.ones'));
