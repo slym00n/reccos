@@ -21,10 +21,34 @@ export function firstName(p) {
   const w = (p.display_name || '').trim().split(/\s+/).filter(Boolean);
   return p.is_creator ? (w.length === 1 ? w[0] : p.username) : w[0] || p.username;
 }
+// A place, and what the person sharing it (from) thought of it.
+const RX = { loved: 'Loved', fine: 'Alright', disliked: 'Not for me' };
+export const KINDS = { restaurants: 'Restaurant', cafes: 'Café', bars: 'Bar', pubs: 'Pub' };
+export async function place(id, from) {
+  const [[v], [s]] = await Promise.all([
+    q(`venues?select=id,name,category,suburb,cuisine,price_tier,splurge,price_known,venue_photos(storage_path,sort,credit,credit_required)&id=eq.${id}`),
+    from ? q(`profiles?select=id,username,display_name,is_creator,claimed_at,reccos!reccos_user_id_fkey(score,scored,reaction)&username=eq.${encodeURIComponent(from)}&reccos.venue_id=eq.${id}`).catch(() => []) : [],
+  ]);
+  if (!v) return null;
+  const r = s?.reccos?.[0], photo = [...(v.venue_photos || [])].sort((a, b) => a.sort - b.sort)[0] || null;
+  return { ...v, photo, by: s ? { name: firstName(s), username: s.username, score: r?.scored ? Number(r.score) : null, feel: r?.scored ? r.reaction : null } : null };
+}
+export const fmt = (n) => (Math.round(n * 10 + 1e-9) / 10).toFixed(1); // as the page rounds it: 9.85 is 9.9
+export const placeTitle = (v) => [v.name, v.suburb].filter(Boolean).join(', ');
+export function placeLine(v) {
+  const what = [v.cuisine || KINDS[v.category], v.price_known === false || !v.price_tier ? '' : '$'.repeat(v.price_tier === 3 && v.splurge ? 4 : v.price_tier)].filter(Boolean).join(' · ');
+  return v.by?.feel ? `${v.by.name}: ${RX[v.by.feel]}, ${fmt(v.by.score)}. ${what}` : v.by ? `${v.by.name} sent you a place. ${what}` : `Found on reccos. ${what}`;
+}
+const short = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)))].slice(0, 5).map((b) => b.toString(16).padStart(2, '0')).join('');
+export async function placeCardOf(v) {
+  const by = v.by?.feel ? v.by : null; // only a score changes the picture
+  const s = await short(JSON.stringify([2, v.name, v.category, v.suburb, v.cuisine, v.price_known, v.price_tier, v.splurge, v.photo?.storage_path, v.photo?.credit_required && v.photo.credit, by && [by.name, by.score, by.feel]]));
+  return `/card/p/${v.id}.jpg?${by ? `from=${encodeURIComponent(by.username)}&` : ''}v=${s}`;
+}
 // Where someone's card is. ?v= changes when the card would look different, so a chat app never shows an old one.
 export async function cardOf(p) {
   const n = p.reccos?.[0]?.count || 0, pins = pinsOf(p);
   const s = JSON.stringify([3, pins.map((x) => x.venue_id), pins.length > 3 ? 0 : n, p.avatar_path, p.display_name]);
-  const v = [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)))].slice(0, 5).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const v = await short(s);
   return { n, four: pins.length > 3, path: `/card/${encodeURIComponent(p.username)}.jpg?v=${v}` };
 }
