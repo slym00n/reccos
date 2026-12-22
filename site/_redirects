@@ -21,6 +21,6 @@
 /fight/:code        /fight.html  200
 /fight/:code/       /fight.html  200
 /fight/:code/done   /fight.html  200
-/fight              /            302
+/fight              /            302!
 /:username     /profile.html    200
 /:username/    /profile.html    200
