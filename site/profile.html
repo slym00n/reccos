@@ -221,6 +221,7 @@
   #place.page .pp { height: 180px; }
   #place.page .ctas { display: flex; gap: 10px; margin-top: 16px; }
   #place.page .ctas .act { flex: 1; min-width: 0; padding: 0 10px; white-space: nowrap; }
+  @media (max-width: 360px) { #place.page .ctas { gap: 8px; } #place.page .ctas .act { flex: auto; width: auto; padding: 0 4px; font-size: 14px; } } /* both labels whole on the smallest phones, with even room at their ends */
   #place.page .ctan { margin: 8px 0 2px; font-size: 13px; line-height: 18px; }
   #place.page { max-width: 440px; margin: 16px auto 0; background: var(--n900); border-radius: 28px; overflow: hidden; }
   #place.page .ask { font-weight: 600; font-size: 15px; margin: 22px 0 8px; }
@@ -234,7 +235,8 @@
   #place .whos .av { width: 36px; height: 36px; border-radius: 11px; font-size: 15px; }
   #place .whos .grow { flex: 1; min-width: 0; }
   #place .whos .handle { font-size: 15px; }
-  #place .whos .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #place .whos .sub { margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* clear of the handle's @ and tails, coaster or not */
+  #place .whos .sub.rg { padding: 2px 0; margin: 1px 0 -2px; } #place .whos .mat { margin: -2px 6px -2px 0; } /* room for the coaster, which this line would clip */
   #place .whos .num { display: flex; align-items: center; gap: 6px; font-size: 17px; }
   #place .whos .note { margin: 6px 0 0; font-size: 13px; }
   @media (max-width: 640px) {
@@ -1368,10 +1370,12 @@ async function placePage(app, pid) {
   const okSharer = /^[a-z0-9._]{2,30}$/.test(sharer) ? sharer : null;
   const [v] = id ? await q(`venues?select=${V_COLS}&id=eq.${id}`) : [];
   if (!v) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find that place</h2><p class="note">It may have closed or moved on reccos.</p></div></div>`; return; }
-  const [rows, sp] = await Promise.all([
+  const [rows, sp, regs] = await Promise.all([
     q(`reccos?select=user_id,score,scored,reaction,dish,profile:profiles(id,username,display_name,is_creator,claimed_at,avatar_path,tint,onboarded_at)&venue_id=eq.${v.id}&order=score.desc&limit=100`),
     okSharer ? q(`profiles?select=id,username,display_name&username=eq.${encodeURIComponent(okSharer)}`).then((x) => x[0] || null).catch(() => null) : Promise.resolve(null),
+    q(`regulars?select=user_id&venue_id=eq.${v.id}`).catch(() => []), // who keeps going back
   ]);
+  const usual = new Set(regs.map((x) => x.user_id)); rows.forEach((r) => { r.regular = !!r.profile && !r.profile.is_creator && usual.has(r.user_id); });
   // Only people who show on reccos (signed up, not hidden): those who scored it, best first, then the creators who've
   // been, who don't score (15 Dec).
   const who = rows.filter((r) => r.profile && r.profile.onboarded_at).sort((a, b) => (b.scored - a.scored) || (b.scored ? b.score - a.score : 0));
@@ -1381,7 +1385,7 @@ async function placePage(app, pid) {
   const openHref = `reccos://place/${v.id}${fromQ}`;
   const joinHref = sp ? `/join/?from=${encodeURIComponent(sp.username)}` : GET_APP;
   const av = (p) => p.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(p.avatar_path)}" alt="" data-initial="${esc((p.display_name || p.username)[0].toUpperCase())}">` : esc((p.display_name || p.username)[0].toUpperCase());
-  const whoHtml = who.length ? `<div class="whos"><div class="ask">Reccoed by</div>${who.slice(0, 6).map((r) => `<div class="wr"><div class="av" style="background:${TINTS[r.profile.tint % 6]};color:${ACCENTS[r.profile.tint % 6]}">${av(r.profile)}</div><div class="grow"><div class="handle">@${esc(r.profile.username)} ${r.profile.claimed_at ? mark('verified', 'var(--verified)', 14) : ''}</div>${r.dish ? `<div class="sub">${esc(r.dish)}</div>` : ''}</div>${r.scored ? `<div class="num ${r.reaction}">${mark(r.reaction, RX[r.reaction][1], 13)} ${fmt(r.score)}</div>` : ''}</div>`).join('')}${who.length > 6 ? `<p class="note">and ${who.length - 6} more in the app</p>` : ''}</div>` : '';
+  const whoHtml = who.length ? `<div class="whos"><div class="ask">Reccoed by</div>${who.slice(0, 6).map((r) => `<div class="wr"><div class="av" style="background:${TINTS[r.profile.tint % 6]};color:${ACCENTS[r.profile.tint % 6]}">${av(r.profile)}</div><div class="grow"><div class="handle">@${esc(r.profile.username)} ${r.profile.claimed_at ? mark('verified', 'var(--verified)', 14) : ''}</div>${r.regular || r.dish ? `<div class="sub${r.regular ? ' rg' : ''}">${[r.regular && MAT + 'Regular', r.dish && esc(r.dish)].filter(Boolean).join(' · ')}</div>` : ''}</div>${r.scored ? `<div class="num ${r.reaction}">${mark(r.reaction, RX[r.reaction][1], 13)} ${fmt(r.score)}</div>` : ''}</div>`).join('')}${who.length > 6 ? `<p class="note">and ${who.length - 6} more in the app</p>` : ''}</div>` : '';
   // The two ways in sit under the name, side by side like the app's Want to try / Been? row, so they show on the
   // first screen even in an in-app browser (WhatsApp's, 2:20pm).
   const top = `<div class="ctas"><a class="act light" href="${openHref}">Open in reccos</a><a class="act" href="${esc(joinHref)}">Join the test</a></div>
