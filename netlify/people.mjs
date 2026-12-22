@@ -65,12 +65,16 @@ export async function guide(id) {
       : q(`guide_cards?select=user_id&id=in.(${(g.sources || []).join(',') || 0})`).then((s) => (s.length ? q(`profiles?select=${FACE}&id=in.(${[...new Set(s.map((x) => x.user_id))].join(',')})&order=username`) : [])),
     g.user_id ? q(`rpc/dish_photos?p_user=${g.user_id}`).catch(() => []) : [],
   ]);
+  if (g.user_id && !who[0]) return null; // whoever it was by has gone
   const had = new Map(dishes.map((d) => [d.venue_id, storage('recco-photos', d.path)]));
   const places = ids.map((x) => vs.find((v) => v.id === x)).filter(Boolean).map((v) => { const x = [...(v.venue_photos || [])].sort((a, b) => a.sort - b.sort)[0]; return { name: v.name, kind: v.category, url: had.get(v.id) || (x ? storage('venue-photos', x.storage_path) : null) }; });
   return { ...g, places, owner: g.user_id ? who[0] || null : null, makers: g.user_id ? [] : who };
 }
-// "Best of Melb: Vietnamese"; one reccos made reads on: "Where to go for sandwiches".
-export const guideTitle = (g) => (!g.kicker ? g.title : g.kind === 'video' ? `${g.kicker}: ${g.title}` : `${g.kicker} ${g.title}`);
+// "Best of Melb: Vietnamese"; one reccos made reads on, "Where to go for Sandwiches", and so does a kicker that leads into its
+// title: "Best of Italian", "Eating in St Albans". The page (profile.html) and the app (guideSays) have the same rule.
+const RUNS_ON = /(?:\b(?:of|for|in|at|where|is|about|best|top|favourite)|’s)$/i;
+// One that starts with "Of" goes last: "Burgers of Melbourne", "Best new restaurants of 2025".
+export const guideTitle = ({ kicker: k, title: t, kind }) => (!k ? t : /^of /i.test(t) ? `${k} o${t.slice(1)}` : /^of /i.test(k) ? `${t} o${k.slice(1)}` : kind === 'video' && !RUNS_ON.test(k) ? `${k}: ${t}` : `${k} ${t}`);
 export function guideLine(g) {
   const n = g.places.length, [a, b] = g.places, whose = g.owner ? `@${g.owner.username}’s Guide` : `By ${g.makers.length} foodies`;
   return `${whose}. ${n > 3 ? `${n} places: ${a.name}, ${b.name} and ${n - 2} more.` : `${g.places.map((v) => v.name).join(', ')}.`}`;

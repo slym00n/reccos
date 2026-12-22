@@ -487,7 +487,7 @@
   .gwho > b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } a:hover > b { color: #fff; }
   .fc { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 10px; font-weight: 700; flex: none; overflow: hidden; } .fc img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .fcs { display: flex; flex: none; } .fcs .fc { box-shadow: 0 0 0 2px var(--n950); } .fcs .fc + .fc { margin-left: -6px; } .gt .fcs { margin: 10px 0 4px 2px; } .gt .fcs .fc { width: 24px; height: 24px; border-radius: 7px; }
-  .gt .meta { text-wrap: pretty; } .gmade { margin: 14px 0 0; color: var(--faint); font-size: 13px; line-height: 18px; }
+  .sep { overflow: hidden; } .gt .sep + .sep { margin-top: 0; } .sep > div { display: flex; flex-wrap: wrap; margin-left: -11px; } .sep span { position: relative; padding-left: 11px; } .sep span::before { content: "·"; position: absolute; left: 4px; } /* what wraps to a new line leaves its dot behind */ .gmade { margin: 14px 0 0; color: var(--faint); font-size: 13px; line-height: 18px; }
   .save { font: inherit; font-size: 17px; line-height: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 420px; height: 52px; margin-top: 18px; border: 0; border-radius: 26px; background: var(--ink); color: var(--n950); cursor: pointer; transition: transform .32s cubic-bezier(.34,1.56,.64,1), background-color .22s; }
   .save:active { background: #D4D3EE; transition-duration: .22s; } @media (prefers-reduced-motion: no-preference) { .save:active { transform: scale(1.03, .9); } }
   .save:focus-visible, .gcard:focus-visible, .gcov:focus-visible, .gwho:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .savn { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 18px; }
@@ -495,6 +495,8 @@
   .gr .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gr .sub em { font-style: normal; color: var(--ink); }
   .bk { display: flex; align-items: center; gap: 6px; min-height: 22px; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 18px; min-width: 0; } .bk .fcs { padding-left: 2px; } .bk .gem { width: 20px; display: grid; place-items: center; flex: none; }
   .bk p { margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bk b { color: var(--ink); font-weight: 600; }
+  .bk .also { display: flex; white-space: pre; } .also span { flex: none; } .also b { min-width: 0; overflow: hidden; text-overflow: ellipsis; } @media (max-width: 350px) { .also b + span { display: none; } } /* a long handle gives way before the count; on the narrowest, the count goes */
+  .gmade.by { display: flex; align-items: center; gap: 6px; } .gr:last-child { border-bottom: 0; } .home.hm { width: fit-content; margin: 0 auto 28px; padding: 6px 0; }
   .gend { display: grid; justify-items: center; gap: 6px; padding: 36px 0 0; text-align: center; } .gend h2 { margin: 6px 0 0; font-size: 20px; line-height: 25px; }
   .gmore { margin-top: 44px; } .gmore h2 { margin: 0; font-size: 17px; line-height: 22px; letter-spacing: -.2px; }
   .grail { display: flex; gap: 10px; overflow-x: auto; margin: 0 -20px; padding: 12px 20px 8px; scrollbar-width: none; } .grail::-webkit-scrollbar { display: none; }
@@ -502,10 +504,10 @@
   .gcard .th { flex: none; width: 40px; overflow: hidden; display: grid; place-items: center; } .gcard .th img { width: 100%; height: 100%; object-fit: cover; display: block; } .gcard .th .big { width: 26px; } .gcard .th .big span { height: auto !important; } .gcard .th .big svg { width: 26px !important; height: auto !important; }
   .gcard .tx { flex: 1; min-width: 0; padding: 0 10px; display: grid; align-content: center; } .gcard .tx > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; line-height: 16px; } .gcard .tx b { color: var(--ink); font-size: 15px; line-height: 19px; font-weight: 500; letter-spacing: -.2px; }
   .book.guide { margin-top: 0; } .book.guide .ctl { margin-top: 12px; padding-bottom: 6px; }
-  @media (max-width: 999px) { .guide.mapping :is(.gend, .gmore) { display: none; } } @media (max-width: 350px) { .home { font-size: 25px; } }
+  @media (max-width: 999px) { .guide.mapping :is(.gend, .gmore) { display: none; } .row.gr { padding-left: 0; padding-right: 0; } .grail { scroll-snap-type: x mandatory; scroll-padding: 0 20px; } .gcard { scroll-snap-align: start; } } @media (max-width: 350px) { .home { font-size: 25px; } }
   @media (min-width: 641px) { .gcov { width: 128px; height: 228px; } .gh { gap: 24px; } .gt h1 { font-size: 40px; line-height: 44px; letter-spacing: -.8px; } }
   @media (min-width: 1000px) { .book.mapped.guide { margin-top: 28px; } .book.mapped.guide .ctl { display: none; } .guide .gh { margin-top: 0; } .guide .list { margin-top: 14px; } .grail { flex-wrap: wrap; margin: 0; padding: 12px 0 0; } }
-  .enter .gh { animation: rise .42s .12s var(--glide) both; } .enter .gsave { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gh, .enter .gsave { animation-name: fadeIn; } .gcov, .gcard { transition: none; } }
+  .enter .gh { animation: rise .42s .12s var(--glide) both; } .enter .gsave { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gh, .enter .gsave { animation-name: fadeIn; } .gcov, .gcard { transition: none; } .gcov.vid:active, .gcard:active { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .sw.sw::before { transition: none; } dialog#place.dock[open], dialog#place.dock.shut { animation-name: fadeIn; animation-duration: .2s; } dialog#place.dock.shut { animation-name: fadeOut; } }
 </style>
 </head>
@@ -799,7 +801,7 @@ function arrive(app, html) {
 // width, lift a little, and spring upright as it settles. The same springs, stepped by hand.
 function lean(rail) {
   if (!rail) return;
-  const cards = [...rail.querySelectorAll('.one')], K = [1, .82, 1.12];
+  const cards = [...rail.querySelectorAll('.one, .gcard')], K = [1, .82, 1.12];
   let x = 0, v = 0, to = 0, last = rail.scrollLeft, dir = 0, idle = 0, run = 0, then = 0;
   const step = (now) => {
     const dt = then ? Math.max(.004, Math.min(.032, (now - then) / 1000)) : 1 / 60; then = now;
@@ -1371,12 +1373,17 @@ async function placePage(app, pid) {
 }
 // A shared Guide (Simon, 22 Dec: "yes build that now"): the app's Guide page on the web. Its places are listed in the Guide's own
 // order with their map; who else has been to each is under its name; Save Guide is the way into the app, where it does.
+// "Best of Melb: Vietnamese", but "Best of Italian": a kicker that leads into its title takes no colon (guideTitle in netlify/people.mjs).
+const RUNS_ON = /(?:\b(?:of|for|in|at|where|is|about|best|top|favourite)|’s)$/i;
+const guideTitle = ({ kicker: k, title: t, kind }) => (!k ? t : /^of /i.test(t) ? `${k} o${t.slice(1)}` : /^of /i.test(k) ? `${t} o${k.slice(1)}` : kind === 'video' && !RUNS_ON.test(k) ? `${k}: ${t}` : `${k} ${t}`);
 async function guidePage(app, gid) {
   const id = /^\d{1,9}$/.test(gid) ? Number(gid) : null, G = 'id,user_id,kicker,title,kind,video_id,note,posted_at,preview_at,venue_ids,theme,sources,checked_at';
   const asked = (new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase(), okFrom = /^[a-z0-9._]{2,30}$/.test(asked) ? asked : null;
   const [g] = id ? await q(`guide_cards?select=${G}&id=eq.${id}&removed_at=is.null`) : [];
-  if (!g) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">This Guide isn’t here any more</h2><p class="note">Its places are still on the foodie’s reccos.</p></div></div>`; return; }
-  const ids = g.venue_ids.map(Number), all = g.kind === 'consensus', IN = `in.(${ids.join(',')})`, WHO = 'id,username,display_name,tint,avatar_path,is_creator,claimed_at,tiktok';
+  // Taken down, or never was one: the logo is the way on, to the site's start.
+  const gone = () => { app.innerHTML = `<div class="center"><div><a class="lockup home hm" href="/">${wordmark()}</a><h2 style="justify-content:center">This Guide isn’t here any more</h2><p class="note">It may have been taken down.</p></div></div>`; };
+  if (!g) return gone();
+  const ids = (g.venue_ids || []).map(Number), all = g.kind === 'consensus', IN = `in.(${ids.join(',') || 0})`, WHO = 'id,username,display_name,tint,avatar_path,is_creator,claimed_at,tiktok';
   const [vs, [p], theirs, been, [sp], others] = await Promise.all([
     q(`venues?select=${V_COLS}&id=${IN}`),
     all ? [] : q(`profiles?select=${WHO}&id=eq.${g.user_id}`),
@@ -1385,15 +1392,16 @@ async function guidePage(app, gid) {
     q(`reccos?select=venue_id,created_at,profile:profiles!inner(${WHO})&venue_id=${IN}&reaction=neq.disliked&profiles.is_creator=is.true&order=created_at.desc&limit=1000`).catch(() => null),
     okFrom ? q(`profiles?select=username,display_name&username=eq.${encodeURIComponent(okFrom)}`).catch(() => []) : [],
     // Where to next: the Guide several foodies' ones on this went into, and more of theirs; or the ones this was made from.
-    q(`guide_cards?select=${G}&removed_at=is.null&id=neq.${g.id}&${all ? `id=in.(${g.sources.join(',') || 0})` : `or=(user_id.eq.${g.user_id},and(kind.eq.consensus,theme.eq."${encodeURIComponent(g.theme || '-')}"))`}&order=position,id&limit=40`).catch(() => []),
+    q(`guide_cards?select=${G}&removed_at=is.null&id=neq.${g.id}&${all ? `id=in.(${(g.sources || []).join(',') || 0})` : `or=(user_id.eq.${g.user_id},and(kind.eq.consensus,theme.eq."${encodeURIComponent(g.theme || '-')}"))`}&order=position,id&limit=40`).catch(() => []),
   ]);
   const places = ids.map((x) => vs.find((v) => v.id === x)).filter(Boolean), n = places.length;
+  if (!n || (!all && !p)) return gone();
   const [firsts, makers] = await Promise.all([
     q(`venues?select=id,name,category,venue_photos(storage_path,sort)&id=in.(${[...new Set(others.map((o) => o.venue_ids[0]))].join(',') || 0})`).catch(() => []),
     all ? q(`profiles?select=${WHO}&id=in.(${[...new Set(others.map((o) => o.user_id))].join(',') || g.user_id || '00000000-0000-0000-0000-000000000000'})`).catch(() => []) : [],
   ]);
   const nameOf = (x) => { const w = (x.display_name || '').trim().split(/\s+/).filter(Boolean); return x.is_creator ? (w.length === 1 ? w[0] : x.username) : w[0] || x.username; };
-  const owner = p ? nameOf(p) : null, some = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`, full = g.kind === 'video' && g.kicker ? `${g.kicker}: ${g.title}` : g.title;
+  const owner = p ? nameOf(p) : null, some = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`, full = guideTitle(g);
   const recOf = new Map(theirs.map((r) => [r.venue_id, r])), by = new Map();
   (been || []).forEach((r) => { if (all || r.profile.id !== g.user_id) by.set(r.venue_id, [...(by.get(r.venue_id) || []), r.profile]); });
   const fc = (x) => `<span class="fc" style="background:${TINTS[x.tint % 6]};color:${ACCENTS[x.tint % 6]}">${x.avatar_path ? `<img src="${SUPABASE_URL}/storage/v1/object/public/avatars/${esc(x.avatar_path)}" alt="" data-initial="${esc((x.display_name || x.username)[0].toUpperCase())}">` : esc((x.display_name || x.username)[0].toUpperCase())}</span>`;
@@ -1402,27 +1410,28 @@ async function guidePage(app, gid) {
   // Its cover: their video's still, which opens it on TikTok, or its first places.
   const still = stillOf(g), PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg>';
   const cover = g.kind === 'video' && still
-    ? (p.tiktok ? `<a class="gcov vid" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(g.video_id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(owner)}’s video on TikTok"><img src="${still}" alt=""><span class="pl">${PLAY}</span></a>` : `<div class="gcov"><img src="${still}" alt=""></div>`)
+    ? (p.tiktok ? `<a class="gcov vid" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(g.video_id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(owner)}’s video on TikTok"><img src="${esc(still)}" alt=""><span class="pl">${PLAY}</span></a>` : `<div class="gcov"><img src="${esc(still)}" alt=""></div>`)
     : `<div class="gcov${n >= 4 ? ' four4' : ''}" aria-hidden="true">${places.slice(0, n >= 4 ? 4 : 1).map((v) => `<div class="c" ${ground(v)}>${pic(v).replace(' loading="lazy"', '')}</div>`).join('')}<span class="by">by reccos</span></div>`;
   const day = g.posted_at ? new Date(g.posted_at) : null, M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const posted = day ? `${day.getDate()}\u00a0${M[day.getMonth()]}${day.getFullYear() === new Date().getFullYear() ? '' : `\u00a0${day.getFullYear()}`}` : '';
   const when = g.kind === 'video' ? `from the video${posted ? `, ${posted}` : ''}` : g.note;
   const backed = places.filter((v) => by.has(v.id)).length, gems = been ? places.filter((v) => !by.has(v.id) && recOf.has(v.id)).length : 0;
   const word = g.title.replace(/^Melbourne’s\s+/, ''), mk = [...new Map(makers.map((x) => [x.id, x])).values()];
+  const facts = (a) => `<div class="meta sep"><div>${a.filter(Boolean).map((x) => `<span>${x}</span>`).join(' ')}</div></div>`;
   const hero = `<div class="gh">${cover}<div class="gt"><div class="k">${all ? `By ${some(mk.length || g.sources.length, 'foodie')}` : esc(g.kicker || '')}</div><h1>${esc(g.title)}</h1>
       ${all ? (mk.length ? fcs(mk.slice(0, 6)) : '') : `<a class="gwho" href="/${encodeURIComponent(p.username)}" aria-label="@${esc(p.username)}. See their reccos">${fc(p)}<b>@${esc(p.username)}</b>${p.claimed_at ? mark('verified', 'var(--verified)', 15) : ''}</a>`}
-      <div class="meta">${all ? `${some(n, 'place')} · most reccoed first` : [some(n, 'place'), when && esc(when)].filter(Boolean).join(' · ')}</div>${!all && (backed || gems) ? `<div class="meta" style="margin-top:0">${[backed && `${backed} backed by others`, gems && some(gems, 'hidden gem')].filter(Boolean).map((x) => x.replace(/ /g, '\u00a0')).join(' · ')}</div>` : ''}</div></div>
-    <div class="gsave">${all ? `<p class="gmade">Put together by reccos from their ${esc(word)} Guides</p>` : g.checked_at ? '' : `<p class="gmade">Prepared by reccos until ${esc(owner)} checks it</p>`}
+      ${facts([some(n, 'place'), all ? 'most reccoed first' : when && esc(when)])}${!all && (backed || gems) ? facts([backed && `${backed} backed by others`, gems && some(gems, 'hidden gem')]) : ''}</div></div>
+    <div class="gsave">${all ? `<p class="gmade by">${mark('fine', 'var(--faint)', 9)}Put together by reccos from their ${esc(word)} Guides</p>` : g.checked_at ? '' : `<p class="gmade">Prepared by reccos until ${esc(owner)} checks it</p>`}
       <button class="save">${mark('want', 'var(--n950)', 18)}Save Guide</button><p class="savn">Puts ${n === 1 ? 'it' : `all ${n}`} on your Want to try, in the app</p></div>`;
   // Under each place: the foodies who've been too, or that nobody else has.
   const line = (v) => { const a = by.get(v.id) || [];
     if (all) return a.length ? `<div class="bk">${fcs(a.slice(0, 4))}<p><b>${some(a.length, 'foodie')}</b> ${a.length === 1 ? 'has' : 'have'} been</p></div>` : '';
-    if (a.length) return `<div class="bk">${fcs(a.slice(0, 2))}<p>Also reccoed by <b>@${esc(a[0].username)}</b>${a.length > 1 ? ` + ${a.length - 1}` : ''}</p></div>`;
+    if (a.length) return `<div class="bk">${fcs(a.slice(0, 2))}<p class="also"><span>Also reccoed by </span><b>@${esc(a[0].username)}</b>${a.length > 1 ? `<span> + ${a.length - 1}</span>` : ''}</p></div>`;
     return been && recOf.has(v.id) ? `<div class="bk"><span class="gem">${mark('gem', 'var(--ink)', 15)}</span><p><b>Hidden gem</b>${owner.length <= 14 ? ` · Only ${esc(owner)}` : ''}</p></div>` : ''; };
   const row = (v) => { const r = recOf.get(v.id), $ = v.price_known === false || !v.price_tier ? '' : ` · ${price(tierOf(v))}`;
     return `<div class="row gr" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="gp" ${ground(v)}>${pic(v).replace(/alt="[^"]*"/, 'alt=""')}</div><div class="grow"><div class="name">${esc(v.name)}</div><div class="sub">${esc(v.suburb || '')}${$}</div>${r && r.dish ? `<div class="sub">Order this: <em>${esc(r.dish)}</em></div>` : ''}${line(v)}</div>${r && r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
   const top = new Map(firsts.map((v) => [v.id, v]));
-  const gcard = (o) => { const v = top.get(Number(o.venue_ids[0])), s = stillOf(o); return `<a class="gcard" href="/g/${o.id}${sp ? `?from=${encodeURIComponent(sp.username)}` : ''}"><span class="th"${v ? ` ${ground(v)}` : ''}>${s ? `<img src="${s}" alt="" loading="lazy">` : v ? pic(v).replace(/alt="[^"]*"/, 'alt=""') : ''}</span><span class="tx"><span>${o.kind === 'consensus' ? `By ${some(o.sources.length, 'foodie')}` : esc(o.kicker || 'Made by reccos')}</span><b>${esc(o.title)}</b><span>${some(o.venue_ids.length, 'place')}</span></span></a>`; };
+  const gcard = (o) => { const v = top.get(Number(o.venue_ids[0])), s = stillOf(o); return `<a class="gcard" href="/g/${o.id}${sp ? `?from=${encodeURIComponent(sp.username)}` : ''}"><span class="th"${v ? ` ${ground(v)}` : ''}>${s ? `<img src="${esc(s)}" alt="" loading="lazy">` : v ? pic(v).replace(/alt="[^"]*"/, 'alt=""') : ''}</span><span class="tx"><span>${o.kind === 'consensus' ? `By ${some(o.sources.length, 'foodie')}` : esc(o.kicker || 'Made by reccos')}</span><b>${esc(o.title)}</b><span>${some(o.venue_ids.length, 'place')}</span></span></a>`; };
   const next = [...others].sort((a, b) => (b.kind === 'consensus') - (a.kind === 'consensus'));
   const more = next.length ? `<section class="gmore"><h2>${all ? 'Made from their Guides' : 'More Guides'}</h2><div class="grail">${next.map(gcard).join('')}</div></section>` : '';
   const sw = `<div class="sw lm" role="radiogroup" aria-label="List or map">${['list', 'map'].map((m) => `<button role="radio" aria-checked="${m === 'list'}" tabindex="${m === 'list' ? 0 : -1}" data-m="${m}">${icon(m, 16, 'currentColor')}${m === 'list' ? 'List' : 'Map'}</button>`).join('')}</div>`;
@@ -1435,15 +1444,18 @@ async function guidePage(app, gid) {
     <div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px" class="end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div>${getApp}</div></div>`);
   const none = { scored: false }, shown = places.map((v) => ({ venue: v, ...(recOf.get(v.id) || none) }));
   const thumb = thumbs(app);
-  mapBook(app, { first: owner || 'reccos', now: () => [shown, 'been', 'mixed'], thumb, from: () => app.querySelector('.ctl').getBoundingClientRect().top + 12, find: (x) => ({ v: places.find((v) => v.id === x), r: recOf.get(x) || none }) });
+  mapBook(app, { first: owner || 'reccos', now: () => [shown, 'been', 'mixed'], thumb, from: () => app.querySelector('.gsave').getBoundingClientRect().bottom + 12, // the switch's own seat, not where it's stuck
+    find: (x) => ({ v: places.find((v) => v.id === x), r: recOf.get(x) || none }) });
   app.querySelector('.save').addEventListener('click', () => openSheet(document.getElementById('get')));
   // The two ways in: to this Guide in the app, or through the invite of whoever sent it (or whose it is).
   const by1 = sp ? sp.username : p ? p.username : null;
-  document.getElementById('getline').textContent = `${sp ? `${nameOf(sp)} sent you a Guide. ` : ''}Open it in the app to save its ${some(n, 'place')} to your Want to try.`;
+  document.getElementById('getline').textContent = `${sp ? `${nameOf(sp)} sent you a Guide. Open it` : 'Open this Guide'} in the app to save its ${some(n, 'place')} to your Want to try.`;
+  if (!sp) document.querySelector('#openline .note').hidden = true; // "We’ll know who sent you", when nobody did
   document.getElementById('openapp').href = `reccos://guide/${g.id}${sp ? `?sharer=${encodeURIComponent(sp.username)}` : ''}`;
   document.getElementById('openline').style.display = '';
   document.getElementById('joinlink').href = by1 ? `/join/?from=${encodeURIComponent(by1)}${sp && p && p.username !== sp.username ? `&u=${encodeURIComponent(p.username)}` : ''}` : GET_APP;
   topBar(app, '');
+  lean(app.querySelector('.grail'));
   signOff(app.querySelector('.closing .marks'));
 }
 const GET_APP = 'https://testflight.apple.com/join/uKRSKRaE';
