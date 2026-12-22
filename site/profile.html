@@ -221,7 +221,7 @@
   #place.page .pp { height: 180px; }
   #place.page .ctas { display: flex; gap: 10px; margin-top: 16px; }
   #place.page .ctas .act { flex: 1; min-width: 0; padding: 0 10px; white-space: nowrap; }
-  @media (max-width: 360px) { #place.page .ctas .act { padding: 0 4px; font-size: 14px; } } /* both labels whole on the smallest phones */
+  @media (max-width: 360px) { #place.page .ctas { gap: 8px; } #place.page .ctas .act { flex: auto; width: auto; padding: 0 4px; font-size: 14px; } } /* both labels whole on the smallest phones, with even room at their ends */
   #place.page .ctan { margin: 8px 0 2px; font-size: 13px; line-height: 18px; }
   #place.page { max-width: 440px; margin: 16px auto 0; background: var(--n900); border-radius: 28px; overflow: hidden; }
   #place.page .ask { font-weight: 600; font-size: 15px; margin: 22px 0 8px; }
@@ -235,8 +235,8 @@
   #place .whos .av { width: 36px; height: 36px; border-radius: 11px; font-size: 15px; }
   #place .whos .grow { flex: 1; min-width: 0; }
   #place .whos .handle { font-size: 15px; }
-  #place .whos .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #place .whos .sub.rg { padding: 2px 0; margin: -2px 0; } #place .whos .mat { margin: -2px 6px -2px 0; } /* room for the coaster, which this line would clip */
+  #place .whos .sub { margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* clear of the handle's @ and tails, coaster or not */
+  #place .whos .sub.rg { padding: 2px 0; margin: 1px 0 -2px; } #place .whos .mat { margin: -2px 6px -2px 0; } /* room for the coaster, which this line would clip */
   #place .whos .num { display: flex; align-items: center; gap: 6px; font-size: 17px; }
   #place .whos .note { margin: 6px 0 0; font-size: 13px; }
   @media (max-width: 640px) {
