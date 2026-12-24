@@ -42,6 +42,8 @@
   .soc { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
   .soc a { position: relative; display: inline-flex; align-items: center; gap: 8px; min-width: 0; text-decoration: none; }
   .soc a::before { content: ""; position: absolute; inset: -13px -6px; }
+  .soc a:first-child:not(:last-child)::before { bottom: -3px; } /* so neither covers the other when they stack */
+  .soc a + a::before { top: -3px; }
   .soc a span { overflow: hidden; text-overflow: ellipsis; }
   .soc svg { flex: none; }
   .site-links { margin-top: 28px; }
