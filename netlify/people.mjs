@@ -10,10 +10,15 @@ export async function q(path) {
 }
 // Everything in one trip, count and four included: a chat app waits only a moment.
 export const WHO = 'id,username,display_name,is_creator,claimed_at,avatar_path,tint,reccos!reccos_user_id_fkey(count),creator_pins!creator_pins_user_id_fkey(venue_id,position)';
-export async function person(name) {
-  const [p] = await q(`profiles?select=${WHO}&username=eq.${encodeURIComponent(name)}`);
-  return p || null;
+// A name nobody has may be one someone changed in the last 30 days: it's still theirs (username_now, 24 Dec).
+async function byName(select, name, more = '') {
+  const at = async (n) => (await q(`profiles?select=${select}&username=eq.${encodeURIComponent(n)}${more}`))[0] || null;
+  const p = await at(name);
+  if (p) return p;
+  const now = await q(`rpc/username_now?p_username=${encodeURIComponent(name)}`).catch(() => null);
+  return now ? at(now) : null;
 }
+export const person = (name) => byName(WHO, name);
 // A creator's four shows once the page is theirs, as on the page.
 export const pinsOf = (p) => (p.is_creator && !p.claimed_at ? [] : [...(p.creator_pins || [])].sort((a, b) => a.position - b.position).slice(0, 4));
 // As their page names them: a person's first name; a creator's one-word name, or their handle.
@@ -25,9 +30,9 @@ export function firstName(p) {
 const RX = { loved: 'Loved', fine: 'Alright', disliked: 'Not for me' };
 export const KINDS = { restaurants: 'Restaurant', cafes: 'Café', bars: 'Bar', pubs: 'Pub' };
 export async function place(id, from) {
-  const [[v], [s]] = await Promise.all([
+  const [[v], s] = await Promise.all([
     q(`venues?select=id,name,category,suburb,cuisine,price_tier,splurge,price_known,venue_photos(storage_path,sort,credit,credit_required)&id=eq.${id}`),
-    from ? q(`profiles?select=id,username,display_name,is_creator,claimed_at,reccos!reccos_user_id_fkey(score,scored,reaction)&username=eq.${encodeURIComponent(from)}&reccos.venue_id=eq.${id}`).catch(() => []) : [],
+    from ? byName('id,username,display_name,is_creator,claimed_at,reccos!reccos_user_id_fkey(score,scored,reaction)', from, `&reccos.venue_id=eq.${id}`).catch(() => null) : null,
   ]);
   if (!v) return null;
   const r = s?.reccos?.[0], photo = [...(v.venue_photos || [])].sort((a, b) => a.sort - b.sort)[0] || null;
