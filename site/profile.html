@@ -39,6 +39,11 @@
   .handle { font-weight: 500; font-size: 17px; display: flex; align-items: center; gap: 6px; }
   .meta { color: var(--muted); font-size: 13px; line-height: 18px; margin-top: 2px; }
   .meta a { color: var(--muted); }
+  .soc { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
+  .soc a { position: relative; display: inline-flex; align-items: center; gap: 8px; min-width: 0; text-decoration: none; }
+  .soc a::before { content: ""; position: absolute; inset: -13px -6px; }
+  .soc a span { overflow: hidden; text-overflow: ellipsis; }
+  .soc svg { flex: none; }
   .site-links { margin-top: 28px; }
   .site-links a { color: var(--muted); text-underline-offset: 3px; }
   .ones { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 28px; }
@@ -551,6 +556,9 @@ const WM_R = 'M947.62 149.3C947.59 142.32 947.05 135.35 946 128.45C940.77 94.07 
 const wmEye = (cx, id) => `<clipPath id="${id}"><ellipse cx="${cx}" cy="150" rx="111" ry="153"/></clipPath><ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#${id})"><rect class="op" fill="#0B0C1E" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/><rect class="sh" fill="#0B0C1E" x="${cx - 34}" y="143" width="344" height="22" rx="11" transform="translate(${cx} 154) skewX(-10) translate(${-cx} -154)"/></g>`;
 const wordmark = () => { const u = 'wm' + (++uid); return `<svg class="wm" viewBox="0 -2 1116.65 304" role="img" aria-label="reccos"><path class="wl" fill="#ECEBFF" fill-rule="evenodd" d="${WM_L}"/><path class="wr" fill="#ECEBFF" fill-rule="evenodd" d="${WM_R}"/><g class="we">${wmEye(428.6, u + 'a')}${wmEye(653.6, u + 'b')}</g></svg>`; };
 async function q(path) { const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) throw new Error(await r.text()); return r.json(); }
+// Someone who changed their username keeps the old one for 30 days, and its links go on to the new one (24 Dec, username_now).
+async function nowOf(name) { try { const n = await q(`rpc/username_now?p_username=${encodeURIComponent(name)}`); return n && n !== name ? n : null; } catch (e) { return null; } }
+async function byName(select, name) { const at = (n) => q(`profiles?select=${select}&username=eq.${encodeURIComponent(n)}`); const x = await at(name); if (x.length) return x; const n = await nowOf(name); return n ? at(n) : x; }
 const photoOf = (v) => { const p = (v.venue_photos || []).sort((a, b) => a.sort - b.sort)[0]; return p ? `${SUPABASE_URL}/storage/v1/object/public/venue-photos/${p.storage_path}` : null; };
 const pic = (v, cls) => { const url = photoOf(v); const c = CATS.find((x) => x[0] === v.category); return url ? `<img src="${url}" alt="${esc(v.name)}" loading="lazy" data-cat="${v.category}">` : `<div class="big">${mark(v.category, c[3], 120)}</div>`; };
 // The kind of place's ground, behind its photo while it loads and behind the mark that stands in for one.
@@ -565,7 +573,6 @@ const ICONS = {
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6v.01M4.5 12v.01M4.5 18v.01" stroke-width="2.6"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  at: '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.3 3.5 5.1 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.1-3.5-8.5s1.2-6.2 3.5-8.5z"/>',
   phone: '<path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a11.5 11.5 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
   cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',
@@ -573,6 +580,13 @@ const ICONS = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 const icon = (n, size, color, cls = '') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${n === 'close' ? 2.2 : 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+// Instagram's and TikTok's own logomarks, never redrawn (Simon has permission to use both, 24 Dec 2026; the app's
+// components/SocialIcons). TikTok's is only ever white here; Instagram's can be any one colour.
+const SOCIAL = {
+  ig: ['0 0 24 24', 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077'],
+  tt: ['15.2668 12.0306 17.7813 17.7813', 'M25.5172 25.0575C25.4647 26.4295 24.3093 27.5306 22.8929 27.5306C22.5691 27.5306 22.2591 27.4729 21.9727 27.3675C22.2591 27.4729 22.5692 27.5306 22.893 27.5306C24.3094 27.5306 25.4648 26.4295 25.5174 25.0576L25.5224 12.8063H27.8124C28.0331 13.971 28.7405 14.9704 29.7205 15.5948C29.7208 15.5952 29.7212 15.5956 29.7215 15.596C30.4037 16.0305 31.2171 16.284 32.0903 16.284V16.9645C32.0903 16.9645 32.0903 16.9645 32.0904 16.9646V19.3405C30.4684 19.3405 28.9654 18.8334 27.7386 17.9728V24.1852C27.7386 27.2878 25.1559 29.8119 21.9812 29.8119C20.7545 29.8119 19.6169 29.4338 18.6818 28.7921C18.6813 28.7916 18.6808 28.791 18.6802 28.7905C17.1964 27.7717 16.224 26.0876 16.224 24.1846C16.224 21.0821 18.8067 18.5579 21.9814 18.5579C22.2448 18.5579 22.503 18.5791 22.7572 18.6128V19.337C19.861 19.4031 17.4865 21.5682 17.1713 24.3333C17.4868 21.5685 19.8611 19.4037 22.7571 19.3376V21.7342C22.5115 21.6591 22.2519 21.6154 21.9812 21.6154C20.5314 21.6154 19.3519 22.7683 19.3519 24.1852C19.3519 25.1719 19.9247 26.0292 20.7616 26.4596C20.7616 26.4597 20.7616 26.4597 20.7616 26.4597C21.1265 26.6474 21.541 26.7549 21.9811 26.7549C23.3975 26.7549 24.5529 25.6538 24.6055 24.2819L24.6105 12.0305H27.7385C27.7385 12.2955 27.7646 12.5545 27.8123 12.8063H25.5223L25.5172 25.0575Z'],
+};
+const social = (n, size, color = '#FFFFFF') => `<svg width="${size}" height="${size}" viewBox="${SOCIAL[n][0]}" fill="${color}"${n === 'tt' ? ` stroke="${color}" stroke-width=".08"` : ''} aria-hidden="true"><path d="${SOCIAL[n][1]}"/></svg>`;
 // The street people find a place by (the app's streetOf, src/lib/sites.ts): no shop, unit or level.
 const UNIT = /^(?:shop|level|lvl|suite|unit|kiosk|stall|tenancy|basement|ground floor|ground|upstairs|rear(?: of)?|cnr|l|g|b|t)\b\.?\s*/i;
 const dashes = (s) => s.replace(/(\d[A-Za-z]?)\s*-\s*(?=\d)/g, '$1–');
@@ -692,7 +706,7 @@ function placeHtml(v, r, first, page) {
   const web = v.website && v.website !== book ? v.website : null;
   const links = [
     book ? `<a class="lk" href="${esc(full(book))}" target="_blank" rel="noopener" aria-label="Book a table at ${esc(v.name)}">${icon('cal', 17, 'var(--muted)')}Book</a>` : '',
-    v.instagram ? `<a class="lk" href="https://www.instagram.com/${esc(v.instagram)}/" target="_blank" rel="noopener" aria-label="Instagram, @${esc(v.instagram)}">${icon('at', 17, 'var(--muted)')}Instagram</a>` : '',
+    v.instagram ? `<a class="lk" href="https://www.instagram.com/${esc(v.instagram)}/" target="_blank" rel="noopener" aria-label="Instagram, @${esc(v.instagram)}">${social('ig', 17, 'var(--muted)')}Instagram</a>` : '',
     web ? `<a class="lk" href="${esc(full(web))}" target="_blank" rel="noopener" aria-label="${esc(v.name)}’s website">${icon('globe', 17, 'var(--muted)')}Website</a>` : '',
     v.phone ? `<a class="lk" href="tel:${esc(v.phone)}" aria-label="Call ${esc(v.name)}, ${esc(fmtPhone(v.phone))}">${icon('phone', 17, 'var(--muted)')}Call</a>` : '',
   ].join('');
@@ -1129,6 +1143,10 @@ async function main() {
   const name = username();
   if (!name) { app.innerHTML = `<div class="center"><div><div class="lockup" style="justify-content:center">${wordmark()}</div><p class="note">Recco where you eat and drink in Melbourne, then share one link.</p><p class="note site-links"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a> · <a href="/support/">Help</a></p></div></div>`; return; }
   const [p] = await q(`profiles?select=id,username,display_name,instagram,tiktok,tint,avatar_path,is_creator,claimed_at,creator_focus&username=eq.${encodeURIComponent(name.toLowerCase())}`);
+  if (!p) {
+    const now = await nowOf(name.toLowerCase()), from = new URLSearchParams(location.search).get('from');
+    if (now) { location.replace(`/${encodeURIComponent(now)}${from ? `?from=${encodeURIComponent(from)}` : ''}${location.hash}`); return; }
+  }
   if (!p) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find @${esc(name)}</h2><p class="note">The username may have changed.</p></div></div>`; return; }
   const V = 'venue:venues(id,name,category,suburb,price_tier,splurge,price_known,cuisine,address,address_note,postcode,locality,hours,phone,instagram,website,booking_url,lat,lng,google_place_id,status,status_label,venue_photos(storage_path,sort,credit,credit_required),venue_locations(count))';
   const [reccos, wants] = await Promise.all([
@@ -1177,8 +1195,8 @@ async function main() {
   if (/^[a-z0-9._]{2,30}$/.test(sharer) && sharer !== p.username) {
     document.getElementById('openapp').href = `reccos://u/${encodeURIComponent(p.username)}?from=${encodeURIComponent(sharer)}`;
     document.getElementById('joinlink').href = `/join/?from=${encodeURIComponent(sharer)}&u=${encodeURIComponent(p.username)}`;
-    q(`profiles?select=display_name,username&username=eq.${encodeURIComponent(sharer)}`).then(([s]) => {
-      if (!s) return;
+    byName('display_name,username', sharer).then(([s]) => {
+      if (!s || s.username === p.username) return;
       const sw = (s.display_name || '').trim().split(/\s+/).filter(Boolean)[0] || s.username;
       document.getElementById('getline').textContent = `${sw} sent you ${first}’s reccos.`;
     }).catch(() => {});
@@ -1196,7 +1214,7 @@ async function main() {
     <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></header>
     <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}</div>
     <div><div class="handle">@${esc(p.username)} ${p.claimed_at ? mark('verified', 'var(--verified)', 15) : ''}</div>
-    <div class="meta">${reccos.length} ${reccos.length === 1 ? 'recco' : 'reccos'}${p.creator_focus ? ' · ' + esc(p.creator_focus) : ''}${p.instagram ? ` · <a href="https://www.instagram.com/${esc(p.instagram)}/">IG @${esc(p.instagram)}</a>` : ''}${p.tiktok ? ` · <a href="https://www.tiktok.com/@${esc(p.tiktok)}">TikTok @${esc(p.tiktok)}</a>` : ''}</div></div>${had3 ? `<button class="has" aria-label="${some3}. Open the diary">${top3}<span>${some3}</span>${icon('right', 15, 'var(--faint)')}</button>` : ''}</div>
+    <div class="meta">${reccos.length} ${reccos.length === 1 ? 'recco' : 'reccos'}${p.creator_focus ? ' · ' + esc(p.creator_focus) : ''}</div>${p.instagram || p.tiktok ? `<div class="meta soc">${p.instagram ? `<a href="https://www.instagram.com/${esc(p.instagram)}/" aria-label="Instagram, @${esc(p.instagram)}">${social('ig', 16)}<span>@${esc(p.instagram)}</span></a>` : ''}${p.tiktok ? `<a href="https://www.tiktok.com/@${esc(p.tiktok)}" aria-label="TikTok, @${esc(p.tiktok)}">${social('tt', 16)}<span>@${esc(p.tiktok)}</span></a>` : ''}</div>` : ''}</div>${had3 ? `<button class="has" aria-label="${some3}. Open the diary">${top3}<span>${some3}</span>${icon('right', 15, 'var(--faint)')}</button>` : ''}</div>
     ${p.is_creator && !p.claimed_at ? `<p class="made">Put together by reccos from ${esc(word)}’s TikToks. <button type="button" onclick="openSheet(document.getElementById('isyou'))">Is this you?</button></p>` : ''}`;
   // What they had there: their own photo of it, else the place's, else a still of their video, else the kind of place.
   const dishPic = (v) => { const c = CATS.find((x) => x[0] === v.category), k = clip.get(v.id); const url = had.get(v.id) || photoOf(v) || (k && k.at ? `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}` : null);
@@ -1372,7 +1390,7 @@ async function placePage(app, pid) {
   if (!v) { app.innerHTML = `<div class="center"><div><h2 style="justify-content:center">Can’t find that place</h2><p class="note">It may have closed or moved on reccos.</p></div></div>`; return; }
   const [rows, sp, regs] = await Promise.all([
     q(`reccos?select=user_id,score,scored,reaction,dish,profile:profiles(id,username,display_name,is_creator,claimed_at,avatar_path,tint,onboarded_at)&venue_id=eq.${v.id}&order=score.desc&limit=100`),
-    okSharer ? q(`profiles?select=id,username,display_name&username=eq.${encodeURIComponent(okSharer)}`).then((x) => x[0] || null).catch(() => null) : Promise.resolve(null),
+    okSharer ? byName('id,username,display_name', okSharer).then((x) => x[0] || null).catch(() => null) : Promise.resolve(null),
     q(`regulars?select=user_id&venue_id=eq.${v.id}`).catch(() => []), // who keeps going back
   ]);
   const usual = new Set(regs.map((x) => x.user_id)); rows.forEach((r) => { r.regular = !!r.profile && !r.profile.is_creator && usual.has(r.user_id); });
@@ -1423,7 +1441,7 @@ async function guidePage(app, gid) {
     all ? [] : q(`reccos?select=venue_id,reaction,score,scored,dish&user_id=eq.${g.user_id}&venue_id=${IN}`),
     // Backed by: the foodies who've been to each. It's an extra; the page shows without it.
     q(`reccos?select=venue_id,created_at,profile:profiles!inner(${WHO})&venue_id=${IN}&reaction=neq.disliked&profiles.is_creator=is.true&order=created_at.desc&limit=1000`).catch(() => null),
-    okFrom ? q(`profiles?select=username,display_name&username=eq.${encodeURIComponent(okFrom)}`).catch(() => []) : [],
+    okFrom ? byName('username,display_name', okFrom).catch(() => []) : [],
     // Where to next: the Guide several foodies' ones on this went into, and more of theirs; or the ones this was made from.
     q(`guide_cards?select=${G}&removed_at=is.null&id=neq.${g.id}&${all ? `id=in.(${(g.sources || []).join(',') || 0})` : `or=(user_id.eq.${g.user_id},and(kind.eq.consensus,theme.eq."${encodeURIComponent(g.theme || '-')}"))`}&order=position,id&limit=40`).catch(() => []),
   ]);

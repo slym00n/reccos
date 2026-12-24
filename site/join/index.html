@@ -250,7 +250,10 @@ function render(p, picked) {
 
 async function load() {
   if (!/^[a-z0-9._]{2,30}$/.test(from)) return;
-  const [p] = await q(`profiles?select=id,username,display_name,tint,avatar_path,is_creator&username=eq.${encodeURIComponent(from)}`);
+  const named = (n) => q(`profiles?select=id,username,display_name,tint,avatar_path,is_creator&username=eq.${encodeURIComponent(n)}`);
+  let [p] = await named(from);
+  // An invite with a name they've changed since: it's still theirs for 30 days (username_now, 24 Dec).
+  if (!p) { const now = await q(`rpc/username_now?p_username=${encodeURIComponent(from)}`).catch(() => null); if (now) [p] = await named(now); }
   if (!p) return;
   // A creator's places carry no score (Simon, 15 Dec 2026), so theirs are the newest, with their own photos of what they
   // had; a score shows only where they've given one themselves.
