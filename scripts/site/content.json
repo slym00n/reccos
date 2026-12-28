@@ -97,12 +97,10 @@
       187
     ]
   },
-  "hero_dishes": [
-    ["kimmyyliew", 393],
-    ["mancvsfood", 2072],
-    ["moodyfoodiemelb", 1858],
-    ["jessinmelb", 2390],
-    ["gwensies", 395],
-    ["thegourmetguide", 676]
+  "hero_skip": [
+    ["eatwithkevin", 44],
+    ["ezzatexplores", 1817],
+    ["food.and.grace", 2069],
+    ["rahangsixpack", 2301]
   ]
 }

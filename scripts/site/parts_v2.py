@@ -760,17 +760,61 @@ CROWD = '<span class="cp cp0"><svg viewBox="-235 -165 470 330" aria-hidden="true
 
 
 # ---------- hero, on phones: what the foodies had ----------
+NEWEST, NAME = 8, 13   # how many of a creator's newest dishes to look through; the longest name a print can carry
+
+
+def appetising(im):
+    """How good a dish photo looks at a glance, or None for one that shouldn't open the page: too dark or washed out,
+    dull, or with a TikTok caption over it (near-white lettering hard against near-black). Tuned on 170 of them, 28 Dec."""
+    from PIL import Image, ImageChops, ImageFilter, ImageStat
+    r, g, b = im.split()
+    grey = im.convert('L')
+    white = ImageChops.darker(ImageChops.darker(r, g), b).point(lambda v: 255 if v >= 232 else 0)
+    dark = grey.filter(ImageFilter.MinFilter(5)).point(lambda v: 255 if v < 95 else 0)
+    caption = ImageStat.Stat(ImageChops.darker(white, dark)).mean[0] / 255 * 1000
+    light, colour = ImageStat.Stat(grey).mean[0], ImageStat.Stat(im.convert('HSV').split()[1]).mean[0]
+    return colour if caption <= 1 and 88 <= light <= 170 and colour >= 100 else None
+
+
+def hero_pool():
+    """One dish a creator: the best-looking photo among their newest, at an open place. Rebuilt with the page, so it
+    moves on as they post; the page deals three of them each visit (site.js deal())."""
+    import io, urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        return []
+    D = B.D
+    skip = {tuple(x) for x in B.CONTENT.get('hero_skip', [])}  # creator and venue: a photo that shouldn't open the page
+
+    def best(item):
+        h, c = item
+        ph = B.live.dish_photos(c['id'])
+        new = sorted((t for ts in c['been'].values() for t in ts), key=lambda t: t['at'], reverse=True)
+        top = None
+        for t in [t for t in new if t['venue'] in ph and t['venue'] in D['venues'] and (h, t['venue']) not in skip][:NEWEST]:
+            v = D['venues'][t['venue']]
+            if v.get('status') != 'open' or len(v['name']) > NAME: continue
+            try:
+                with urllib.request.urlopen(ph[v['id']], timeout=30) as r:
+                    im = ImageOps.fit(ImageOps.exif_transpose(Image.open(io.BytesIO(r.read()))).convert('RGB'), (264, 348))
+            except Exception:
+                continue
+            n = appetising(im)
+            if n is not None and (top is None or n > top[0]): top = (n, h, v, ph[v['id']])
+        return top
+    with ThreadPoolExecutor(6) as ex:
+        found = [t for t in ex.map(best, sorted(D['creators'].items())) if t]
+    return [{'id': v['id'], 'n': v['name'], 'h': h, 'k': B.live.kind(v) or v['category'], 'p': B.thumb(u, 264, 348), 'f': B.avatar(h)}
+            for _, h, v, u in found if B.avatar(h)]
+
+
 def hero_dishes():
-    """On a phone the first screen opens on food: a few dishes from the foodies' own videos (picked in content.json's
-    hero_dishes), each with its place, opening that place's page. Wider, the group chat keeps its spot. Fewer than three
-    with a photo: nothing, and the chat stays on phones too."""
-    D, out = B.D, []
-    for h, vid in B.CONTENT.get('hero_dishes', []):
-        c, v = D['creators'].get(h), D['venues'].get(vid)
-        ph = B.live.dish_photos(c['id']).get(vid) if c and v else None
-        if ph: out.append((h, v, B.thumb(ph, 264, 348)))
-    if len(out) < 3: return ''
-    return '<div class="hdish">%s</div>' % ''.join(
-        '<a href="/p/%s" style="--i:%d" aria-label="%s, reviewed by @%s"><img class="d" src="%s" alt="" decoding="async">'
-        '<span class="hdp">%s<span>%s</span></span></a>' % (v['id'], i, E(v['name']), h, ph, face(h), E(v['name']))
-        for i, (h, v, ph) in enumerate(out))
+    """On a phone the first screen opens on food: three prints dealt from the pool where the group chat would be, each with
+    its place and opening that place's page. Too small a pool, or no JavaScript: the chat stays."""
+    import json
+    G['pool'] = pool = hero_pool()
+    if len(pool) < 9: return ''
+    return '<div class="hdish"></div><script type="application/json" class="hpool">%s</script>' % (
+        json.dumps(pool, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))
