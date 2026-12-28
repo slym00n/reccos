@@ -1,9 +1,9 @@
 // The cards, alive. Adapted from React Bits (credit and licence in fx.js): TiltedCard, SpotlightCard and BounceCards, in
 // plain JS and set to the app's own numbers where it has them. Everything moves by transform only, and rests when off screen.
-// Reduce Motion: all at rest. /?cards=off shows the page without them (PREVIEW ONLY).
+// Reduce Motion: all at rest.
 Object.assign(Component.prototype, {
   cardsFx() {
-    if (/[?&]cards=off\b/.test(location.search) || this.rm) return;
+    if (this.rm) return;
     this.root.classList.add('cfx');
     this.tilt();
     this.deal();
