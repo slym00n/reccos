@@ -162,6 +162,13 @@ def help_doc():
         ('report', 'Reporting someone, or wrong details', [
             'On someone’s reccos, tap More, then Report. On a place, tap Something wrong? to report wrong hours or prices. Or email us at %s.' % mail(),
             'The %s say what isn’t allowed, and what happens after a report.' % lk('../guidelines/', 'Community Guidelines')]),
+        ('how', 'How reccos works', [
+            '<b>Scores.</b> Every recco starts as Loved it, It was alright or Not for me, and a few quick head\u2011to\u2011heads place it among the others in your list. That gives it a score out of 10: 8 and up is Loved, 5 to 7.9 is Alright, and under 5 is Not for me. A place’s Locals score is the average of people’s scores, once three of them have scored it.',
+            '<b>The foodies’ reviews.</b> They come from their own TikToks, usually within a couple of days of posting. We show where they’ve been, what they had and the video. We don’t score their places for them.',
+            '<b>Guides.</b> Lists worth saving, from a foodie’s own video: best sandwiches, date night spots, what to eat at South Melbourne Market. Melbourne’s Guides put the foodies’ own together, and Pick one for me lands on one that’s open now.',
+            '<b>Food fight.</b> For when you’re out together and can’t decide. Play on one phone, or with up to 10 of you each on your own. Picks stay hidden, and reccos settles it.',
+            '<b>Who can see your reccos.</b> They sit on your profile, so anyone with your link can open your list, and people can follow you in the app.',
+        ]),
         ('privacy', 'Your privacy', [
             'Who can see what is in %s, and how to see or correct the information we hold about you is in %s. To ask, email us at %s.'
             % (lk('../privacy/#lg-7', 'What’s public'), lk('../privacy/#lg-11', 'Your choices and rights'), mail())]),
