@@ -1488,30 +1488,32 @@ svg.mk{display:block;flex:none;overflow:visible}
 .end .end-qr{margin-top:-8px;text-align:left}
 @container pg (min-width:820px) and (max-width:1000px){.askw .ask{grid-template-columns:auto minmax(0,1fr);gap:52px}}
 @container pg (max-width:819px){.askw .ask{grid-template-columns:minmax(0,1fr)}.askw .ask-t{order:0;justify-self:start}}
-/* On phones the hero opens on what the foodies had (content.json's hero_dishes), in the group chat's spot and height, so
+/* On phones the hero opens on what the foodies had (a different three each visit), in the group chat's spot and height, so
    Get the app stays where it was. Three prints dealt in, as the app deals its photos. */
 .hdish{display:none}
 @container pg (max-width:700px){
   .askw{padding-top:88px}
   .hero.dished{padding-top:12px}.hero.dished .chat{display:none}
-  .hdish{display:flex;justify-content:center;align-self:stretch;height:152px;margin:0 0 24px}
-  .hdish a{position:relative;flex:none;width:118px;height:150px;border-radius:16px;transition:transform 320ms var(--bounce)}
-  .hdish a:nth-child(1){rotate:-5deg;translate:4px 3px}
+  .dished .hdish{--pw:min(132px,calc((100cqi - 34px)/3));display:flex;justify-content:center;align-self:stretch;height:152px;margin:0 0 24px}
+  .hdish a{position:relative;flex:none;width:var(--pw);height:150px;border-radius:18px;transition:transform 320ms var(--bounce)}
+  .rc .hdish a:focus-visible{border-radius:18px;z-index:2}
+  .hdish a:nth-child(1){rotate:-5deg;translate:2px 3px}
   .hdish a:nth-child(2){z-index:1;translate:0 -2px;rotate:1.5deg}
-  .hdish a:nth-child(3){rotate:5.5deg;translate:-4px 4px}
-  .hdish a:nth-child(n+4){display:none}
-  .hdish a:active{transform:scale(.96);transition-duration:110ms}
-  .hdish .d{display:block;width:100%;height:100%;border-radius:16px;object-fit:cover;background:var(--n800);box-shadow:0 10px 24px rgba(0,0,0,.45)}
-  .hdish .hdp{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);display:flex;align-items:center;gap:4px;height:24px;padding:0 7px 0 3px;border-radius:9px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);font-size:11px;line-height:14px;font-weight:600;color:var(--ink)}
+  .hdish a:nth-child(3){rotate:5.5deg;translate:-2px 4px}
+  .hdish a:active{transform:scale(.96);transition:transform 220ms var(--snap)}
+  .hdish .d{display:block;width:100%;height:100%;border-radius:18px;object-fit:cover;background:var(--n800);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  /* the glass chip at Frost's 72%, so its words hold 4.5:1 over a white plate */
+  .hdish .hdp{position:absolute;left:5px;bottom:5px;max-width:calc(100% - 10px);display:flex;align-items:center;gap:4px;height:24px;padding:0 7px 0 3px;border-radius:10px;background:rgba(24,26,56,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);font-size:11px;line-height:14px;font-weight:500;color:var(--ink)}
+  /* the outer two's chips keep to the outside, clear of the middle print's edge */
+  .hdish a:not(:nth-child(2)) .hdp{max-width:calc(100% - 16px)}.hdish a:nth-child(3) .hdp{left:auto;right:5px}
   .hdish .hdp>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .hdish .hdp img{width:18px;height:18px;border-radius:6px;object-fit:cover;flex:none}
-  .js .hdish a:not(.on){opacity:0;transform:translateY(34px) rotate(8deg) scale(.92)}
-  .js .hdish a.on{transition:transform 560ms var(--bounce),opacity 200ms linear}
-  .js .hdish a.on:active{transform:scale(.96);transition-duration:110ms}
-  /* PREVIEW ONLY: ?hero=b, one row to swipe */
-  .rowed .hdish{justify-content:flex-start;gap:10px;align-self:auto;width:calc(100% + 40px);margin-left:-20px;padding:0 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none}
-  .rowed .hdish::-webkit-scrollbar{display:none}
-  .rowed .hdish a:nth-child(n){display:block;rotate:none;translate:none;scroll-snap-align:start}
-  .rowed .hdish .d{box-shadow:none}
+  .hdish .hdp img{width:18px;height:18px;border-radius:5px;object-fit:cover;flex:none}
+  /* dealt: up from below and tipped, a touch past, then still. Moved and tilted, never scaled (Motion, Deal a hand). */
+  .js .hdish a:not(.on){opacity:0}
+  .js .hdish a.on{animation:hdeal 540ms var(--bounce) backwards}
 }
-@container pg (max-width:350px){.hdish a{width:104px;height:138px}}
+@keyframes hdeal{from{opacity:0;transform:translateY(34px) rotate(8deg)}40%{opacity:1}}
+/* past a phone's width they keep to the words' left edge */
+@container pg (min-width:480px) and (max-width:700px){.dished .hdish{justify-content:flex-start;padding-left:3px}}
+/* the smallest phones: the name whole, so without the face */
+@container pg (max-width:350px){.dished .hdish{height:142px}.hdish a{height:140px}.hdish .hdp{padding:0 7px}.hdish .hdp img{display:none}}

@@ -24,13 +24,13 @@ Everything people can open is in `site/`:
 `site/index.html` is built by `scripts/site/build.py` from reccos' public data, the same reads the profile page makes:
 
 - the hero's counts (foodies, reviews, places) and its creator profile;
-- on phones, the hero's three dishes (`hero_dishes`: creator and venue);
+- on phones, the pool the hero deals three dishes from each visit: the best-looking photo among each creator's newest (`hero_pool()` in `parts_v2.py`);
 - the creator cards (photo, followers, reviews, top 3) and the creators strip;
 - Guides, Just opened (by the app's rules in `src/lib/openings.ts`), On this week's Heading to cards, and the Ask demo's place and foodies.
 
 Who and what is featured is chosen in `scripts/site/content.json`; everything else is live. The page's phone screens are scripted stories drawn to match the app.
 
-**Effects:** `scripts/site/fx.js` and `fx.css` hold three effects adapted from React Bits (the headline's last words, the hero's counts, the closing ticket that tears), in plain JS. The site has no React, so its components can't be installed as they are. Its licence (MIT + Commons Clause) allows use as part of a site, not resale as components.
+**Effects:** `scripts/site/fx.js` and `fx.css` hold three effects adapted from React Bits (the headline's last words, the hero's counts, the closing ticket that tears), in plain JS. The site has no React, so its components can't be installed as they are. Its licence (MIT + Commons Clause) allows use as part of a site, not resale as components. `fxcards.js` and `fxcards.css` hold the cards' (tilt, deal, fan and lean), at the app's own numbers where it has them (LeanRail, Swing, ConsensusDeck).
 
 **Build locally:** `python3 scripts/site/build.py` (Python 3.9+, standard library only), then open the page through a local server (`cd site && python3 -m http.server`).
 
