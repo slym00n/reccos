@@ -180,6 +180,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .ctab .mw{position:relative;width:30px;height:38px;display:flex;align-items:flex-end;justify-content:center}
 .ctab .mw svg{width:30px;height:30px}
 .ctab .bd{position:absolute;top:0;left:29px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:11px;line-height:18px;font-weight:700;color:var(--n950);text-align:center;font-variant-numeric:tabular-nums}
+.ctab:has([href="#lm-bars"]) .bd{left:33px}  /* clear of the coupe's rim, as in the app */
 .ctab .lb{font-size:13px;line-height:17px;font-weight:600;letter-spacing:-.1px}
 .ctab .ul{position:absolute;left:24%;right:24%;bottom:0;height:3px;border-radius:2px}
 /* a row waits as its photo's place and its line, so each video can be seen to land somewhere */
@@ -512,7 +513,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .link{width:270px;max-width:100%;border-radius:20px 20px 6px 20px;overflow:hidden;background:var(--n800);position:relative}
 .sharec{position:relative;height:178px;background:var(--herb);color:var(--n950);padding:16px 18px;overflow:hidden;isolation:isolate}
 .sharec::after{content:'';position:absolute;inset:0;background-image:url('@img:grain');background-size:200px;opacity:.5;mix-blend-mode:overlay;z-index:2;pointer-events:none}
-.sharec .wm2{position:absolute;right:-34px;top:-42px;width:150px;height:150px;color:rgba(11,12,30,.13);z-index:0;transform:rotate(-12deg)}
+.sharec .wm2{position:absolute;right:-44px;top:-24px;width:150px;height:150px;color:rgba(11,12,30,.13);z-index:0;transform:rotate(-12deg)}
 .sharec .hh{position:relative;font-size:30px;line-height:27px;font-weight:700;letter-spacing:-1.2px}
 .sharec .ss2{position:relative;margin-top:6px;font-size:11px;line-height:14px;font-weight:600;opacity:.78}
 .sharec ol{position:relative;margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
