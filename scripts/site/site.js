@@ -97,6 +97,7 @@ class Component extends DCLogic {
     this.header();
     this.blink();
     const d = this.launch();
+    if (this.fx) this.fx(d);  // fx.js: the headline's words, the counts and the ticket
     this.hero(d);
     this.sort(d + 1500);
     this.ask2();
@@ -199,7 +200,7 @@ class Component extends DCLogic {
       const t = phone && t0 >= 900 ? t0 - 560 : t0;
       const e = h.querySelector(s);
       if (!e) return;
-      const land = () => { e.classList.add('on'); if (s === '.get' && this.heroGet) this.heroGet(); };
+      const land = () => { e.classList.add('on'); if (s === '.get' && this.heroGet) this.heroGet(); if (s === '.facts' && this.heroFacts) this.heroFacts(); };
       if (this.rm) land(); else this.later(land, d + 180 + t);
     });
     if (this.rm) return;

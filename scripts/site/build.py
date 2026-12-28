@@ -21,7 +21,8 @@ def rd(name): return open(os.path.join(HERE, name), encoding='utf-8').read()
 LET = json.loads(rd('wm.json'))['letters']
 DEFS = rd('defs.svgfrag')
 CSS = rd('site.css')
-JS = rd('site.js')
+FX = rd('fx.css')  # the landing page's effects only (docs.py takes CSS for the four pages)
+JS = rd('site.js') + '\n' + rd('fx.js')
 QR = rd('qr.svg')
 CONTENT = json.loads(rd('content.json'))
 SUB = [p + 'Z' for p in LET.split('Z') if p.strip()]
@@ -241,7 +242,7 @@ def hero():
             '<div class="stamp st1">6:58 pm</div>'
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
-            '<h1 class="h1">Stop scrolling for somewhere to eat.</h1>'
+            '<h1 class="h1" aria-label="Stop scrolling for somewhere to eat.">Stop scrolling for somewhere <span class="rw" data-words="near you.|open late.|cheap.|new.">to eat.</span></h1>'
             '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place</span>: searchable and on a map, with what to order and the\u00a0video\u00a0a\u00a0tap\u00a0away.</p>'
             '<div class="get" id="get">'
             # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
@@ -440,7 +441,7 @@ def site_page():
             '<meta property="og:url" content="https://getreccos.com/">\n<meta property="og:image" content="https://getreccos.com/og.png">\n<meta name="twitter:card" content="summary_large_image">\n'
             '<style>\nhtml,body{margin:0;padding:0;background:#0B0C1E}\n%s\n</style>\n</head>\n<body>\n%s\n'
             '<script>\nclass DCLogic { constructor(props) { this.props = props || {}; } }\n%s\nnew Component({}).rootRef(document.querySelector(\'.rc\'));\n</script>\n'
-            '</body>\n</html>\n') % (e(TITLE), e(DESC), e(DESC), css(), body(site=True), JS)
+            '</body>\n</html>\n') % (e(TITLE), e(DESC), e(DESC), css() + FX, body(site=True), JS)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 

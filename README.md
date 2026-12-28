@@ -30,6 +30,8 @@ Everything people can open is in `site/`:
 
 Who and what is featured is chosen in `scripts/site/content.json`; everything else is live. The page's phone screens are scripted stories drawn to match the app.
 
+**Effects:** `scripts/site/fx.js` and `fx.css` hold three effects adapted from React Bits (the headline's last words, the hero's counts, the closing ticket that tears), in plain JS. The site has no React, so its components can't be installed as they are. Its licence (MIT + Commons Clause) allows use as part of a site, not resale as components.
+
 **Build locally:** `python3 scripts/site/build.py` (Python 3.9+, standard library only), then open the page through a local server (`cd site && python3 -m http.server`).
 
 **Refresh:** `.github/workflows/landing-data.yml` rebuilds the page each Monday morning and commits only when it changed. Run it by hand from the Actions tab ("Landing page data", Run workflow). A failed or empty read fails the run and keeps the last good page. Between runs, the page hides Heading to events and openings whose date has passed.
