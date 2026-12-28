@@ -111,15 +111,31 @@ class Component extends DCLogic {
     this.city();
   }
 
-  // Every place on one map: the kinds of place light their own dots.
+  // Every place on one map: the logo tabs show one kind at a time, its photos with it. The picked mark plays its move once.
   city() {
-    const m = this.$('.cm-m');
-    if (!m) return;
-    this.$$('.cm-f button').forEach((b) => b.addEventListener('click', () => {
-      this.$$('.cm-f button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-      if (b.dataset.c) m.dataset.c = b.dataset.c; else delete m.dataset.c;
-      this.$$('.cm-d', m).forEach((d) => d.classList.toggle('on', d.dataset.c === b.dataset.c));
-    }));
+    const m = this.$('.cm-m'), tabs = this.$$('.cm-k');
+    if (!m || !tabs.length) return;
+    const pick = (b) => {
+      if (b.classList.contains('on')) return;
+      const c = b.dataset.c;
+      tabs.forEach((x) => {
+        const on = x === b;
+        x.classList.toggle('on', on); x.classList.toggle('go', on);
+        x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+      });
+      m.classList.toggle('one', !!c);
+      m.setAttribute('aria-labelledby', b.id);
+      this.$$('[data-c]', m).forEach((d) => d.classList.toggle('on', d.dataset.c === c));
+    };
+    tabs.forEach((b, i) => {
+      this.on(b, 'click', () => pick(b));
+      // Arrows move along the tabs, as in any tab list; only the picked one is a Tab stop.
+      this.on(b, 'keydown', (e) => {
+        const n = tabs.length, to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+        if (to == null) return;
+        e.preventDefault(); tabs[to].focus(); pick(tabs[to]);
+      });
+    });
   }
 
   reveal() {

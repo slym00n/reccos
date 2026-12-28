@@ -78,9 +78,15 @@
   .scan .code svg { display: block; width: 100%; height: 100%; }
   .scan .code .mid { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9px; background: var(--n950); display: grid; place-items: center; }
   .scan b { display: block; font-size: 17px; line-height: 22px; letter-spacing: -.3px; }
-  .scan p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 19px; }
+  .scan p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 19px; text-wrap: balance; }
   .computer .scan { display: flex; }
   .computer .notios, .computer .step .btn { display: none !important; }
+  /* Nobody sent them (every Get the app on the site comes here): the app icon with the heart eyes takes the sender's
+     place, the red badge grown to its size, so it still blinks, glances and bursts. */
+  .avw.app .av { visibility: hidden; }
+  .avw.app .badge { inset: 0; width: auto; height: auto; border: 0; border-radius: 25px; background: var(--n900); }
+  .avw.app #eyes > span { color: var(--red) !important; height: 37px !important; }
+  .avw.app #eyes svg { height: 37px !important; }
   .fine-print { color: var(--faint); font-size: 12px; line-height: 17px; text-align: center; margin: 26px auto 0; max-width: 340px; }
   @media (prefers-reduced-motion: no-preference) {
     .in { animation: up .55s var(--out) both; animation-delay: calc(var(--i, 0) * 70ms + 120ms); }
@@ -109,7 +115,7 @@
 <div class="wrap">
   <div class="logo in" style="--i:0" id="logo"></div>
   <div class="hero">
-    <div class="avw in"><div class="av" id="av"></div><span class="badge" id="badge"><span class="e" id="eyes"></span><span class="burst" id="burst"></span></span></div>
+    <div class="avw in" id="avw"><div class="av" id="av"></div><span class="badge" id="badge"><span class="e" id="eyes"></span><span class="burst" id="burst"></span></span></div>
     <h1 class="in" style="--i:2" id="title">You're invited to <span class="hl">reccos</span> 👀</h1>
     <p class="lede in" style="--i:3">Every food TikTok rec you've saved and forgotten, finally in one place. Plus your mates' go-tos.</p>
   </div>
@@ -140,7 +146,7 @@
       <div class="n">2</div>
       <div class="grow">
         <div class="t">Join reccos</div>
-        <div class="d">Tap below, then Accept → Install.</div>
+        <div class="d" id="s2d">Tap below, then Accept → Install.</div>
         <a class="btn red" data-go="2" href="https://testflight.apple.com/join/uKRSKRaE">Join the beta</a>
       </div>
     </div>
@@ -154,7 +160,7 @@
     <div class="notios" id="notios">reccos is iPhone only for now. Open this link on your iPhone to join.</div>
   </div>
 
-  <p class="fine-print in" style="--i:9">Opening this link notes your visit, so reccos knows who invited you. It's deleted once matched, or after 7 days.</p>
+  <p class="fine-print in" style="--i:9" id="noted">Opening this link notes your visit, so reccos knows who invited you. It's deleted once matched, or after 7 days.</p>
 </div>
 <script>
 {
@@ -212,6 +218,7 @@ if (!ios && !PREVIEW && !/Android/i.test(navigator.userAgent) && matchMedia('(ho
     let d = '';
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
     $('code').innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg><span class="mid">${mark('loved', '#F5303F', 13)}</span>`;
+    $('s2d').textContent = 'Tap Join the beta, then Accept → Install.'; // its button is on their iPhone, not below
     document.documentElement.classList.add('computer');
   };
   document.head.append(s);
@@ -280,13 +287,19 @@ function render(p, picked) {
   $('peek').hidden = false;
 }
 
+// No sender, or none we know: the app icon stands in, and nothing says we know who sent them.
+function nobody() {
+  $('avw').classList.add('app');
+  $('s3d').textContent = "We'll follow a few of Melbourne's foodies to start you off.";
+}
+
 async function load() {
-  if (!/^[a-z0-9._]{2,30}$/.test(from)) return;
+  if (!/^[a-z0-9._]{2,30}$/.test(from)) { nobody(); $('noted').hidden = true; return; } // and no visit is noted (below)
   const named = (n) => q(`profiles?select=id,username,display_name,tint,avatar_path,is_creator&username=eq.${encodeURIComponent(n)}`);
   let [p] = await named(from);
   // An invite with a name they've changed since: it's still theirs for 30 days (username_now, 24 Dec).
   if (!p) { const now = await q(`rpc/username_now?p_username=${encodeURIComponent(from)}`).catch(() => null); if (now) [p] = await named(now); }
-  if (!p) return;
+  if (!p) { nobody(); return; }
   // A creator's places carry no score (Simon, 15 Dec 2026), so theirs are the newest, with their own photos of what they
   // had; a score shows only where they've given one themselves.
   const V = 'venue:venues(id,name,category,suburb,venue_photos(storage_path,sort))';

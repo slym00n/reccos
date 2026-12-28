@@ -305,7 +305,7 @@ def just_opened():
                '%s<span class="tk-a">%s</span></div>%s</div></a>') % (' soon' if soon else '', ground, mk('lm-' + c, '', 'color:%s' % hue), e(n), e(' · '.join(x for x in (cu, sub) if x)), price(t), ('<p class="tk-note">%s</p>' % e(note)) if note else '', act, stub)
     if not TICKETS: return ''
     if TOTAL_OPEN > len(TICKETS):
-        tk += '<a class="tk all" href="#get" aria-label="See all %d openings in the app"><div class="tk-b"><span class="d tab">%d</span><span class="tk-a">See all%s</span></div></a>' % (TOTAL_OPEN, TOTAL_OPEN, V2.ONWARD)
+        tk += '<a class="tk all" href="/join/" aria-label="See all %d openings in the app"><div class="tk-b"><span class="d tab">%d</span><span class="tk-a">See all%s</span></div></a>' % (TOTAL_OPEN, TOTAL_OPEN, V2.ONWARD)
     nav = ('<div class="rn-g"><button class="rn prev" type="button" aria-label="Scroll back" disabled>%s</button>'
            '<button class="rn next" type="button" aria-label="Scroll on">%s</button></div>') % (CHL, CHR)
     return ('<div class="jo"><div class="jo-h rv"><div><div class="sh">%s<h3 class="h3">Just opened</h3></div><p class="sh-l">The newest places in Melbourne, from the day they open.</p></div>%s</div>'
@@ -387,9 +387,9 @@ def closing():
     return ('<section class="end w rv"><div><div class="lock" role="img" aria-label="make your own reccos"><span class="lw" aria-hidden="true">make your own</span><wbr>%s</div>'
             '<p>Discover where Melbourne’s foodies eat, then recco your own.</p></div>'
             '<a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
-            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>On a computer?</b><span>Point your iPhone camera here.</span></div></div>'
+            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos</b><span>Point your iPhone camera here.</span></div></div>'
             '</section>'
-            '<footer class="ft"><div class="w"><span class="ft-l"><a href="support/">Help</a> · <a href="mailto:hi@getreccos.com">hi@getreccos.com</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), JOIN, ARROW, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
+            '<footer class="ft"><div class="w"><span class="ft-l"><a href="support/">Help</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), JOIN, ARROW, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
 
 def overlays():
     eyes = ''
