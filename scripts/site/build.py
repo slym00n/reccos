@@ -235,7 +235,7 @@ def hero():
     tiles, screen = groups, '<div class="kss">%s</div>' % screens
     av = '<span class="av" style="background:%s;color:%s">J</span>' % (TINT[0], ACC[0])
     dishes = V2.hero_dishes()
-    return ('<section class="hero w%s" id="top">'
+    return ('<section class="hero w" id="top">'
             '<div class="hcopy">%s'
             '<div class="chat" data-loop role="img" aria-label="A group chat: where should we eat tonight? Sixteen minutes later: anyone?">'
             '<div class="msg m0"><span class="av ghost"></span><div class="mcol"><span class="who"><b>Julie</b> · 6:42 pm</span><span class="bub t1">where should we eat tonight?</span></div></div>'
@@ -255,7 +255,7 @@ def hero():
             '<ul class="facts"><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
             '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing on their reccos pages, newest first: %s">%s%s</div>'
-            '</section>') % (' dished' if dishes else '', dishes, av, 'over {:,} places'.format(FACTS['places'] // 1000 * 1000) if FACTS['places'] >= 1000 else 'hundreds of places', JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
+            '</section>') % (dishes, av, 'over {:,} places'.format(FACTS['places'] // 1000 * 1000) if FACTS['places'] >= 1000 else 'hundreds of places', JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
                              ('<button class="filmbtn" type="button" data-film><span class="pl">%s</span><b>See how it works</b><i>1 min</i></button>' % PLAY) if FILM else '',
                              qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
 
@@ -450,6 +450,7 @@ def shown():
     return {
         'facts': FACTS,
         'sort': [{'creator': h, 'followers': fl, 'newest': [[r['name'], r['dish'], r['at'][:10]] for r in rows]} for h, _, fl, _, _, rows, _ in CREW],
+        'phone_hero_pool': [{'creator': d['h'], 'place': d['n'], 'kind': d['k']} for d in V2.G.get('pool') or []],
         'cards': [{'creator': h, 'places': n, 'followers': fl, 'lately': [p for p, _ in new]} for h, _, n, fl, new in CREATORS],
         'ask': [{'place': r['v']['name'], 'locals': f1(r['score']) if r['score'] is not None else None, 'creators': r['been'], 'video': r['h']} for r in V2.G.get('rail') or []],
         'just_opened': {'total': TOTAL_OPEN, 'rail': [{'name': t[0], 'opens': not not t[9], 'date': ('%s %s' % (t[5], t[6])).strip(), 'first_recco': t[8]} for t in TICKETS]},

@@ -1,10 +1,9 @@
 // Three effects adapted from React Bits (https://reactbits.dev, (c) 2026 David Haz, MIT + Commons Clause: fine to use as
 // part of a site, not to resell or repackage as components): RotatingText, CountUp and TearTicket. Theirs are React
 // components on the motion library; these are the same ideas in plain JS, on reccos' own curves, so the page needs neither.
-// Reduce Motion: the words, counts and ticket all rest. /?fx=off shows the page without them (PREVIEW ONLY).
+// Reduce Motion: the words, counts and ticket all rest.
 Object.assign(Component.prototype, {
   fx(d) {
-    if (/[?&]fx=off\b/.test(location.search)) return;
     this.words(d);
     this.rolls();
     this.tear();
