@@ -23,6 +23,11 @@ DEFS = rd('defs.svgfrag')
 CSS = rd('site.css')
 FX = rd('fx.css') + rd('fxcards.css')  # the landing page's effects only (docs.py takes CSS for the four pages)
 JS = rd('site.js') + '\n' + rd('fx.js') + '\n' + rd('fxcards.js')
+# The three files share one object, so a function named twice silently replaces the first (28 Dec: the cards' deal() took
+# the phone hero's, and its dishes vanished). The build stops instead.
+_fns = re.findall(r'^  (?:async )?([\w$]+)\([^)\n]*\) \{', JS, re.M)
+_twice = sorted({f for f in _fns if _fns.count(f) > 1})
+if _twice: raise SystemExit('Named twice across site.js, fx.js and fxcards.js: %s' % ', '.join(_twice))
 QR = rd('qr.svg')
 CONTENT = json.loads(rd('content.json'))
 SUB = [p + 'Z' for p in LET.split('Z') if p.strip()]

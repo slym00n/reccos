@@ -196,7 +196,7 @@ class Component extends DCLogic {
     if (!h) return;
     const seq = [['.m0', 0], ['.st1', 420], ['.m1', 600], ['.h1', 900], ['.lede', 1010], ['.get', 1120], ['.facts', 1230]];
     // On a phone three dishes are dealt in where the chat would be, and the words follow them sooner.
-    const phone = this.deal(h, d + 120);
+    const phone = this.dealDishes(h, d + 120);
     seq.forEach(([s, t0]) => {
       const t = phone && t0 >= 900 ? t0 - 560 : t0;
       const e = h.querySelector(s);
@@ -223,12 +223,12 @@ class Component extends DCLogic {
 
   // The phone hero's three prints: a different three each visit from the pool the build leaves on the page, never two of the
   // same creator's or the same kind of food. Each lands once its photo is in (or after a second). Only phones fetch them.
-  deal(h, wait) {
+  dealDishes(h, wait) {
     const box = h.querySelector('.hdish'), src = h.querySelector('.hpool');
     if (!box || !src) return false;
     if (this.root.clientWidth > 700) {
       // Turned or narrowed into a phone's width later: dealt then.
-      const late = () => { if (this.root.clientWidth <= 700 && !box.firstChild) this.deal(h, 0); };
+      const late = () => { if (this.root.clientWidth <= 700 && !box.firstChild) this.dealDishes(h, 0); };
       this.on(window, 'resize', late, { passive: true });
       return false;
     }
