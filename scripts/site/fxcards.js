@@ -10,20 +10,19 @@ Object.assign(Component.prototype, {
     this.lean();
   },
 
-  // TiltedCard and SpotlightCard: under a mouse, a card with photos turns towards the pointer, its photos drift a few points
-  // the other way, and a creator card's own colour follows. Springs back upright when the mouse leaves.
+  // TiltedCard and SpotlightCard: under a mouse, a card with photos (a creator's, On this week's) turns towards the pointer,
+  // and a creator card's own colour follows. Springs back upright when the mouse leaves. Not the tickets: they have their
+  // swing, and one card makes one move.
   tilt() {
     let fine = false;
     try { fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) {}
     if (!fine) return;
     const MAX = 5;
-    this.$$('.cards .cc, .hrail .hcard, .jo .tk').forEach((c) => {
-      const s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, gx: 0, gy: 0, wx: 0, wy: 0, z: 0, over: false, raf: 0, t: 0 };
+    this.$$('.cards .cc, .hrail .hcard').forEach((c) => {
+      const s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, gx: 0, gy: 0, wx: 0, wy: 0, z: 0, over: false, late: false, raf: 0, t: 0 };
       const put = () => {
         c.style.setProperty('--rx', (-s.y * MAX).toFixed(2) + 'deg');
         c.style.setProperty('--ry', (s.x * MAX).toFixed(2) + 'deg');
-        c.style.setProperty('--px', s.x.toFixed(3));
-        c.style.setProperty('--py', s.y.toFixed(3));
         c.style.setProperty('--lz', s.z.toFixed(3));
         c.style.setProperty('--gx', s.gx.toFixed(1) + '%');
         c.style.setProperty('--gy', s.gy.toFixed(1) + '%');
@@ -42,9 +41,12 @@ Object.assign(Component.prototype, {
       };
       const wake = () => { if (!s.raf) { s.t = performance.now(); s.raf = requestAnimationFrame(tick); } };
       this._offs.push(() => cancelAnimationFrame(s.raf));
-      this.on(c, 'pointerenter', (e) => { if (e.pointerType !== 'mouse') return; s.over = true; c.classList.add('tilting'); });
+      // A creator card finishes arriving first, so one that comes up under a resting mouse doesn't jump into place.
+      const ready = () => !c.classList.contains('cc') || c.classList.contains('landed');
+      this.on(c, 'pointerenter', () => { s.late = !ready(); });
       this.on(c, 'pointermove', (e) => {
-        if (!s.over || c.closest('.drag')) return;
+        if (e.pointerType !== 'mouse' || !ready() || c.closest('.drag')) return;
+        if (!s.over) { s.over = true; if (s.late) s.z = 1; s.late = false; c.classList.add('tilting'); }  // late: hover has already lifted it
         // Measured by its place in the page rather than its turned outline, so the turn can't feed back into itself.
         const p = c.parentNode, b = p.getBoundingClientRect(), own = c.offsetParent === p;
         const left = b.left + c.offsetLeft - (own ? 0 : p.offsetLeft) - p.scrollLeft, top = b.top + c.offsetTop - (own ? 0 : p.offsetTop);
@@ -52,7 +54,7 @@ Object.assign(Component.prototype, {
         s.tx = u * 2 - 1; s.ty = v * 2 - 1; s.wx = u * 100; s.wy = v * 100;
         wake();
       });
-      this.on(c, 'pointerleave', () => { s.over = false; s.tx = s.ty = s.wx = s.wy = 0; wake(); });
+      this.on(c, 'pointerleave', () => { if (!s.over) return; s.over = false; s.tx = s.ty = s.wx = s.wy = 0; wake(); });
     });
   },
 
@@ -60,23 +62,24 @@ Object.assign(Component.prototype, {
   // and the Guide's deck fans out once it's on screen, as the deck at the end of a creator's Guide does in the app.
   deal() {
     const els = this.$$('.cards .cc, .gcon');
-    const go = (e) => { if (e.classList.contains('dealt')) return; e.classList.add('dealt'); };
+    const go = (e) => { if (e.classList.contains('dealt')) return; e.classList.add('dealt'); this.later(() => e.classList.add('landed'), 640); };
     const o = this.io((es) => es.forEach((en) => {
       if (!en.isIntersecting) return;
       o.unobserve(en.target);
-      this.later(() => go(en.target), en.target.classList.contains('cc') ? 260 + (this.wideCards() ? (+en.target.style.getPropertyValue('--i') || 0) * 60 : 0) : 200);
+      this.later(() => go(en.target), en.target.classList.contains('cc') ? 160 + (this.wideCards() ? (+en.target.style.getPropertyValue('--i') || 0) * 60 : 0) : 200);
     }), { threshold: 0.45 });
     if (!o) { els.forEach(go); return; }
     els.forEach((e) => o.observe(e));
   },
   wideCards() { const c = this.$('.cards'); return !!c && c.scrollWidth <= c.clientWidth + 2; },
 
-  // The app's LeanRail: where the creator cards are a row to swipe, they lean with its speed (up to 2.5 degrees, from the
-  // foot, not quite together) and lift 3px, then spring upright with a little overshoot when it settles.
+  // The app's LeanRail: where the creator cards are a row to swipe, they lean with its speed (from the foot, not quite
+  // together; 2.5 degrees for the app's 148pt card and less for a wider one, so its ends rise and fall no further) and lift 3px, then spring upright with a little overshoot when it settles.
   lean() {
     const rail = this.$('.cards');
     if (!rail) return;
     const cs = this.$$('.cc', rail), K = [1, 0.82, 1.12];
+    let deg = 2.5;
     let last = rail.scrollLeft, at = 0, want = 0, v = 0, raf = 0, t = 0, moved = 0;
     const tick = (now) => {
       if (!this._el) return;
@@ -87,13 +90,14 @@ Object.assign(Component.prototype, {
       if (Math.abs(sp) > 0.4) { want = Math.max(-1, Math.min(1, sp / 22)); moved = now; } else if (now - moved > 60) want = 0;
       const k = want ? 280 : 190, d = want ? 24 : 13;
       v += ((want - at) * k - v * d) * dt; at += v * dt;
-      cs.forEach((c, i) => { c.style.rotate = (at * 2.5 * K[i % 3]).toFixed(3) + 'deg'; c.style.translate = '0 ' + (-3 * Math.min(1, Math.abs(at))).toFixed(2) + 'px'; });
+      cs.forEach((c, i) => { c.style.rotate = (at * deg * K[i % 3]).toFixed(3) + 'deg'; c.style.translate = '0 ' + (-3 * Math.min(1, Math.abs(at))).toFixed(2) + 'px'; });
       if (!want && Math.abs(at) < 0.004 && Math.abs(v) < 0.03) { at = v = 0; raf = 0; cs.forEach((c) => { c.style.rotate = ''; c.style.translate = ''; }); return; }
       raf = requestAnimationFrame(tick);
     };
     this._offs.push(() => cancelAnimationFrame(raf));
     this.on(rail, 'scroll', () => {
       if (raf || this.wideCards()) return;
+      deg = Math.min(2.5, 2.5 * 148 / (cs[0].offsetWidth || 148));
       t = performance.now() - 16; moved = t; raf = requestAnimationFrame(tick);
     }, { passive: true });
   },

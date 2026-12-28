@@ -1,10 +1,13 @@
 /* fxcards.js: cards that turn to the pointer, dishes dealt from a pile, a deck that fans, a row that leans. */
 .cfx .cards .cc{transform-origin:50% 100%}
 .cfx .cc:hover,.cfx .cards.in .cc:hover{animation:none}
-.cfx .cards.in .cc.tilting,.cfx .hcard.tilting{transform-origin:50% 50%;transform:perspective(900px) translateY(calc(var(--lz,0)*-4px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:box-shadow 320ms var(--glide);will-change:transform}
-.cfx .tk.tilting{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
-.cfx .cc.tilting::before{background:radial-gradient(circle at var(--gx,0%) var(--gy,0%),color-mix(in srgb,var(--ac) 30%,transparent),transparent 72%)}
-.cfx .cc.tilting .cc-d img{translate:calc(var(--px,0)*-3px) calc(var(--py,0)*-3px)}
+.cfx .cards.in .cc.tilting,.cfx .hcard.tilting{transform-origin:50% 50%;transform:perspective(900px) translateY(calc(var(--lz,0)*-4px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:box-shadow 320ms var(--glide),scale 320ms var(--bounce);will-change:transform}
+/* Presses, as big cards do in the app: down on Snap, back on Bounce, turned or not. */
+.cfx .cards.in .cc{transition:transform 640ms var(--bounce) calc(var(--i)*60ms),opacity 240ms linear calc(var(--i)*60ms),box-shadow 320ms var(--glide),scale 320ms var(--bounce)}
+.cfx .hcard{transition:transform 320ms var(--bounce),translate 320ms var(--bounce),scale 320ms var(--bounce)}
+.cfx .cards.in .cc:active,.cfx .hrail .hcard:active{scale:.96;transition:scale 220ms var(--snap)}
+.cfx .hrail .hcard:active{scale:.98}
+.cfx .cc.tilting::before{background:radial-gradient(circle at var(--gx,0%) var(--gy,0%),color-mix(in srgb,var(--ac) 22%,transparent),transparent 72%)}
 
 .cfx .cc-d{position:relative}
 .cfx .cc-d:nth-child(2){z-index:1}
@@ -12,10 +15,8 @@
 .cfx .cc:not(.dealt) .cc-d:nth-child(1) img{transform:translateX(calc(100% + 10px)) rotate(-9deg)}
 .cfx .cc:not(.dealt) .cc-d:nth-child(2) img{transform:rotate(3deg);box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .cfx .cc:not(.dealt) .cc-d:nth-child(3) img{transform:translateX(calc(-100% - 10px)) rotate(9deg)}
-.cfx .cc:not(.dealt) .cc-d span{opacity:0}
 .cfx .cc.dealt .cc-d img{transition:transform 560ms var(--bounce),box-shadow 380ms var(--glide)}
 .cfx .cc.dealt .cc-d:nth-child(2) img{transition-delay:60ms}
-.cfx .cc.dealt .cc-d span{transition:opacity 260ms var(--glide) 280ms}
 
 /* In a row to swipe, the pile waits at the card's near edge, so the next card peeks in with a dish on show. */
 @container pg (max-width:700px){
@@ -30,14 +31,15 @@
 .cfx .gcon:not(.dealt) .c1{transform:translate(-8px,12px)}
 .cfx .gpick .gp-c{transition:transform 320ms var(--bounce)}
 @media (hover:hover){
-  .cfx .gcon.dealt:hover .c0{transform:translate(-5px,1px) rotate(-14deg)}
-  .cfx .gcon.dealt:hover .c1{transform:translate(5px,1px) rotate(12deg)}
+  .cfx .gcon.dealt:hover .c0{transform:translate(-4px,1px) rotate(-13deg)}
+  .cfx .gcon.dealt:hover .c1{transform:translate(1px,1px) rotate(10deg)}
   .cfx .gpick:hover .gp-c{transform:rotate(-4deg)}
 }
 /* On this week as a row: the swing the app's Heading to cards have, gentler than the tickets'. */
 @supports (animation-timeline:view(inline)){
   @container pg (max-width:1000px){
     .cfx .hrail .hcard{animation:hswing linear both;animation-timeline:view(inline);animation-range:cover 0% cover 100%}
+    @media (hover:hover){.cfx .hrail .hcard:hover{translate:0 -4px}}  /* the swing holds its transform */
   }
   @keyframes hswing{0%{transform:translateY(5px) rotate(3deg)}30%,70%{transform:none}100%{transform:translateY(5px) rotate(-3deg)}}
 }
