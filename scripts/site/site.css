@@ -1485,56 +1485,33 @@ svg.mk{display:block;flex:none;overflow:visible}
 /* Just ask: its own section, the phone on the left, across from the hero's */
 .askw{padding-top:120px}.askw .ask{margin-top:0;grid-template-columns:auto minmax(0,1fr)}.askw .ask-t{order:2;justify-self:center}
 .askw .ask-t .prompt,.askw .ask-n{align-self:flex-start}
-/* Every place on one map. The kinds of place are the app's logo tabs, starting with All as a map's do (Tabs, Map). */
-.cm{margin-top:150px}
-.cm-h{display:flex;flex-direction:column;gap:16px}
-.cm-f{display:flex;max-width:560px;margin:24px 0 0 -33px}  /* All's underline on the margin */
-.rc:not(.js) .cm-f{display:none}
-.rc .cm-k{position:relative;flex:1 1 0;height:68px;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--fnt);border-radius:14px;transition:color 220ms var(--snap),transform 320ms var(--bounce)}
-.cm-k .mw{position:relative;display:grid;place-items:center;width:32px;height:36px;padding-top:4px;color:var(--c)}
-.cm-k .mw svg{width:30px;height:30px;opacity:.5;transform-origin:50% 100%;transition:opacity 220ms var(--snap)}
-.cm-k[data-c=""] .mw svg{height:20px}
-.cm-k .bd{position:absolute;top:0;left:28px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--n800);color:var(--mut);font-size:11px;line-height:18px;font-weight:700;font-style:normal;text-align:center;font-variant-numeric:tabular-nums;transition:background 220ms var(--snap),color 220ms var(--snap)}
-.cm-k[data-c="bars"] .bd{left:33px}  /* clear of the coupe's rim */
-.cm-k .kn{font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
-.cm-k::after{content:'';position:absolute;left:30%;right:30%;bottom:0;height:3px;border-radius:2px;background:var(--c);transform:scaleX(0);transition:transform 160ms var(--snap)}
-.cm-k.on{color:var(--ink)}.cm-k.on .mw svg{opacity:1}.cm-k.on .bd{background:var(--c);color:var(--n950)}
-.cm-k.on::after{transform:none;transition:transform 420ms var(--bounce)}
-.rc .cm-k:focus-visible{outline-offset:-2px}
-.cm-k:active{transform:scale(.88);transition-duration:110ms}
-.cm-k.go .mw svg{animation:cmHop 640ms var(--glide)}
-.cm-k.go[data-c="cafes"] .mw svg,.cm-k.go[data-c="bars"] .mw svg,.cm-k.go[data-c="pubs"] .mw svg{animation:cmTip 760ms ease-in-out}
-@keyframes cmHop{0%{transform:translateY(5px)}40%{transform:translateY(-4px)}70%{transform:translateY(1px)}}
-@keyframes cmTip{25%{transform:rotate(-11deg)}60%{transform:rotate(7deg)}85%{transform:rotate(-2deg)}}
-@media (hover:hover){.cm-k:not(.on):hover{color:var(--ink)}.cm-k:not(.on):hover .mw svg{opacity:.85}}
-.cm-m{position:relative;margin-top:16px;border-radius:22px;overflow:hidden;background:var(--n900);aspect-ratio:1176/560}
-.cm-in{position:absolute;inset:0}
-.cm-in>svg{display:block;width:100%;height:100%}
-.cm-w{fill:#16264A}  /* map-water */
-.cm-r,.cm-d{fill:none;stroke-linecap:round;transition:opacity 320ms var(--glide)}
-.cm-d{stroke-width:var(--dot,5.4px)}
-.cm-r{stroke:var(--n900);stroke-width:calc(var(--dot,5.4px) + 2px)}
-.cm-m.one :is(.cm-r,.cm-d):not(.on){opacity:0}
-.cm-t span{position:absolute;translate:-50% calc(-100% - 5px);font-size:13px;line-height:16px;font-weight:600;white-space:nowrap;color:var(--mut);text-shadow:0 0 2px var(--n900),0 0 2px var(--n900),0 0 3px var(--n900),0 0 4px var(--n900),0 0 6px var(--n900)}
-.cm-t .sea{font-weight:500;color:#5B78B8;text-shadow:none}  /* map-water-label */
-.cm-o{position:absolute;left:4px;bottom:0;padding:14px 12px;font-size:11px;line-height:16px;font-weight:500;color:var(--mut)!important}
-.cm-o:hover{color:var(--ink)!important}
-.cm-p{--w:64px;--h:80px;position:absolute;width:var(--w);height:var(--h);margin:calc(-12px - var(--h)) 0 0 calc(var(--w) / -2);border-radius:16px;transition:transform 320ms var(--bounce),opacity 220ms linear,visibility 0s}
-.cm-p .d{display:block;width:100%;height:100%;border-radius:16px;object-fit:cover;box-shadow:0 0 0 2px var(--n950),0 2px 6px rgba(0,0,0,.35)}
-.cm-p .f{position:absolute;right:-8px;bottom:-8px;width:28px;height:28px;border-radius:8px;object-fit:cover;box-shadow:0 0 0 2px var(--n950)}
-.cm-p:active{transform:scale(.96);transition-duration:110ms}
-.cm-m.one .cm-p:not(.on){opacity:0;visibility:hidden;transition:opacity 220ms linear,visibility 0s 220ms}
-@media (hover:hover){.cm-p:hover{transform:translateY(-4px);z-index:2}}
 .end .end-qr{margin-top:-8px;text-align:left}
 @container pg (min-width:820px) and (max-width:1000px){.askw .ask{grid-template-columns:auto minmax(0,1fr);gap:52px}}
 @container pg (max-width:819px){.askw .ask{grid-template-columns:minmax(0,1fr)}.askw .ask-t{order:0;justify-self:start}}
-@container pg (max-width:1000px){.cm-m{--dot:7px}.cm-p{--w:52px;--h:65px}.cm-p .d,.cm-p{border-radius:14px}.cm-p .f{width:24px;height:24px;border-radius:7px}}
+/* On phones the hero opens on what the foodies had (content.json's hero_dishes), in the group chat's spot and height, so
+   Get the app stays where it was. Three prints dealt in, as the app deals its photos. */
+.hdish{display:none}
 @container pg (max-width:700px){
-  .askw{padding-top:88px}.cm{margin-top:110px}
-  .cm-f{max-width:none;margin:20px 0 0}
-  .cm-m{--dot:6.4px;aspect-ratio:350/420}
-  .cm-in{left:50%;right:auto;width:auto;height:100%;aspect-ratio:1176/560;transform:translateX(-44%)}
-  .cm-in .far{display:none}
+  .askw{padding-top:88px}
+  .hero.dished{padding-top:12px}.hero.dished .chat{display:none}
+  .hdish{display:flex;justify-content:center;align-self:stretch;height:152px;margin:0 0 24px}
+  .hdish a{position:relative;flex:none;width:118px;height:150px;border-radius:16px;transition:transform 320ms var(--bounce)}
+  .hdish a:nth-child(1){rotate:-5deg;translate:4px 3px}
+  .hdish a:nth-child(2){z-index:1;translate:0 -2px;rotate:1.5deg}
+  .hdish a:nth-child(3){rotate:5.5deg;translate:-4px 4px}
+  .hdish a:nth-child(n+4){display:none}
+  .hdish a:active{transform:scale(.96);transition-duration:110ms}
+  .hdish .d{display:block;width:100%;height:100%;border-radius:16px;object-fit:cover;background:var(--n800);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  .hdish .hdp{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);display:flex;align-items:center;gap:4px;height:24px;padding:0 7px 0 3px;border-radius:9px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);font-size:11px;line-height:14px;font-weight:600;color:var(--ink)}
+  .hdish .hdp>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hdish .hdp img{width:18px;height:18px;border-radius:6px;object-fit:cover;flex:none}
+  .js .hdish a:not(.on){opacity:0;transform:translateY(34px) rotate(8deg) scale(.92)}
+  .js .hdish a.on{transition:transform 560ms var(--bounce),opacity 200ms linear}
+  .js .hdish a.on:active{transform:scale(.96);transition-duration:110ms}
+  /* PREVIEW ONLY: ?hero=b, one row to swipe */
+  .rowed .hdish{justify-content:flex-start;gap:10px;align-self:auto;width:calc(100% + 40px);margin-left:-20px;padding:0 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none}
+  .rowed .hdish::-webkit-scrollbar{display:none}
+  .rowed .hdish a:nth-child(n){display:block;rotate:none;translate:none;scroll-snap-align:start}
+  .rowed .hdish .d{box-shadow:none}
 }
-/* the smallest phones: the picked tab's count alone, where five would run into the marks beside them */
-@container pg (max-width:350px){.cm-k[data-c="restaurants"]{flex-grow:1.45}.cm-k:not(.on) .bd{display:none}}
+@container pg (max-width:350px){.hdish a{width:104px;height:138px}}

@@ -233,8 +233,9 @@ def hero():
         screens += V2.profile_screen(h, name, fl, focus, tabs, rows, not g)
     tiles, screen = groups, '<div class="kss">%s</div>' % screens
     av = '<span class="av" style="background:%s;color:%s">J</span>' % (TINT[0], ACC[0])
-    return ('<section class="hero w" id="top">'
-            '<div class="hcopy">'
+    dishes = V2.hero_dishes()
+    return ('<section class="hero w%s" id="top">'
+            '<div class="hcopy">%s'
             '<div class="chat" data-loop role="img" aria-label="A group chat: where should we eat tonight? Sixteen minutes later: anyone?">'
             '<div class="msg m0"><span class="av ghost"></span><div class="mcol"><span class="who"><b>Julie</b> · 6:42 pm</span><span class="bub t1">where should we eat tonight?</span></div></div>'
             '<div class="stamp st1">6:58 pm</div>'
@@ -253,7 +254,7 @@ def hero():
             '<ul class="facts"><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
             '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing on their reccos pages, newest first: %s">%s%s</div>'
-            '</section>') % (av, 'over {:,} places'.format(FACTS['places'] // 1000 * 1000) if FACTS['places'] >= 1000 else 'hundreds of places', JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
+            '</section>') % (' dished' if dishes else '', dishes, av, 'over {:,} places'.format(FACTS['places'] // 1000 * 1000) if FACTS['places'] >= 1000 else 'hundreds of places', JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
                              ('<button class="filmbtn" type="button" data-film><span class="pl">%s</span><b>See how it works</b><i>1 min</i></button>' % PLAY) if FILM else '',
                              qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
 
@@ -286,7 +287,7 @@ def discover():
             '<h2 class="h2">Follow the foodies you trust.</h2>'
             '<p class="lede">Every place they’ve reviewed, on one list you can filter and map, with what they had and the video a tap away. New reviews land within a couple of days of posting.</p></div>'
             '<div class="cards" data-io>%s</div>'
-            '%s%s%s</section>') % (wm(label=''), cards, V2.city_map(), V2.guides_block(), just_opened())
+            '%s%s</section>') % (wm(label=''), cards, V2.guides_block(), just_opened())
 
 def just_opened():
     tk = ''.join(V2.ticket(*t) for t in TICKETS)

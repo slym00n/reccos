@@ -96,5 +96,13 @@
       183,
       187
     ]
-  }
+  },
+  "hero_dishes": [
+    ["kimmyyliew", 393],
+    ["mancvsfood", 2072],
+    ["moodyfoodiemelb", 1858],
+    ["jessinmelb", 2390],
+    ["gwensies", 395],
+    ["thegourmetguide", 676]
+  ]
 }

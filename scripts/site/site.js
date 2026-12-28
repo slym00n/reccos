@@ -108,34 +108,6 @@ class Component extends DCLogic {
     this.rail();
     this.faq();
     this.film();
-    this.city();
-  }
-
-  // Every place on one map: the logo tabs show one kind at a time, its photos with it. The picked mark plays its move once.
-  city() {
-    const m = this.$('.cm-m'), tabs = this.$$('.cm-k');
-    if (!m || !tabs.length) return;
-    const pick = (b) => {
-      if (b.classList.contains('on')) return;
-      const c = b.dataset.c;
-      tabs.forEach((x) => {
-        const on = x === b;
-        x.classList.toggle('on', on); x.classList.toggle('go', on);
-        x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
-      });
-      m.classList.toggle('one', !!c);
-      m.setAttribute('aria-labelledby', b.id);
-      this.$$('[data-c]', m).forEach((d) => d.classList.toggle('on', d.dataset.c === c));
-    };
-    tabs.forEach((b, i) => {
-      this.on(b, 'click', () => pick(b));
-      // Arrows move along the tabs, as in any tab list; only the picked one is a Tab stop.
-      this.on(b, 'keydown', (e) => {
-        const n = tabs.length, to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
-        if (to == null) return;
-        e.preventDefault(); tabs[to].focus(); pick(tabs[to]);
-      });
-    });
   }
 
   reveal() {
@@ -221,7 +193,12 @@ class Component extends DCLogic {
     const h = this.$('.hero');
     if (!h) return;
     const seq = [['.m0', 0], ['.st1', 420], ['.m1', 600], ['.h1', 900], ['.lede', 1010], ['.get', 1120], ['.facts', 1230]];
-    seq.forEach(([s, t]) => {
+    // On a phone the dishes are dealt in where the chat would be, and the words follow them sooner.
+    const dish = this.$$('.hdish a', h), phone = dish.length && dish[0].offsetWidth > 0;
+    if (/[?&]hero=b\b/.test(location.search)) h.classList.add('rowed');  // PREVIEW ONLY (Simon choosing, 28 Dec): the swipeable row
+    dish.forEach((e, i) => { if (this.rm || !phone) e.classList.add('on'); else this.later(() => e.classList.add('on'), d + 120 + i * 80); });
+    seq.forEach(([s, t0]) => {
+      const t = phone && t0 >= 900 ? t0 - 560 : t0;
       const e = h.querySelector(s);
       if (!e) return;
       const land = () => { e.classList.add('on'); if (s === '.get' && this.heroGet) this.heroGet(); };

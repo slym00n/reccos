@@ -759,81 +759,18 @@ def crowd():
 CROWD = '<span class="cp cp0"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc00"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc00)"><ellipse cx="-112.5" rx="108" ry="150" fill="#A6A8C8"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc01"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc01)"><ellipse cx="112.5" rx="108" ry="150" fill="#A6A8C8"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp1"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc10"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc10)"><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc11"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc11)"><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp2"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc20"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc20)"><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc21"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc21)"><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span>'
 
 
-# ---------- Discover: every place on one map ----------
-MW, MH, MZ, MC = 1176, 560, 10.4, (145.01, -37.832)   # the frame, its zoom and its centre
-MS = 0.6   # the smallest the frame is drawn at (a 740px window): names and photos keep their size, so they take more of it
-LABELS = [('CBD', 144.963, -37.8136), ('Essendon', 144.917, -37.748), ('Footscray', 144.899, -37.8), ('Sunshine', 144.832, -37.782),
-          ('St Kilda', 144.981, -37.866), ('Box Hill', 145.122, -37.819), ('Glen Waverley', 145.165, -37.879),
-          ('Werribee', 144.66, -37.9), ('Dandenong', 145.215, -37.987), ('Preston', 145.0, -37.74), ('Oakleigh', 145.09, -37.9)]
-
-
-def city_map():
-    """Every place the foodies have been, as dots in the app's category colours, on the app's own map colours. The logo
-    tabs (Tabs, starting with All as a map's do) show one kind at a time."""
-    import json, os
-    D = B.D
-    ids = {t['venue'] for c in D['creators'].values() for ts in c['been'].values() for t in ts}
-    cx, cy = _merc(MC[0], MC[1], MZ)
-
-    def at(lng, lat):
-        x, y = _merc(lng, lat, MZ)
-        return round(x - cx + MW / 2, 1), round(y - cy + MH / 2, 1)
-    # Dealt into eight layers, each dot ringed in the land's colour, so the CBD stays dots and no kind buries another.
-    layers, n = [{} for _ in range(8)], {}
-    for i in sorted(ids):
-        v = D['venues'].get(i)
-        if not v: continue
-        n[v['category']] = n.get(v['category'], 0) + 1
-        if v.get('lat') is None or v.get('lng') is None: continue
-        x, y = at(v['lng'], v['lat'])
-        if -20 < x < MW + 20 and -20 < y < MH + 20: layers[i * 7919 % 8].setdefault(v['category'], []).append('M%g %gh0' % (x, y))
-    order = ['restaurants', 'cafes', 'bars', 'pubs']
-    defs = dots = ''
-    for k, g in enumerate(layers):
-        have = [c for c in order if g.get(c)]
-        defs += ''.join('<path id="cm%d%s" d="%s"/>' % (k, c, ''.join(g[c])) for c in have)
-        dots += ''.join('<use class="cm-r" data-c="%s" href="#cm%d%s"/>' % (c, k, c) for c in have)
-        dots += ''.join('<use class="cm-d" data-c="%s" href="#cm%d%s" stroke="%s"/>' % (c, k, c, B.CAT[c][0]) for c in have)
-    # Port Phillip as one [lng, lat] ring, its corners rounded off. The coast is OpenStreetMap's: west of Williamstown
-    # traced from the app's own map (ask-map.webp), the rest from geo-maps' lands and the places on the beach.
-    pts = [at(*q) for q in json.load(open(os.path.join(B.HERE, 'coast.json'), encoding='utf-8'))]
-    mid = lambda a, b: '%g %g' % (round((a[0] + b[0]) / 2, 1), round((a[1] + b[1]) / 2, 1))
-    bay = 'M' + mid(pts[-1], pts[0]) + ''.join('Q%g %g %s' % (p[0], p[1], mid(p, pts[(k + 1) % len(pts)])) for k, p in enumerate(pts)) + 'Z'
-    # A few of what the foodies had, each over its own place and clear of the CBD, where most of the dots are.
-    kx, ky = at(144.963, -37.8136)
-    pins, used = '', []
-    for h, a, _, _, new in B.CREATORS:
-        c = D['creators'][h]
-        for name, ph in new:
-            v = next((D['venues'][t['venue']] for ts in c['been'].values() for t in ts if t['venue'] in D['venues'] and D['venues'][t['venue']]['name'] == name), None)
-            if not v or v.get('lat') is None: continue
-            x, y = at(v['lng'], v['lat'])
-            if not (90 < x < MW - 90 and 130 < y < MH - 40) or any(abs(x - q) < 112 and abs(y - r) < 134 for q, r in used): continue
-            if abs(x - kx) < 92 and ky - 44 < y < ky + 160: continue
-            used.append((x, y))
-            # On a phone the frame shows the middle only (284 to 751): a pin it would cut steps out.
-            pins += ('<a class="cm-p%s" href="/p/%s" data-c="%s" style="left:%.2f%%;top:%.2f%%" aria-label="%s, reviewed by @%s"><img class="d" src="%s" alt="" loading="lazy">'
-                     '<img class="f" src="%s" alt="" loading="lazy"></a>') % ('' if 326 < x < 700 else ' far', v['id'], v['category'], x / MW * 100, y / MH * 100, E(name), h, ph, B.avatar(h))
-            break
-    # Suburb names, less any a photo would cover.
-    labs = ''
-    for t, lng, lat in LABELS:
-        x, y = at(lng, lat)
-        w = (len(t) * 3.7 + 6) / MS
-        if not (w < x < MW - w and 40 < y < MH - 16) or any(abs(x - q) < 46 + w and -14 < r - y + 12 < 146 for q, r in used): continue
-        labs += '<span%s style="left:%.2f%%;top:%.2f%%">%s</span>' % ('' if 294 + w < x < 741 - w else ' class="far"', x / MW * 100, y / MH * 100, t)
-    x, y = at(144.9, -37.915)
-    labs += '<span class="sea" style="left:%.2f%%;top:%.2f%%">Port Phillip</span>' % (x / MW * 100, y / MH * 100)
-    total = '{:,}'.format(sum(n.values()))
-    tab = ('<button type="button" role="tab" class="cm-k{on}" id="cmt-{k}" aria-controls="cm-map" aria-selected="{sel}" tabindex="{ti}" data-c="{c}" style="--c:{hue}" aria-label="{t}, {n}">'
-           '<span class="mw">{mark}<i class="bd">{n}</i></span><span class="kn">{t}</span></button>')
-    tabs = tab.format(on=' on', k='all', sel='true', ti=0, c='', hue='var(--ink)', t='All', n=total, mark=B.mk('rx-fine-s'))
-    for c, t in zip(order, ('Restaurants', 'Cafés', 'Bars', 'Pubs')):
-        tabs += tab.format(on='', k=c, sel='false', ti=-1, c=c, hue=B.CAT[c][0], t=t, n='{:,}'.format(n.get(c, 0)), mark=B.mk('lm-' + c))
-    return ('<div class="cm rv"><div class="cm-h"><h3 class="h2">{total} places, one\u00a0map.</h3>'
-            '<p class="lede">Every place the foodies have filmed, so you can start with what’s close.</p></div>'
-            '<div class="cm-f" role="tablist" aria-label="Kinds of place">{tabs}</div>'
-            '<div class="cm-m" id="cm-map" role="tabpanel" aria-labelledby="cmt-all"><div class="cm-in"><svg viewBox="0 0 {w} {h}" aria-hidden="true"><defs>{defs}</defs><path class="cm-w" d="{bay}"/>{dots}</svg>'
-            '<div class="cm-t" aria-hidden="true">{labs}</div>{pins}</div>'
-            '<a class="cm-o" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div></div>').format(
-        total=total, tabs=tabs, w=MW, h=MH, defs=defs, bay=bay, dots=dots, labs=labs, pins=pins)
+# ---------- hero, on phones: what the foodies had ----------
+def hero_dishes():
+    """On a phone the first screen opens on food: a few dishes from the foodies' own videos (picked in content.json's
+    hero_dishes), each with its place, opening that place's page. Wider, the group chat keeps its spot. Fewer than three
+    with a photo: nothing, and the chat stays on phones too."""
+    D, out = B.D, []
+    for h, vid in B.CONTENT.get('hero_dishes', []):
+        c, v = D['creators'].get(h), D['venues'].get(vid)
+        ph = B.live.dish_photos(c['id']).get(vid) if c and v else None
+        if ph: out.append((h, v, B.thumb(ph, 264, 348)))
+    if len(out) < 3: return ''
+    return '<div class="hdish">%s</div>' % ''.join(
+        '<a href="/p/%s" style="--i:%d" aria-label="%s, reviewed by @%s"><img class="d" src="%s" alt="" decoding="async">'
+        '<span class="hdp">%s<span>%s</span></span></a>' % (v['id'], i, E(v['name']), h, ph, face(h), E(v['name']))
+        for i, (h, v, ph) in enumerate(out))
