@@ -806,7 +806,7 @@ def hero_pool():
         return top
     with ThreadPoolExecutor(6) as ex:
         found = [t for t in ex.map(best, sorted(D['creators'].items())) if t]
-    return [{'id': v['id'], 'n': v['name'], 'h': h, 'k': B.live.kind(v) or v['category'], 'p': B.thumb(u, 264, 348), 'f': B.avatar(h)}
+    return [{'id': v['id'], 'n': v['name'], 'h': h, 'k': B.live.kind(v) or v['category'], 'p': B.thumb(u, 360, 475), 'f': B.avatar(h)}
             for _, h, v, u in found if B.avatar(h)]
 
 

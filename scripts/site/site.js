@@ -234,8 +234,12 @@ class Component extends DCLogic {
     try { pool = JSON.parse(src.textContent); } catch (e) { return false; }
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const pick = [];
-    pool.forEach((x) => { if (pick.length < 3 && !pick.some((y) => y.k === x.k || y.id === x.id || y.h === x.h)) pick.push(x); });
+    // At most one long name, dealt to the middle: the outer prints' chips have less room.
+    const long = (x) => x.n.length > 10;
+    pool.forEach((x) => { if (pick.length < 3 && !(long(x) && pick.some(long)) && !pick.some((y) => y.k === x.k || y.id === x.id || y.h === x.h)) pick.push(x); });
     if (pick.length < 3) return false;
+    const l = pick.findIndex(long);
+    if (l >= 0) [pick[1], pick[l]] = [pick[l], pick[1]];
     pick.forEach((x, i) => {
       const a = document.createElement('a'), im = new Image(), t = document.createElement('span'), f = new Image(), n = document.createElement('span');
       a.href = '/p/' + x.id; a.setAttribute('aria-label', x.n + ', reviewed by @' + x.h);
