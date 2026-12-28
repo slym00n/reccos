@@ -71,6 +71,16 @@
   .btn.red { background: var(--red); color: var(--n950); }
   .btn.ghost { background: var(--n800); color: var(--ink); }
   .notios { display: none; margin-top: 16px; background: var(--n900); border-radius: 16px; padding: 12px 14px; color: var(--muted); font-size: 14px; line-height: 19px; text-align: center; }
+  /* On a computer: the code that carries this same link (and who sent it) over to their iPhone. The steps' buttons only
+     work there, so they step back. */
+  .scan { display: none; align-items: center; gap: 16px; margin-top: 26px; padding: 12px 18px 12px 12px; border-radius: 24px; background: var(--n900); text-align: left; }
+  .scan .code { position: relative; flex: none; width: 132px; height: 132px; padding: 10px; border-radius: 16px; background: var(--ink); color: var(--n950); }
+  .scan .code svg { display: block; width: 100%; height: 100%; }
+  .scan .code .mid { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9px; background: var(--n950); display: grid; place-items: center; }
+  .scan b { display: block; font-size: 17px; line-height: 22px; letter-spacing: -.3px; }
+  .scan p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 19px; }
+  .computer .scan { display: flex; }
+  .computer .notios, .computer .step .btn { display: none !important; }
   .fine-print { color: var(--faint); font-size: 12px; line-height: 17px; text-align: center; margin: 26px auto 0; max-width: 340px; }
   @media (prefers-reduced-motion: no-preference) {
     .in { animation: up .55s var(--out) both; animation-delay: calc(var(--i, 0) * 70ms + 120ms); }
@@ -102,6 +112,11 @@
     <div class="avw in"><div class="av" id="av"></div><span class="badge" id="badge"><span class="e" id="eyes"></span><span class="burst" id="burst"></span></span></div>
     <h1 class="in" style="--i:2" id="title">You're invited to <span class="hl">reccos</span> 👀</h1>
     <p class="lede in" style="--i:3">Every food TikTok rec you've saved and forgotten, finally in one place. Plus your mates' go-tos.</p>
+  </div>
+
+  <div class="scan in" style="--i:4" id="scan">
+    <div class="code" id="code" role="img" aria-label="A code that opens this invite on your iPhone"></div>
+    <div><b>Scan with your iPhone</b><p>reccos is iPhone only for now. Point your camera here and carry on there.</p></div>
   </div>
 
   <div class="peek in" style="--i:4" id="peek" hidden>
@@ -184,6 +199,23 @@ const EYES = mark('loved', '#0B0C1E', 15);
 $('eyes').innerHTML = EYES;
 const ios = /iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (!ios && !PREVIEW) $('notios').style.display = 'block';
+// On a computer (a mouse, and not an Android): a code for this very link, so who sent it comes along to their iPhone.
+// qr.js only loads here; if it can't, the line about opening the link on an iPhone stays.
+if (!ios && !PREVIEW && !/Android/i.test(navigator.userAgent) && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const s = document.createElement('script');
+  s.src = 'qr.js';
+  s.onload = () => {
+    const k = new URLSearchParams(location.search), to = new URL('https://getreccos.com/join/');
+    ['from', 'u'].forEach((n) => { const v = (k.get(n) || '').trim().replace(/^@/, '').toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 30); if (v) to.searchParams.set(n, v); });
+    const c = qrcode(0, 'H'); c.addData(to.href); c.make();
+    const n = c.getModuleCount();
+    let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+    $('code').innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg><span class="mid">${mark('loved', '#F5303F', 13)}</span>`;
+    document.documentElement.classList.add('computer');
+  };
+  document.head.append(s);
+}
 const from = (PREVIEW ? PREVIEW.username : new URLSearchParams(location.search).get('from') || '').trim().replace(/^@/, '').toLowerCase();
 // Someone else's reccos the sender shared (web profile, &u=<them>, 3 Dec): noted with the visit, so onboarding follows them too.
 const shared = (new URLSearchParams(location.search).get('u') || '').trim().replace(/^@/, '').toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 30);

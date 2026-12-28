@@ -184,7 +184,7 @@ def prepare(data):
     for t in rail:
         v, o = t['v'], t['o']
         d, mo = t['dm'] if t['dm'] else ('', '')
-        TICKETS.append((v['name'], v['category'], v['cuisine'] or '', v['suburb'] or '', v['price_tier'] or 1, d, mo, o['note'] or '', t['first'], t['soon'], o['opened_on'] or ''))
+        TICKETS.append((v['name'], v['category'], v['cuisine'] or '', v['suburb'] or '', v['price_tier'] or 1, d, mo, o['note'] or '', t['first'], t['soon'], o['opened_on'] or '', v['id']))
 
     # The creators strip: each still with the place it's of (the claim's pitch names them the same way).
     STRIP = []
@@ -212,7 +212,7 @@ FAQ = [
 def header():
     return ('<header class="hd"><div class="w">'
             '<a class="brand" href="#top" aria-label="reccos, back to the top">%s</a>'
-            '<nav class="nav" aria-label="On this page"><a href="#discover">Discover reccos</a><a href="#mine">My reccos</a><span class="nav-sep" aria-hidden="true"></span><a href="#creators">For creators</a><a href="#faq">Q&amp;A</a></nav>'
+            '<nav class="nav" aria-label="On this page"><a href="#ask">Ask</a><a href="#discover">Discover reccos</a><a href="#mine">My reccos</a><span class="nav-sep" aria-hidden="true"></span><a href="#creators">For creators</a><a href="#faq">Q&amp;A</a></nav>'
             '<a class="gta" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
             '</div></header>') % (wm(label='reccos'), JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
 
@@ -253,7 +253,7 @@ def hero():
             '<ul class="facts"><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
             '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing on their reccos pages, newest first: %s">%s%s</div>'
-            '</section>') % (av, 'over a thousand places' if FACTS['places'] >= 1000 else 'hundreds of places', JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
+            '</section>') % (av, 'over {:,} places'.format(FACTS['places'] // 1000 * 1000) if FACTS['places'] >= 1000 else 'hundreds of places', JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
                              ('<button class="filmbtn" type="button" data-film><span class="pl">%s</span><b>See how it works</b><i>1 min</i></button>' % PLAY) if FILM else '',
                              qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
 
@@ -278,15 +278,15 @@ def discover():
     for i, (h, a, n, fl, new) in enumerate(CREATORS):
         tilt = ['-6deg', '4deg', '-3deg', '5deg', '-4deg', '3deg'][i % 6]
         pics = ''.join('<span class="cc-d"><img src="%s" alt="" loading="lazy" decoding="async"><span>%s</span></span>' % (ph, e(p)) for p, ph in new)
-        cards += ('<a class="cc" href="#get" style="--ac:%s;--i:%d;--t:%s" aria-label="@%s, %d places, %s followers on TikTok. Lately: %s. Open their reccos">'
+        cards += ('<a class="cc" href="/%s" style="--ac:%s;--i:%d;--t:%s" aria-label="@%s, %d places, %s followers on TikTok. Lately: %s. Open their reccos">'
                   '<div class="cc-in"><div class="cc-h"><img src="%s" alt=""><div class="t"><div class="hn">@%s %s</div><div class="fl">%d places · %s on TikTok</div></div>%s</div>'
-                  '<div class="cc-p" aria-hidden="true">%s</div></div></a>') % (ACC[a], i, tilt, h, n, fl, e(', '.join(p for p, _ in new)), avatar(h), h, VER(h), n, fl, CHEV, pics)
+                  '<div class="cc-p" aria-hidden="true">%s</div></div></a>') % (h, ACC[a], i, tilt, h, n, fl, e(', '.join(p for p, _ in new)), avatar(h), h, VER(h), n, fl, CHEV, pics)
     return ('<section class="act w" id="discover">'
             '<div class="ahead rv"><div class="lock" role="img" aria-label="discover reccos"><span class="lw" aria-hidden="true">discover</span><wbr>%s</div>'
             '<h2 class="h2">Follow the foodies you trust.</h2>'
             '<p class="lede">Every place they’ve reviewed, on one list you can filter and map, with what they had and the video a tap away. New reviews land within a couple of days of posting.</p></div>'
             '<div class="cards" data-io>%s</div>'
-            '%s%s%s</section>') % (wm(label=''), cards, V2.guides_block(), V2.ask_block(), just_opened())
+            '%s%s%s</section>') % (wm(label=''), cards, V2.city_map(), V2.guides_block(), just_opened())
 
 def just_opened():
     tk = ''.join(V2.ticket(*t) for t in TICKETS)
@@ -387,8 +387,9 @@ def closing():
     return ('<section class="end w rv"><div><div class="lock" role="img" aria-label="make your own reccos"><span class="lw" aria-hidden="true">make your own</span><wbr>%s</div>'
             '<p>Discover where Melbourne’s foodies eat, then recco your own.</p></div>'
             '<a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
+            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>On a computer?</b><span>Point your iPhone camera here.</span></div></div>'
             '</section>'
-            '<footer class="ft"><div class="w"><span class="ft-l"><a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), JOIN, ARROW)
+            '<footer class="ft"><div class="w"><span class="ft-l"><a href="support/">Help</a> · <a href="mailto:hi@getreccos.com">hi@getreccos.com</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), JOIN, ARROW, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
 
 def overlays():
     eyes = ''
@@ -414,7 +415,7 @@ def body(site=False):
     start = '<div class="rc"><script>document.currentScript.parentNode.classList.add("js")</script>' if site else '<div class="rc" ref="{{ rootRef }}">'
     return ('%s<div class="defs" aria-hidden="true"><svg width="0" height="0">%s</svg></div>'
             '<div class="pg">%s<main>%s%s%s%s%s%s</main></div>%s</div>') % (
-        start, DEFS, header(), hero(), discover(), mine(), creators(), faq(), closing(), overlays())
+        start, DEFS, header(), hero() + V2.ask_block(), discover(), mine(), creators(), faq(), closing(), overlays())
 
 def canvas_page(w, h, title):
     """A board for the design canvas (its runtime runs the Component)."""
@@ -422,7 +423,7 @@ def canvas_page(w, h, title):
             '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\n%s\n</script>\n</body>\n</html>\n') % (e(title), css(), body(), w, h, JS)
 
 TITLE = 'reccos: Melbourne’s food creators’ reviews, in one place'
-DESC = ('Melbourne’s food creators have reviewed over a thousand places on TikTok. reccos puts all their reviews in one place: '
+DESC = ('Melbourne’s food creators have reviewed over 2,000 places on TikTok. reccos puts all their reviews in one place: '
         'searchable and on a map, with what to order and the video a tap away. Free on iPhone.')
 
 def site_page():

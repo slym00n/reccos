@@ -61,9 +61,12 @@ class Component extends DCLogic {
     const hto = this.$('.hto');
     if (hto) {
       let n = 0;
+      const seen = new Set();  // one card an event: a Test's later days don't each take a place
       this.$$('.hcard[data-on]', hto).forEach((c) => {
         const on = c.dataset.on;
-        const show = on >= today && on <= last && n < 3;
+        const nm = this.$('.hlw', c), k = nm ? nm.textContent : on;
+        const show = on >= today && on <= last && n < 3 && !seen.has(k);
+        if (show) seen.add(k);
         c.classList.toggle('hc-off', !show);
         if (show) n++;
       });
@@ -105,6 +108,18 @@ class Component extends DCLogic {
     this.rail();
     this.faq();
     this.film();
+    this.city();
+  }
+
+  // Every place on one map: the kinds of place light their own dots.
+  city() {
+    const m = this.$('.cm-m');
+    if (!m) return;
+    this.$$('.cm-f button').forEach((b) => b.addEventListener('click', () => {
+      this.$$('.cm-f button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      if (b.dataset.c) m.dataset.c = b.dataset.c; else delete m.dataset.c;
+      this.$$('.cm-d', m).forEach((d) => d.classList.toggle('on', d.dataset.c === b.dataset.c));
+    }));
   }
 
   reveal() {
