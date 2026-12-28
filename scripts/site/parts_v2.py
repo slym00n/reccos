@@ -555,28 +555,50 @@ def ask_player(P):
         B.SBAR, E(P['v']['name']), len(vids), B.CLOSE, cards, dots, metas)
 
 
-# ---------- Just opened: ticket T2, and Heading to ----------
-def ticket(n, c, cu, sub, t, d, mo, note, first, soon, on='', vid=None):
+# ---------- Just opened: the boards, and Heading to ----------
+# The app's Board (reccos-app src/components/Board.tsx, 28 Dec): a card cut by hand like the door sign in the heading, its
+# corners a little out of square and its long sides bowing a point or two. Three cuts, in turn. Tickets are for events.
+CUTS = [([(3, 4), (-2, 0), (-5, -2), (1, -4)], -2.5, 2), ([(0, 1), (-4, 4), (-1, -3), (4, 0)], 2, -2), ([(4, 0), (-1, 3), (-3, 0), (0, -3)], -2, 2.5)]
+
+
+def cut(i, w, color, h=178):
+    # Drawn at the card's usual height and stretched to the one it gets, a few per cent either way.
+    corners, top, bottom = CUTS[i % 3]
+    at = [(x + a, y + b) for (x, y), (a, b) in zip([(0, 0), (w, 0), (w, h), (0, h)], corners)]
+    bow = [(0, top), (1.5, 0), (0, bottom), (-1.5, 0)]
+
+    def along(p, q, r=15):
+        n = math.hypot(q[0] - p[0], q[1] - p[1])
+        return p[0] + (q[0] - p[0]) * r / n, p[1] + (q[1] - p[1]) * r / n
+    d = 'M%.1f %.1f' % along(at[0], at[3])
+    for k in range(4):
+        p, q = at[k], at[(k + 1) % 4]
+        a, b = along(p, q), along(q, p)
+        m = ((p[0] + q[0]) / 2 + 2 * bow[k][0], (p[1] + q[1]) / 2 + 2 * bow[k][1])
+        d += 'Q%.1f %.1f %.1f %.1fQ%.1f %.1f %.1f %.1f' % (p + a + m + b)
+    return ('<svg class="ob-c" viewBox="0 0 %d %d" preserveAspectRatio="none" aria-hidden="true"><path d="%sZ" style="fill:%s"/></svg>') % (w, h, d, color)
+
+
+def board(i, n, c, cu, sub, t, d, mo, note, first, soon, on='', vid=None):
     hue, ground = B.CAT[c]
-    if soon and d:
-        stub = '<div class="tk-s" aria-label="Opens %s %s"><span class="k">Opens</span><span class="d">%s</span><span class="mo">%s</span></div>' % (d, mo, d, mo)
-        act = '<span class="tk-a wt-a">%sWant to try</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
-        corner = ''
-    elif soon:
-        stub = '<div class="tk-s" aria-label="Opens soon"><span class="k">Opens</span>%s<span class="mo">soon</span></div>' % B.mk('rx-fine', 'fine', 'color:#C4C6E3')
-        act = '<span class="tk-a wt-a">%sWant to try</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
-        corner = ''
+    if soon:
+        # A date it opens, or the sign's sleeping eyes until there is one.
+        day = (('<span class="k">Opens</span><span class="d">%s</span><span class="k">%s</span>' % (d, mo)) if d else
+               '%s<span class="k">Soon</span>' % B.mk('lm-asleep', 'zz'))
+        when = ('Opens %s %s' % (d, mo)) if d else 'Opens soon'
+        act, corner = '<span class="ob-a wt-a">%sWant to try</span>' % B.mk('lm-want', '', 'color:#ECEBFF'), ''
+        ground, hue = 'var(--slatetint)', 'var(--slatet)'
     else:
-        stub = ('<div class="tk-s" style="background:%s" aria-label="Opened %s %s"><span class="k">Opened</span><span class="d">%s</span>'
-                '<span class="mo">%s</span>%s</div>') % (hue, d, mo, d, mo, B.SPARK)
-        act = '<span class="tk-a">%s%s</span>' % ('See the place', ONWARD)
-        # Save, on the body's top corner level with the name (T2): the app's WantToggle, 20pt in ink, a 44pt target.
-        corner = '<span class="tk-w" aria-hidden="true">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
-    # A dated Opens ticket carries its day, so the page drops it once the place has opened (site.js), between builds.
-    return ('<a class="tk%s" href="/p/%s"%s><div class="tk-b" style="background:%s"><div class="tk-m"><div class="tk-h"><span class="mw">%s</span>'
-            '<div class="t"><div class="tk-n">%s</div><div class="cap">%s · %s</div></div>%s</div>%s%s</div>%s</div></a>') % (
-        ' soon' if soon else '', vid, (' data-on="%s"' % on) if soon and d and on else '', ground, B.mk('lm-' + c, '', 'color:%s' % hue), E(n), E(' · '.join(x for x in (cu, sub) if x)), B.price(t),
-        corner, ('<p class="tk-note">%s</p>' % E(note)) if note else '', act, stub)
+        day = ('<span class="d">%s</span><span class="k">%s</span>' % (d, mo)) if d else '<span class="d now">Now</span><span class="k">open</span>'
+        when = ('Opened %s %s' % (d, mo)) if d else 'Now open'
+        act = '<span class="ob-a">%s%s</span>' % ('See the place', ONWARD)
+        # Save, on the top corner level with the name: the app's WantToggle, 20pt in ink, a 44pt target.
+        corner = '<span class="ob-w" aria-hidden="true">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
+    # A dated Opens board carries its day, so the page drops it once the place has opened (site.js), between builds.
+    return ('<a class="ob%s" href="/p/%s"%s><div class="ob-b">%s<div class="ob-d" style="color:%s" role="img" aria-label="%s">%s</div>'
+            '<div class="ob-m"><div class="ob-n">%s</div><div class="cap">%s</div>%s%s</div>%s</div></a>') % (
+        ' soon' if soon else '', vid, (' data-on="%s"' % on) if soon and d and on else '', cut(i, 344, ground), hue, when, day,
+        E(n), ' · '.join([E(x) for x in (cu, sub) if x] + [B.price(t)]), ('<p class="ob-note">%s</p>' % E(note)) if note else '', act, corner)
 
 
 KIND = {'music': 'ev-music', 'sport': 'ev-sport', 'party': 'ev-party', 'stage': 'ev-stage'}

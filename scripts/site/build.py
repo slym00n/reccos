@@ -98,7 +98,6 @@ CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6
 BACK = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#ECEBFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 SHARE = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="#ECEBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-SPARK = '<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.9 7.4 16.6 11.1 24 12C16.6 12.9 12.9 16.6 12 24C11.1 16.6 7.4 12.9 0 12C7.4 11.1 11.1 7.4 12 0Z" fill="currentColor"/></svg>'
 ASKI = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 4.6A7 7 0 1 0 17.4 11.2" stroke="%s" stroke-width="2.1" stroke-linecap="round" fill="none"/>'
         '<path d="M15.4 15.9L20 20.5" stroke="%s" stroke-width="2.1" stroke-linecap="round"/><path d="M18.6 1.6c.38 2.08.92 2.62 3 3-2.08.38-2.62.92-3 3-.38-2.08-.92-2.62-3-3 2.08-.38 2.62-.92 3-3z" fill="%s"/></svg>')
 CHL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -295,28 +294,19 @@ def discover():
             '<div class="cards" data-io>%s</div>'
             '%s%s</section>') % (wm(label=''), cards, V2.guides_block(), just_opened())
 
+# Just opened's mark (the app's DoorSign, 28 Dec): the sign on a shop's door. It turns from shut to open as the heading
+# comes into view (site.css), and simply hangs open with Reduce Motion or no script.
+SIGN = '<span class="sign" aria-hidden="true">%s%s</span>' % (mk('lm-opened-shut', 'sg-a'), mk('lm-opened', 'sg-b'))
+
 def just_opened():
-    tk = ''.join(V2.ticket(*t) for t in TICKETS)
-    for (n, c, cu, sub, t, d, mo, note, first, soon) in []:
-        hue, ground = CAT[c]
-        if soon and d:
-            stub = '<div class="tk-s" aria-label="Opens %s %s"><span class="k">Opens</span><span class="d">%s</span><span class="mo">%s</span></div>' % (d, mo, d, mo)
-            act = '%sWant to try' % mk('lm-want', '', 'color:#ECEBFF')
-        elif soon:
-            stub = '<div class="tk-s" aria-label="Opens soon"><span class="k">Opens</span>%s<span class="mo">soon</span></div>' % mk('rx-fine', 'fine', 'color:#C4C6E3')
-            act = '%sWant to try' % mk('lm-want', '', 'color:#ECEBFF')
-        else:
-            stub = '<div class="tk-s" aria-label="Opened %s %s"><span class="k">Opened</span><span class="d">%s</span><span class="mo">%s</span>%s</div>' % (d, mo, d, mo, SPARK)
-            act = ('Give it the first recco' if first else 'Recommend it') + ' <span class="ar">→</span>'
-        tk += ('<a class="tk%s" href="#get"><div class="tk-b" style="background:%s"><div class="tk-m"><div class="tk-h"><span class="mw">%s</span><div class="t"><div class="tk-n">%s</div><div class="cap">%s · %s</div></div></div>'
-               '%s<span class="tk-a">%s</span></div>%s</div></a>') % (' soon' if soon else '', ground, mk('lm-' + c, '', 'color:%s' % hue), e(n), e(' · '.join(x for x in (cu, sub) if x)), price(t), ('<p class="tk-note">%s</p>' % e(note)) if note else '', act, stub)
+    obs = ''.join(V2.board(i, *t) for i, t in enumerate(TICKETS))
     if not TICKETS: return ''
     if TOTAL_OPEN > len(TICKETS):
-        tk += '<a class="tk all" href="/join/" aria-label="See all %d openings in the app"><div class="tk-b"><span class="d tab">%d</span><span class="tk-a">See all%s</span></div></a>' % (TOTAL_OPEN, TOTAL_OPEN, V2.ONWARD)
+        obs += '<a class="ob all" href="/join/" aria-label="See all %d openings in the app"><div class="ob-b">%s<span class="d tab">%d</span><span class="ob-a">See all%s</span></div></a>' % (TOTAL_OPEN, V2.cut(len(TICKETS), 140, 'var(--n800)'), TOTAL_OPEN, V2.ONWARD)
     nav = ('<div class="rn-g"><button class="rn prev" type="button" aria-label="Scroll back" disabled>%s</button>'
            '<button class="rn next" type="button" aria-label="Scroll on">%s</button></div>') % (CHL, CHR)
     return ('<div class="jo"><div class="jo-h rv"><div><div class="sh">%s<h3 class="h3">Just opened</h3></div><p class="sh-l">The newest places in Melbourne, from the day they open.</p></div>%s</div>'
-            '<div class="rail" data-loop>%s</div>%s</div>') % (mk('lm-opened'), nav, tk, V2.heading_block())
+            '<div class="rail" data-loop>%s</div>%s</div>') % (SIGN, nav, obs, V2.heading_block())
 
 def mine():
     import math

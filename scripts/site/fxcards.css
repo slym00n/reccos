@@ -35,7 +35,7 @@
   .cfx .gcon.dealt:hover .c1{transform:translate(1px,1px) rotate(10deg)}
   .cfx .gpick:hover .gp-c{transform:rotate(-4deg)}
 }
-/* On this week as a row: the swing the app's Heading to cards have, gentler than the tickets'. */
+/* On this week as a row: the swing the app's Heading to cards have, gentler than Just opened's boards'. */
 @supports (animation-timeline:view(inline)){
   @container pg (max-width:1000px){
     .cfx .hrail .hcard{animation:hswing linear both;animation-timeline:view(inline);animation-range:cover 0% cover 100%}
