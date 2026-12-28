@@ -493,7 +493,7 @@ def ask_map(rail, chips):
         cards += ('<div class="am-card c%d"><div class="am-top"><span class="am-st"><img src="%s" alt=""><i>%s</i></span>'
                   '<span class="am-tx"><span class="am-nm"><b>%s</b>%s</span><span class="am-mt">%s</span>'
                   '<span class="am-by">%s<span style="color:%s">@%s</span></span></span></div>'
-                  '<div class="am-bt"><span class="am-w">%sWant to try</span><span class="am-r">Give it a recco</span></div></div>') % (
+                  '<div class="am-bt"><span class="am-w">%sKeen?</span><span class="am-r">Give it a recco</span></div></div>') % (
             k, img(r['still']), B.PLAY, E(v['name']), locals_said(r['score']), meta, face(r['h'], 'f'), B.ACC[r['tint']], r['h'],
             B.mk('lm-want', '', 'color:var(--fnt)'))
     # The header is the + search's (embedded): back, the title and the count, clear of the thread's share mark, which
@@ -586,7 +586,7 @@ def board(i, n, c, cu, sub, t, d, mo, note, first, soon, on='', vid=None):
         day = (('<span class="k">Opens</span><span class="d">%s</span><span class="k">%s</span>' % (d, mo)) if d else
                '%s<span class="k">Soon</span>' % B.mk('lm-asleep', 'zz'))
         when = ('Opens %s %s' % (d, mo)) if d else 'Opens soon'
-        act, corner = '<span class="ob-a wt-a">%sWant to try</span>' % B.mk('lm-want', '', 'color:#ECEBFF'), ''
+        act, corner = '<span class="ob-a wt-a">%sKeen?</span>' % B.mk('lm-want', '', 'color:#ECEBFF'), ''
         ground, hue = 'var(--slatetint)', 'var(--slatet)'
     else:
         day = ('<span class="d">%s</span><span class="k">%s</span>' % (d, mo)) if d else '<span class="d now">Now</span><span class="k">open</span>'
@@ -650,7 +650,7 @@ def stack_screens():
         gap = 9.6 - lo
         LOCALS = '<div class="lloc">Locals %s · %s</div>' % (B.f1(lo), 'You’re in step with the locals.' if abs(gap) < 0.3 else 'You’re keener than the locals.' if gap > 0 else 'You’re tougher than the locals.')
     page = ('<div class="pgb"><div class="pgph"><img src="%s" alt=""></div><div class="pgt">%s<span><b>Tori no Keiji</b><i>Ramen · CBD · %s</i></span></div>'
-            '<div class="pgbtn"><span class="wy">%sWant to try</span><span class="r">Been? Give it a recco</span></div>'
+            '<div class="pgbtn"><span class="wy">%sKeen?</span><span class="r">Been? Give it a recco</span></div>'
             '<div class="pgl"><i></i><i></i><i></i></div></div>') % (tori, B.mk('lm-restaurants', '', 'color:var(--herb)'), B.price(1), B.mk('lm-want', '', 'color:#ECEBFF'))
     card = ('<div class="pc"><span class="mw">%s</span><span class="tx"><b>Tori no Keiji</b><i>CBD · %s</i></span>@CHIP@<span class="cx">%s</span></div>') % (
         B.mk('lm-restaurants', '', 'color:var(--herb)'), B.price(1), B.CLOSE)
