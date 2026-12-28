@@ -320,10 +320,9 @@ svg.mk{display:block;flex:none;overflow:visible}
 .rail::-webkit-scrollbar{display:none}
 .ob{flex:0 0 auto;width:344px;scroll-snap-align:start;display:flex}
 .ob:active .ob-b{scale:.98;transition-duration:110ms}
-.ob-b{position:relative;flex:1;display:flex;gap:8px;padding:16px 16px 9px 10px;transition:scale 320ms var(--bounce)}
+.ob-b{position:relative;isolation:isolate;flex:1;min-width:0;display:flex;gap:8px;padding:16px 16px 9px 10px;transition:scale 320ms var(--bounce)}
 /* the board itself, a little out of square, so it runs a few points past its box */
 .ob-c{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}
-.ob-b{isolation:isolate}
 /* the day it opened, in its category's colour; slate until then */
 .ob-d{width:58px;flex:none;display:flex;flex-direction:column;align-items:center}
 .ob-d .d{font-size:34px;line-height:36px;font-weight:300;letter-spacing:-.9px;font-variant-numeric:tabular-nums}
@@ -350,12 +349,14 @@ svg.mk{display:block;flex:none;overflow:visible}
 /* The door sign: shut and asleep, then turned over to open as the heading arrives (the app's DoorSign, its timings). */
 .sign{position:relative;display:block;width:42px;height:42px;flex:none;margin:-6px -4px -2px -4px;transform-origin:50% 12.3%}
 .sh .sign svg{position:absolute;inset:0;width:100%;height:100%;color:var(--gold)}
-.sh .sign .sg-a{color:var(--slate,#8E91B8);transform:scaleX(0)}
-.js:not(.rm) .jo-h.in .sg-a{transform:none}
-.js:not(.rm) .jo-h .sg-b{transform:scaleX(0)}
+.sh .sign .sg-a{color:var(--slate);transform:scaleX(0)}
+/* the nail stays where it is while the sign turns, and warms up with it */
+.sign::before{content:'';position:absolute;left:43.67%;top:6.67%;width:12.67%;height:11.33%;border-radius:50%;background:var(--gold)}
 .js:not(.rm) .jo-h.in .sign{animation:sgZ 2.4s linear 1.1s both}
+.js:not(.rm) .jo-h.in .sign::before{animation:sgN 2.4s linear 1.1s both}
 .js:not(.rm) .jo-h.in .sg-a{animation:sgA 2.4s linear 1.1s both}
 .js:not(.rm) .jo-h.in .sg-b{animation:sgB 2.4s linear 1.1s both}
+@keyframes sgN{0%,16.7%{background:var(--slate)}37.5%,100%{background:var(--gold)}}
 @keyframes sgA{0%,8.3%{transform:scaleX(1)}10.94%{transform:scaleX(0.384)}11.86%{transform:scaleX(0.000)}13.54%{transform:scaleX(0.000)}16.15%{transform:scaleX(0.000)}18.75%{transform:scaleX(0.000)}20.52%{transform:scaleX(0.000)}21.35%{transform:scaleX(0.249)}23.96%{transform:scaleX(0.833)}26.56%{transform:scaleX(0.998)}29.17%{transform:scaleX(0.800)}31.77%{transform:scaleX(0.409)}34.27%{transform:scaleX(0.000)}34.38%{transform:scaleX(0.000)}36.98%{transform:scaleX(0.000)}39.58%{transform:scaleX(0.000)}42.19%{transform:scaleX(0.000)}44.79%{transform:scaleX(0.000)}47.40%{transform:scaleX(0.000)}50.00%{transform:scaleX(0.000)}52.60%{transform:scaleX(0.000)}55.21%{transform:scaleX(0.000)}57.81%{transform:scaleX(0.000)}60.42%{transform:scaleX(0.000)}100%{transform:scaleX(0)}}
 @keyframes sgB{0%,8.3%{transform:scaleX(0)}10.94%{transform:scaleX(0.000)}11.86%{transform:scaleX(0.000)}13.54%{transform:scaleX(0.635)}16.15%{transform:scaleX(0.994)}18.75%{transform:scaleX(0.534)}20.52%{transform:scaleX(0.000)}21.35%{transform:scaleX(0.000)}23.96%{transform:scaleX(0.000)}26.56%{transform:scaleX(0.000)}29.17%{transform:scaleX(0.000)}31.77%{transform:scaleX(0.000)}34.27%{transform:scaleX(0.000)}34.38%{transform:scaleX(0.016)}36.98%{transform:scaleX(0.379)}39.58%{transform:scaleX(0.645)}42.19%{transform:scaleX(0.817)}44.79%{transform:scaleX(0.916)}47.40%{transform:scaleX(0.967)}50.00%{transform:scaleX(0.990)}52.60%{transform:scaleX(0.998)}55.21%{transform:scaleX(1.000)}57.81%{transform:scaleX(1.000)}60.42%{transform:scaleX(1.000)}100%{transform:scaleX(1)}}
 @keyframes sgZ{0%{transform:none}8.3%{transform:rotate(-5deg)}12.50%{transform:rotate(-2.89deg)}16.67%{transform:rotate(-0.39deg)}20.83%{transform:rotate(1.26deg)}25.00%{transform:rotate(1.67deg)}29.17%{transform:rotate(1.18deg)}33.33%{transform:rotate(0.38deg)}37.50%{transform:rotate(-0.24deg)}41.67%{transform:rotate(-0.48deg)}45.83%{transform:rotate(-0.41deg)}50.00%{transform:rotate(-0.19deg)}54.17%{transform:rotate(0.01deg)}58.33%{transform:rotate(0.11deg)}62.50%{transform:rotate(0.11deg)}66.67%{transform:rotate(0.06deg)}70.83%{transform:rotate(0.01deg)}75.00%{transform:rotate(-0.02deg)}79.17%{transform:rotate(-0.02deg)}83.33%{transform:rotate(-0.01deg)}87.50%{transform:rotate(-0.00deg)}91.67%{transform:rotate(0.00deg)}100%{transform:none}}
@@ -363,6 +364,9 @@ svg.mk{display:block;flex:none;overflow:visible}
   .ob-b{animation:swing linear both;animation-timeline:view(inline);animation-range:cover 0% cover 100%}
   @keyframes swing{0%{transform:translateY(16px) rotate(8deg) scale(.9)}20%,80%{transform:translateY(0) rotate(-1.2deg) scale(1)}100%{transform:translateY(16px) rotate(-8deg) scale(.9)}}
 }
+/* Reduce Motion: no swing, just a slight resting tilt, in turn (the app's Swing) */
+.rm .ob-b{transform:rotate(-1.4deg)}
+.rm .ob:nth-child(even) .ob-b{transform:rotate(1.1deg)}
 
 /* ---------- act 2: my reccos ---------- */
 /* The steps and the phone pin together; scrolling through the track moves the steps on. */

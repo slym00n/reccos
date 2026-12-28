@@ -596,9 +596,9 @@ def board(i, n, c, cu, sub, t, d, mo, note, first, soon, on='', vid=None):
         corner = '<span class="ob-w" aria-hidden="true">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
     # A dated Opens board carries its day, so the page drops it once the place has opened (site.js), between builds.
     return ('<a class="ob%s" href="/p/%s"%s><div class="ob-b">%s<div class="ob-d" style="color:%s" role="img" aria-label="%s">%s</div>'
-            '<div class="ob-m"><div class="ob-n">%s</div><div class="cap">%s · %s</div>%s%s</div>%s</div></a>') % (
+            '<div class="ob-m"><div class="ob-n">%s</div><div class="cap">%s</div>%s%s</div>%s</div></a>') % (
         ' soon' if soon else '', vid, (' data-on="%s"' % on) if soon and d and on else '', cut(i, 344, ground), hue, when, day,
-        E(n), E(' · '.join(x for x in (cu, sub) if x)), B.price(t), ('<p class="ob-note">%s</p>' % E(note)) if note else '', act, corner)
+        E(n), ' · '.join([E(x) for x in (cu, sub) if x] + [B.price(t)]), ('<p class="ob-note">%s</p>' % E(note)) if note else '', act, corner)
 
 
 KIND = {'music': 'ev-music', 'sport': 'ev-sport', 'party': 'ev-party', 'stage': 'ev-stage'}
