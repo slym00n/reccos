@@ -96,5 +96,12 @@
       183,
       187
     ]
-  }
+  },
+  "hero_skip": [
+    ["eatwithkevin", 44],
+    ["ezzatexplores", 1388],
+    ["ezzatexplores", 1817],
+    ["food.and.grace", 2069],
+    ["rahangsixpack", 2301]
+  ]
 }

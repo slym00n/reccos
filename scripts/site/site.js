@@ -61,9 +61,12 @@ class Component extends DCLogic {
     const hto = this.$('.hto');
     if (hto) {
       let n = 0;
+      const seen = new Set();  // one card an event: a Test's later days don't each take a place
       this.$$('.hcard[data-on]', hto).forEach((c) => {
         const on = c.dataset.on;
-        const show = on >= today && on <= last && n < 3;
+        const nm = this.$('.hlw', c), k = nm ? nm.textContent : on;
+        const show = on >= today && on <= last && n < 3 && !seen.has(k);
+        if (show) seen.add(k);
         c.classList.toggle('hc-off', !show);
         if (show) n++;
       });
@@ -190,7 +193,10 @@ class Component extends DCLogic {
     const h = this.$('.hero');
     if (!h) return;
     const seq = [['.m0', 0], ['.st1', 420], ['.m1', 600], ['.h1', 900], ['.lede', 1010], ['.get', 1120], ['.facts', 1230]];
-    seq.forEach(([s, t]) => {
+    // On a phone three dishes are dealt in where the chat would be, and the words follow them sooner.
+    const phone = this.deal(h, d + 120);
+    seq.forEach(([s, t0]) => {
+      const t = phone && t0 >= 900 ? t0 - 560 : t0;
       const e = h.querySelector(s);
       if (!e) return;
       const land = () => { e.classList.add('on'); if (s === '.get' && this.heroGet) this.heroGet(); };
@@ -211,6 +217,41 @@ class Component extends DCLogic {
       }, OUT);
     };
     this.later(again, d + 180 + 600 + HOLD);
+  }
+
+  // The phone hero's three prints: a different three each visit from the pool the build leaves on the page, never two of the
+  // same creator's or the same kind of food. Each lands once its photo is in (or after a second). Only phones fetch them.
+  deal(h, wait) {
+    const box = h.querySelector('.hdish'), src = h.querySelector('.hpool');
+    if (!box || !src) return false;
+    if (this.root.clientWidth > 700) {
+      // Turned or narrowed into a phone's width later: dealt then.
+      const late = () => { if (this.root.clientWidth <= 700 && !box.firstChild) this.deal(h, 0); };
+      this.on(window, 'resize', late, { passive: true });
+      return false;
+    }
+    let pool = [];
+    try { pool = JSON.parse(src.textContent); } catch (e) { return false; }
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const pick = [];
+    // At most one long name, dealt to the middle: the outer prints' chips have less room.
+    const long = (x) => x.n.length > 10;
+    pool.forEach((x) => { if (pick.length < 3 && !(long(x) && pick.some(long)) && !pick.some((y) => y.k === x.k || y.id === x.id || y.h === x.h)) pick.push(x); });
+    if (pick.length < 3) return false;
+    const l = pick.findIndex(long);
+    if (l >= 0) [pick[1], pick[l]] = [pick[l], pick[1]];
+    pick.forEach((x, i) => {
+      const a = document.createElement('a'), im = new Image(), t = document.createElement('span'), f = new Image(), n = document.createElement('span');
+      a.href = '/p/' + x.id; a.setAttribute('aria-label', x.n + ', reviewed by @' + x.h);
+      im.className = 'd'; im.alt = ''; im.src = x.p; f.alt = ''; f.src = x.f; t.className = 'hdp'; n.textContent = x.n;
+      t.append(f, n); a.append(im, t); box.append(a);
+      const land = () => a.classList.add('on');
+      if (this.rm) { land(); return; }
+      const seen = im.decode ? im.decode().catch(() => {}) : Promise.resolve();
+      this.later(() => Promise.race([seen, new Promise((r) => setTimeout(r, 1000))]).then(land), wait + i * 80);
+    });
+    h.classList.add('dished');
+    return true;
   }
 
   // The sort: one creator at a time (content.json's sort). Their video tiles fly into the phone and land on the photos of

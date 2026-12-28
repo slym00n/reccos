@@ -330,9 +330,9 @@ def guides_block():
                         E(p['v']['suburb'] or ''), B.price(p['v']['price_tier'] or 1), p['rank'], who))
     picks = ''
     for g in G['picks'][:3]:
-        picks += ('<a class="gpick" href="#get"><span class="gp-c">%s%s</span><span class="gp-t"><span class="k">%s</span><span class="t">%s</span>'
+        picks += ('<a class="gpick" href="/g/%s"><span class="gp-c">%s%s</span><span class="gp-t"><span class="k">%s</span><span class="t">%s</span>'
                   '<span class="by">%s<span>@%s · %d places</span></span></span>%s</a>') % (
-            ('<img src="%s" alt="" loading="lazy" decoding="async">' % img(g['cover'])) if g['cover'] else '', '<i class="gpl">%s</i>' % B.PLAY if g['video'] and g['cover'] else '',
+            g['id'], ('<img src="%s" alt="" loading="lazy" decoding="async">' % img(g['cover'])) if g['cover'] else '', '<i class="gpl">%s</i>' % B.PLAY if g['video'] and g['cover'] else '',
             E(g['kicker'] or 'Guide'), E(g['title']), face(g['handle'], 'f s'), E(g['handle'] or ''), g['n'], B.CHEV)
     return ('<div class="guides">'
             '<div class="gd-h rv"><div class="sh">%s<h3 class="h3">Guides</h3></div>'
@@ -408,14 +408,14 @@ def ask_block():
               '%s</div>') % (
         B.SBAR, share_mark(),
         q, EYES, first, tiles, len(rail), ONWARD, MAPI, chips, E(follow), EYES, second, place_videos(P).replace('class="rvr"', 'class="rvr pv1"'), row, ask_map(rail, chips.replace(' go', '')), q, B.CLOSE, SEND, vp)
-    return ('<div class="ask">'
-            '<div class="ask-t rv"><h2 class="h2">Or just ask.</h2>'
+    return ('<section class="w askw" id="ask"><div class="ask">'
+            '<div class="ask-t rv"><h2 class="h2">Just ask.</h2>'
             '<p class="lede">Type it the way you’d text a friend. reccos answers with the places that fit, and every foodie’s video of them, a swipe apart.</p>'
             '<div class="prompt">%s<span>%s</span></div>'
             '<ul class="ask-n"><li>%s<span>Ask a follow-up: what to order, somewhere cheaper, open later.</span></li>'
             '<li>%s<span>Knows what’s open, how far it is and what it costs. See it all on a map.</span></li>'
             '<li>%s<span>Ask about your own lists and friends too: “what did Julie love?”</span></li></ul></div>'
-            '%s</div>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, PLUSC, B.CLOCK, pfaces('J'), B.phone(screen, label=(
+            '%s</div></section>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, PLUSC, B.CLOCK, pfaces('J'), B.phone(screen, label=(
         'reccos answering “%s”: %s is the one, with %s too, each with a foodie’s video; then the places on a map, '
         'and a follow-up on what to order.') % (a['query'], P['v']['name'], ' and '.join(r['v']['name'] for r in rail[1:3]))))
 
@@ -556,7 +556,7 @@ def ask_player(P):
 
 
 # ---------- Just opened: ticket T2, and Heading to ----------
-def ticket(n, c, cu, sub, t, d, mo, note, first, soon, on=''):
+def ticket(n, c, cu, sub, t, d, mo, note, first, soon, on='', vid=None):
     hue, ground = B.CAT[c]
     if soon and d:
         stub = '<div class="tk-s" aria-label="Opens %s %s"><span class="k">Opens</span><span class="d">%s</span><span class="mo">%s</span></div>' % (d, mo, d, mo)
@@ -569,13 +569,13 @@ def ticket(n, c, cu, sub, t, d, mo, note, first, soon, on=''):
     else:
         stub = ('<div class="tk-s" style="background:%s" aria-label="Opened %s %s"><span class="k">Opened</span><span class="d">%s</span>'
                 '<span class="mo">%s</span>%s</div>') % (hue, d, mo, d, mo, B.SPARK)
-        act = '<span class="tk-a">%s%s</span>' % ('Give it the first recco' if first else 'Give it a recco', ONWARD)
+        act = '<span class="tk-a">%s%s</span>' % ('See the place', ONWARD)
         # Save, on the body's top corner level with the name (T2): the app's WantToggle, 20pt in ink, a 44pt target.
         corner = '<span class="tk-w" aria-hidden="true">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
     # A dated Opens ticket carries its day, so the page drops it once the place has opened (site.js), between builds.
-    return ('<a class="tk%s" href="#get"%s><div class="tk-b" style="background:%s"><div class="tk-m"><div class="tk-h"><span class="mw">%s</span>'
+    return ('<a class="tk%s" href="/p/%s"%s><div class="tk-b" style="background:%s"><div class="tk-m"><div class="tk-h"><span class="mw">%s</span>'
             '<div class="t"><div class="tk-n">%s</div><div class="cap">%s · %s</div></div>%s</div>%s%s</div>%s</div></a>') % (
-        ' soon' if soon else '', (' data-on="%s"' % on) if soon and d and on else '', ground, B.mk('lm-' + c, '', 'color:%s' % hue), E(n), E(' · '.join(x for x in (cu, sub) if x)), B.price(t),
+        ' soon' if soon else '', vid, (' data-on="%s"' % on) if soon and d and on else '', ground, B.mk('lm-' + c, '', 'color:%s' % hue), E(n), E(' · '.join(x for x in (cu, sub) if x)), B.price(t),
         corner, ('<p class="tk-note">%s</p>' % E(note)) if note else '', act, stub)
 
 
@@ -599,7 +599,7 @@ def heading_block():
         title = 'Heading to %s<span class="hlw">%s</span>?' % ('the ' if m['the'] else '', E(m['short']))
         pics = ''.join('<img src="%s" alt="" loading="lazy" decoding="async">' % img(u) for u in m['pics'])
         # No X: it's Not for me, which needs an account ("not shown signed out", Events › Heading to).
-        cards += ('<a class="hcard%s" href="#get" data-on="%s"><span class="hp">%s</span>'
+        cards += ('<a class="hcard%s" href="/join/" data-on="%s"><span class="hp">%s</span>'
                   '<span class="ht">%s</span><span class="hc k-%s">%s<span>%s · eat and drink near %s</span></span></a>') % (
             '' if m in show else ' hc-off', m['on'], pics, title, m['kind'] if m['kind'] in KIND else 'on',
             B.mk(KIND.get(m['kind'], 'lm-on')), when, E(m['near']))
@@ -757,3 +757,64 @@ def crowd():
 
 
 CROWD = '<span class="cp cp0"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc00"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc00)"><ellipse cx="-112.5" rx="108" ry="150" fill="#A6A8C8"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc01"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc01)"><ellipse cx="112.5" rx="108" ry="150" fill="#A6A8C8"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp1"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc10"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc10)"><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc11"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc11)"><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp2"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc20"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc20)"><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc21"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc21)"><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span>'
+
+
+# ---------- hero, on phones: what the foodies had ----------
+NEWEST, NAME = 8, 13   # how many of a creator's newest dishes to look through; the longest name a print can carry
+
+
+def appetising(im):
+    """How good a dish photo looks at a glance, or None for one that shouldn't open the page: too dark or washed out,
+    dull, or with a TikTok caption over it (near-white lettering hard against near-black). Tuned on 170 of them, 28 Dec."""
+    from PIL import Image, ImageChops, ImageFilter, ImageStat
+    r, g, b = im.split()
+    grey = im.convert('L')
+    white = ImageChops.darker(ImageChops.darker(r, g), b).point(lambda v: 255 if v >= 232 else 0)
+    dark = grey.filter(ImageFilter.MinFilter(5)).point(lambda v: 255 if v < 95 else 0)
+    caption = ImageStat.Stat(ImageChops.darker(white, dark)).mean[0] / 255 * 1000
+    light, colour = ImageStat.Stat(grey).mean[0], ImageStat.Stat(im.convert('HSV').split()[1]).mean[0]
+    return colour if caption <= 1 and 88 <= light <= 170 and colour >= 100 else None
+
+
+def hero_pool():
+    """One dish a creator: the best-looking photo among their newest, at an open place. Rebuilt with the page, so it
+    moves on as they post; the page deals three of them each visit (site.js deal())."""
+    import io, urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        return []
+    D = B.D
+    skip = {tuple(x) for x in B.CONTENT.get('hero_skip', [])}  # creator and venue: a photo that shouldn't open the page
+
+    def best(item):
+        h, c = item
+        ph = B.live.dish_photos(c['id'])
+        new = sorted((t for ts in c['been'].values() for t in ts), key=lambda t: t['at'], reverse=True)
+        top = None
+        for t in [t for t in new if t['venue'] in ph and t['venue'] in D['venues'] and (h, t['venue']) not in skip][:NEWEST]:
+            v = D['venues'][t['venue']]
+            if v.get('status') != 'open' or len(v['name']) > NAME: continue
+            try:
+                with urllib.request.urlopen(ph[v['id']], timeout=30) as r:
+                    im = ImageOps.fit(ImageOps.exif_transpose(Image.open(io.BytesIO(r.read()))).convert('RGB'), (264, 348))
+            except Exception:
+                continue
+            n = appetising(im)
+            if n is not None and (top is None or n > top[0]): top = (n, h, v, ph[v['id']])
+        return top
+    with ThreadPoolExecutor(6) as ex:
+        found = [t for t in ex.map(best, sorted(D['creators'].items())) if t]
+    return [{'id': v['id'], 'n': v['name'], 'h': h, 'k': B.live.kind(v) or v['category'], 'p': B.thumb(u, 360, 475), 'f': B.avatar(h)}
+            for _, h, v, u in found if B.avatar(h)]
+
+
+def hero_dishes():
+    """On a phone the first screen opens on food: three prints dealt from the pool where the group chat would be, each with
+    its place and opening that place's page. Too small a pool, or no JavaScript: the chat stays."""
+    import json
+    G['pool'] = pool = hero_pool()
+    if len(pool) < 9: return ''
+    return '<div class="hdish"></div><script type="application/json" class="hpool">%s</script>' % (
+        json.dumps(pool, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))

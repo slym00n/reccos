@@ -24,6 +24,7 @@ Everything people can open is in `site/`:
 `site/index.html` is built by `scripts/site/build.py` from reccos' public data, the same reads the profile page makes:
 
 - the hero's counts (foodies, reviews, places) and its creator profile;
+- on phones, the pool the hero deals three dishes from each visit: the best-looking photo among each creator's newest (`hero_pool()` in `parts_v2.py`);
 - the creator cards (photo, followers, reviews, top 3) and the creators strip;
 - Guides, Just opened (by the app's rules in `src/lib/openings.ts`), On this week's Heading to cards, and the Ask demo's place and foodies.
 
