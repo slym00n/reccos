@@ -26,7 +26,7 @@ Everything people can open is in `site/`:
 - the hero's counts (foodies, reviews, places) and its creator profile;
 - on phones, the pool the hero deals three dishes from each visit: the best-looking photo among each creator's newest (`hero_pool()` in `parts_v2.py`);
 - the creator cards (photo, followers, reviews, top 3) and the creators strip;
-- Guides, Just opened (by the app's rules in `src/lib/openings.ts`), On this week's Heading to cards, and the Ask demo's place and foodies.
+- Guides, Just opened (by the app's rules in `src/lib/openings.ts`; its cards are the app's boards, `Board.tsx`, and its mark the door sign, `DoorSign.tsx`), On this week's Heading to cards, and the Ask demo's place and foodies.
 
 Who and what is featured is chosen in `scripts/site/content.json`; everything else is live. The page's phone screens are scripted stories drawn to match the app.
 

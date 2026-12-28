@@ -48,7 +48,7 @@ class Component extends DCLogic {
 
   // The page is rebuilt weekly (each rebuild is a Netlify deploy), so its dated parts keep themselves right in between,
   // on Melbourne's day: On this week shows the soonest three Heading to events from today to six days on (none: the
-  // block steps out), and an Opens ticket whose day has come steps out until the next build shows it opened.
+  // block steps out), and an Opens board whose day has come steps out until the next build shows it opened.
   dated() {
     let today = '';
     try {
@@ -72,7 +72,7 @@ class Component extends DCLogic {
       });
       hto.classList.toggle('hto-off', !n);
     }
-    this.$$('.tk[data-on]').forEach((k) => k.classList.toggle('tk-off', k.dataset.on <= today));
+    this.$$('.ob[data-on]').forEach((k) => k.classList.toggle('ob-off', k.dataset.on <= today));
     // When a creator went, on the visitor's day (data.py's ago).
     const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     this.$$('[data-ago]').forEach((n) => {
@@ -689,12 +689,12 @@ class Component extends DCLogic {
     loop();
   }
 
-  // Just opened: arrows page through the tickets, and a mouse can drag the rail. Touch and trackpads scroll it natively.
+  // Just opened: arrows page through the boards, and a mouse can drag the rail. Touch and trackpads scroll it natively.
   rail() {
     const r = this.$('.jo .rail');
     if (!r) return;
     const prev = this.$('.jo .rn.prev'), next = this.$('.jo .rn.next');
-    const step = () => { const t = r.querySelector('.tk'); return (t ? t.offsetWidth : 320) + (parseFloat(getComputedStyle(r).columnGap) || 14); };
+    const step = () => { const t = r.querySelector('.ob'); return (t ? t.offsetWidth : 320) + (parseFloat(getComputedStyle(r).columnGap) || 14); };
     const sync = () => {
       const max = r.scrollWidth - r.clientWidth;
       if (prev) prev.disabled = r.scrollLeft <= 4;
@@ -711,7 +711,7 @@ class Component extends DCLogic {
     this.on(r, 'scroll', sync, { passive: true });
     this.on(window, 'resize', sync);
     sync();
-    // Mouse drag, then settle on the nearest ticket in the direction of the drag.
+    // Mouse drag, then settle on the nearest board in the direction of the drag.
     let d = null;
     const kill = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
     this.on(r, 'dragstart', (e) => e.preventDefault());

@@ -11,7 +11,7 @@ Object.assign(Component.prototype, {
   },
 
   // TiltedCard and SpotlightCard: under a mouse, a card with photos (a creator's, On this week's) turns towards the pointer,
-  // and a creator card's own colour follows. Springs back upright when the mouse leaves. Not the tickets: they have their
+  // and a creator card's own colour follows. Springs back upright when the mouse leaves. Not Just opened's boards: they have their
   // swing, and one card makes one move.
   tilt() {
     let fine = false;
