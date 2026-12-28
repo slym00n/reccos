@@ -98,6 +98,7 @@ class Component extends DCLogic {
     this.blink();
     const d = this.launch();
     if (this.fx) this.fx(d);  // fx.js: the headline's words, the counts and the ticket
+    if (this.cardsFx) this.cardsFx();  // fxcards.js: the cards
     this.hero(d);
     this.sort(d + 1500);
     this.ask2();
