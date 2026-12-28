@@ -34,9 +34,6 @@ PLUS = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="current
         '<path d="M12 5v14M5 12h14"/></svg>')
 SEND = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0B0C1E" stroke-width="2.4" stroke-linecap="round" '
         'stroke-linejoin="round"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></svg>')
-# A list bullet for "ask a follow-up", drawn as PLAYC and CLOCK are (a 2pt ring, its glyph inside).
-PLUSC = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#C4C6E3" stroke-width="2" stroke-linecap="round">'
-         '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>')
 
 
 _shm = [0]
@@ -130,11 +127,6 @@ PEOPLE = {'J': (0, 'Julie'), 'S': (4, 'Simon')}
 def pf(k, cls='pf'):
     c = PEOPLE[k][0]
     return '<span class="%s" style="background:%s;color:%s">%s</span>' % (cls, B.TINT[c], B.ACC[c], k)
-
-
-def pfaces(ks):
-    """Small faces (rounded squares) as a list's bullet: people, where the line is about people."""
-    return '<span class="pfs" aria-hidden="true">%s</span>' % ''.join(pf(k) for k in ks)
 
 
 def face(h, size_cls='f'):
@@ -593,9 +585,9 @@ def board(i, n, c, cu, sub, t, d, mo, note, first, soon, on='', vid=None):
         corner = '<span class="ob-w" aria-hidden="true">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
     # A dated Opens board carries its day, so the page drops it once the place has opened (site.js), between builds.
     return ('<a class="ob%s" href="/p/%s"%s><div class="ob-b">%s<div class="ob-d" style="color:%s" role="img" aria-label="%s">%s</div>'
-            '<div class="ob-m"><div class="ob-n">%s</div><div class="cap">%s</div>%s%s</div>%s</div></a>') % (
+            '<div class="ob-m"><div class="ob-n">%s</div><div class="cap">%s</div>%s</div>%s</div></a>') % (
         ' soon' if soon else '', vid, (' data-on="%s"' % on) if soon and d and on else '', cut(i, 344, ground), hue, when, day,
-        E(n), ' · '.join([E(x) for x in (cu, sub) if x] + [B.price(t)]), '', act, corner)
+        E(n), ' · '.join([E(x) for x in (cu, sub) if x] + [B.price(t)]), act, corner)
 
 
 KIND = {'music': 'ev-music', 'sport': 'ev-sport', 'party': 'ev-party', 'stage': 'ev-stage'}

@@ -222,10 +222,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 .ask-t{display:flex;flex-direction:column;align-items:flex-start;gap:20px;max-width:520px}
 .prompt{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 22px 0 16px;border-radius:26px;background:var(--n800);font-size:18px;line-height:24px}
 .prompt svg{width:22px;height:22px;flex:none}
-.ask-n{display:flex;flex-direction:column;gap:12px;margin:8px 0 0;padding:0;list-style:none;font-size:16px;line-height:22px;color:var(--mut)}
-.ask-n li{display:flex;gap:12px;align-items:flex-start}
-.ask-n li>span:last-child{text-wrap:pretty}
-.ask-n svg{width:20px;height:20px;margin-top:1px;flex:none}
 
 /* ask screen */
 .abox{margin:0 20px;min-height:50px;border-radius:24px;background:var(--n800);display:flex;align-items:center;gap:8px;padding:0 16px}
@@ -253,7 +249,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 .stack img{width:22px;height:22px;border-radius:6px;box-shadow:0 0 0 2px var(--n950)}
 .stack img+img{margin-left:-9px}
 .save{margin:6px 0 0 42px;height:44px;display:flex;align-items:center;gap:7px;font-size:15px;line-height:20px;font-weight:500;color:var(--redt)}
-.faq .faq-m{color:var(--redt);white-space:nowrap}.faq-m svg{width:16px;height:16px;flex:none}
 .save svg{width:18px;height:18px}
 .credit{position:absolute;right:10px;top:10px;padding:3px 8px;border-radius:10px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);font-size:11px;line-height:14px;font-weight:500}
 .arow{padding:13px 20px;border-bottom:1px solid var(--n800)}
@@ -307,7 +302,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 .jo{margin-top:150px}
 .sh{display:flex;align-items:center;gap:14px}
 .sh svg{width:34px;height:34px;color:var(--gold)}
-.sh-l{margin-top:10px;font-size:17px;line-height:24px;color:var(--mut)}
 .jo-h{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
 .rn-g{display:flex;gap:10px;flex:none}
 .rc .rn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--n800);color:var(--ink);cursor:pointer;transition:transform 320ms var(--bounce),background 220ms var(--snap),color 220ms var(--snap)}
@@ -335,7 +329,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 .ob-n{font-size:17px;line-height:22px;font-weight:500;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ob:not(.soon) .ob-n{padding-right:26px}
 .ob-m .cap{line-height:17px}
-.ob-note{margin-top:8px;font-size:13px;line-height:17.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ob-a{margin-top:auto;padding-top:4px;display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:15px;line-height:19px;font-weight:500;letter-spacing:-.2px;color:var(--redt)}
 .ob-a svg{width:18px;height:18px}
 .ob-a .ow{width:17px;height:17px;margin-top:1px;transition:transform 320ms var(--bounce)}
@@ -578,7 +571,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 .light{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 24px;border-radius:16px;background:var(--ink);color:var(--n950)!important;font-size:17px;line-height:22px;font-weight:700;transition:transform 320ms var(--bounce),box-shadow 320ms var(--glide)}
 .light:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .light:active{transform:scale(.96);transition-duration:110ms}
-.mail{font-size:15px;line-height:20px;color:var(--mut)}
 .strip{position:relative;height:330px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .strip-in{position:absolute;left:0;top:0;height:100%;display:flex;gap:20px;align-items:center;animation:marq var(--md,16s) linear infinite}
 @keyframes marq{to{transform:translateX(-50%)}}
@@ -678,7 +670,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 @container pg (min-width:701px) and (max-width:1000px){
   .lede,.ask-t,.crt-t{max-width:none}
   .lede{text-wrap:pretty}
-  .ask-t .prompt,.ask-n{align-self:center}
+  .ask-t .prompt{align-self:center}
 }
 /* ---------- tablet: 1000 and under ---------- */
 @container pg (max-width:1000px){
@@ -1121,16 +1113,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 .hmarks .shm{width:24px;height:24px;display:block}
 .pf.pfme{width:32px;height:32px;border-radius:9px;font-size:15px}
 /* people as list bullets (rounded squares, 28% corners), overlapping with a page-coloured cut-out */
-.pfs{display:flex;flex:none;margin-top:1px}
-.pfs .pf{width:20px;height:20px;border-radius:5.6px;font-size:11px;vertical-align:0;box-shadow:0 0 0 2px var(--n950)}
-.pfs .pf+.pf{margin-left:-6px}
-/* Where to?'s list: one icon column, so two faces and a single mark start their words on one line */
-.wt .ask-n li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px}
-.wt .ask-n li>:first-child{justify-self:center}
-.wt .ask-n .pfs .pf{width:16px;height:16px;border-radius:4.5px;font-size:10px}
-/* two faces in the 28pt column: overlapping 4pt, so Julie's J still shows beside Simon's cut-out */
-.wt .ask-n .pfs .pf+.pf{margin-left:-4px}
-.wt .ask-n .pfs{margin-top:2px}
 
 .scr.play.st3 .mlrows .prow.new .sc{animation:pop 420ms var(--bounce) 2600ms both}
 .lcard{position:absolute;left:10px;right:10px;bottom:28px;padding:16px 16px 14px}
@@ -1210,7 +1192,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 @keyframes crL2{0%{transform:translate(0px,0px)} 33%{transform:translate(0px,0px)} 37%{transform:translate(-55px,-35px)} 44%{transform:translate(-55px,-35px)} 48%{transform:translate(50px,-35px)} 55%{transform:translate(50px,-35px)} 58%{transform:translate(0px,0px)} 61%{transform:translate(0px,0px)} 64%{transform:translate(60px,-30px)} 80%{transform:translate(60px,-30px)} 84%{transform:translate(0px,0px)} 100%{transform:translate(0px,0px)}}
 .crowd .cp2{left:19.5px;top:37.5px;width:28.5px;height:20.011px;transform:rotate(-4deg)}
 .crowd .cp2{animation:crT2 8s var(--bounce) infinite,crO2 8s var(--bounce) infinite}.crowd .cp2 .cl{animation:crL2 8s cubic-bezier(.42,0,.58,1) infinite}
-.wt .ask-n .peek.li{width:20px;height:14px;color:#C4C6E3;--bgp:var(--n950)}
 .wss{position:absolute;inset:0}
 .wss .scr{opacity:0;transition:opacity 420ms var(--glide)}
 .wss .scr.on{opacity:1}
@@ -1490,7 +1471,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 /* ---------- website refresh (28 Dec 2026) ---------- */
 /* Just ask: its own section, the phone on the left, across from the hero's */
 .askw{padding-top:120px}.askw .ask{margin-top:0;grid-template-columns:auto minmax(0,1fr)}.askw .ask-t{order:2;justify-self:center}
-.askw .ask-t .prompt,.askw .ask-n{align-self:flex-start}
+.askw .ask-t .prompt{align-self:flex-start}
 .end .end-qr{margin-top:-8px;text-align:left}
 @container pg (min-width:820px) and (max-width:1000px){.askw .ask{grid-template-columns:auto minmax(0,1fr);gap:52px}}
 @container pg (max-width:819px){.askw .ask{grid-template-columns:minmax(0,1fr)}.askw .ask-t{order:0;justify-self:start}}
@@ -1525,5 +1506,29 @@ svg.mk{display:block;flex:none;overflow:visible}
 @container pg (max-width:350px){.dished .hdish{height:142px}.hdish a{height:140px}.hdish .hdp{padding:0 7px}.hdish .hdp img{display:none}}
 
 /* ---------- lighter copy (29 Dec 2026): a headline, one line, then the picture ---------- */
-.faq-m{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:20px;font-size:17px;line-height:24px;font-weight:500;color:var(--redt)}
-
+/* Discover's three parts (Guides, Just opened, On this week) keep one beat between them, and one from heading to cards.
+   The boards' rail already holds 26px above and 30px below its boards, for their tilt (22 and 26 on phones). */
+.guides,.jo{margin-top:120px}.hto{margin-top:90px}
+.gd-g,.hrail{margin-top:30px}
+/* Beside a phone, a short text column has half the page and the phone sits in the middle of the other half */
+@container pg (min-width:1001px){
+  .askw .ask,.wt{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .askw .ask-t{justify-self:start}
+}
+.faq .faq-m{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:20px;font-size:17px;line-height:24px;font-weight:500;color:var(--redt);white-space:nowrap}
+.faq-m svg{width:18px;height:18px;flex:none;transition:transform 320ms var(--bounce)}
+.faq-m:hover svg{transform:translateX(4px)}
+@container pg (max-width:700px){
+  .guides,.jo{margin-top:96px}.hto{margin-top:70px}
+  .gd-g,.hrail{margin-top:26px}
+  /* a Guide's name whole, on two lines where it needs them */
+  .gp-t .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+.end p{text-wrap:balance}
+/* the smallest phones: one face, so "11 creators have been" fits whole; no chevron, so a Guide's name does too (the
+   creator cards drop theirs on every phone); the counts close up to stay on one line */
+@container pg (max-width:350px){
+  .land .fs .f:nth-child(n+2),.gpick .chev{display:none}
+  .gp-t .t{font-size:18px;line-height:22px}
+  .facts{flex-wrap:nowrap;gap:7px;font-size:12px;white-space:nowrap}.facts li{gap:7px}
+}

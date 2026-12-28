@@ -207,7 +207,7 @@ FAQ = [
     ('Is it only Melbourne?', 'For now, yes. reccos is starting with Melbourne and the people who review its food.'),
     ('Is there an Android app?', 'Not yet. reccos is iPhone only for now.'),
     ('How do scores work?', 'You say how it was, and a few quick head\u2011to\u2011heads place it on your list. That gives it a score out of 10. We don’t score food creators’ reviews.'),
-    ('I make food videos. How do I claim my\u00a0page?', 'Email <a href="mailto:hi@getreccos.com">hi@getreccos.com</a> and we’ll send you a private link. We never post for you.'),
+    ('I make food videos. How do I claim my\u00a0page?', 'Email <a href="mailto:hi@getreccos.com">hi@getreccos.com</a> and, if your page is ready, we’ll send you a private link to claim it. We never post for you.'),
 ]
 
 def header():
@@ -243,14 +243,14 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1" aria-label="Stop scrolling for somewhere to eat.">Stop scrolling for somewhere <span class="rw" data-words="near you.|open late.|cheap.|new.">to eat.</span></h1>'
-            '<p class="lede">reccos puts Melbourne’s food TikToks <span class="hl hl-s">all in one\u00a0place</span>.</p>'
+            '<p class="lede">reccos puts Melbourne’s TikTok food reviews <span class="hl hl-s">in\u00a0one\u00a0place</span>.</p>'
             '<div class="get" id="get">'
             # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
             # badge can't be used before reccos is on the App Store), with one honest line on how it installs today.
             '<div class="get-l"><a class="gta gbig" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
             '<p class="jnote">Free on iPhone, through Apple’s TestFlight app.</p>'
             '<p class="ionly">reccos is iPhone only for now.</p>%s</div>'
-            '<div class="qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos</b><span>Point your iPhone camera here.</span></div></div>'
+            '<div class="qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos on\u00a0your\u00a0iPhone</b></div></div>'
             '</div>'
             '<ul class="facts"><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
@@ -286,7 +286,7 @@ def discover():
     return ('<section class="act w" id="discover">'
             '<div class="ahead rv"><div class="lock" role="img" aria-label="discover reccos"><span class="lw" aria-hidden="true">discover</span><wbr>%s</div>'
             '<h2 class="h2">Follow the foodies you trust.</h2>'
-            '<p class="lede">Every place they’ve been, and what they\u00a0ordered.</p></div>'
+            '<p class="lede">Every place they’ve reviewed, and what they\u00a0had.</p></div>'
             '<div class="cards" data-io>%s</div>'
             '%s%s</section>') % (wm(label=''), cards, V2.guides_block(), just_opened())
 
@@ -312,7 +312,7 @@ def mine():
                    for a, d, r, c in [(-100, 80, 160, '#FFC247'), (-60, 84, -140, '#ECEBFF'), (-130, 92, 200, '#F5303F'), (-20, 66, -120, '#FFC247'), (-165, 64, 150, '#ECEBFF'), (-80, 130, -180, '#F5303F'), (-115, 126, 120, '#FFC247'), (-45, 124, -160, '#ECEBFF')])
     burst = '<span class="ring"></span>' + hearts + conf
     s1, s2, s3 = V2.stack_screens()
-    chs = [('Give it a recco.', 'One tap, right where you\u00a0are.'),
+    chs = [('Give it a recco.', 'Say how it was, in one\u00a0tap.'),
            ('A couple of quick head\u2011to\u2011heads.', 'Three at most, and your score’s\u00a0done.'),
            ('Your list sorts itself.', 'Best place at the\u00a0top.')]
     ch = ''.join(('<button class="ch" type="button"><span class="tl" aria-hidden="true"><i></i></span><span class="se" aria-hidden="true">'
@@ -322,7 +322,7 @@ def mine():
     return ('<section class="act w mine" id="mine">'
             '<div class="ahead rv"><div class="lock" role="img" aria-label="my reccos"><span class="lw" aria-hidden="true">my</span><wbr>%s</div>'
             '<h2 class="h2">Your places, in your order.</h2>'
-            '<p class="lede">Been somewhere? Give it a recco and your list sorts\u00a0itself.</p></div>'
+            '<p class="lede">Everywhere you’ve been, scored by\u00a0you.</p></div>'
             '<div class="pin"><div class="bars" role="group" aria-label="Steps">%s</div><div class="chs">%s</div>'
             '<div class="pinside" data-loop>%s</div></div>%s%s</section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3), label='The recco stack over Tori no Keiji’s page: How was it? Loved it. A quick head-to-head with Ikkoryu Fukuoka Ramen. Then Tori no Keiji lands at number 1 of Simon’s 6 restaurants, at 9.6.'), payoff(), V2.whereto_block())
 
@@ -374,13 +374,13 @@ def faq():
     for i, (q, a) in enumerate(FAQ):
         cols[0 if i < half else 1] += ('<div class="qa"><button type="button" aria-expanded="false"><span>%s</span><span class="x" aria-hidden="true"></span></button>'
                         '<div class="ans"><div><p>%s</p></div></div></div>') % (e(q), a)
-    return ('<section class="faq w" id="faq"><h2 class="h2 rv">Q&amp;A</h2><div class="faq-g"><div class="faq-c">%s</div><div class="faq-c">%s</div></div><a class="faq-m" href="support/">More in Help%s</a></section>') % (*cols, V2.ONWARD)
+    return ('<section class="faq w" id="faq"><h2 class="h2 rv">Q&amp;A</h2><div class="faq-g"><div class="faq-c">%s</div><div class="faq-c">%s</div></div><a class="faq-m" href="support/#how">More in Help%s</a></section>') % (*cols, V2.ONWARD)
 
 def closing():
     return ('<section class="end w rv"><div><div class="lock" role="img" aria-label="make your own reccos"><span class="lw" aria-hidden="true">make your own</span><wbr>%s</div>'
-            '<p>Discover where Melbourne’s foodies eat, then recco your own.</p></div>'
+            '<p>Recco where you eat and drink, then share one link.</p></div>'
             '<a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
-            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos</b><span>Point your iPhone camera here.</span></div></div>'
+            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos on\u00a0your\u00a0iPhone</b></div></div>'
             '</section>'
             '<footer class="ft"><div class="w"><span class="ft-l"><a href="support/">Help</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), JOIN, ARROW, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
 
