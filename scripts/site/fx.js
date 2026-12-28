@@ -1,10 +1,9 @@
 // Three effects adapted from React Bits (https://reactbits.dev, (c) 2026 David Haz, MIT + Commons Clause: fine to use as
 // part of a site, not to resell or repackage as components): RotatingText, CountUp and TearTicket. Theirs are React
 // components on the motion library; these are the same ideas in plain JS, on reccos' own curves, so the page needs neither.
-// Reduce Motion: the words, counts and ticket all rest. /?fx=off shows the page without them (PREVIEW ONLY).
+// Reduce Motion: the words, counts and ticket all rest.
 Object.assign(Component.prototype, {
   fx(d) {
-    if (/[?&]fx=off\b/.test(location.search)) return;
     this.words(d);
     this.rolls();
     this.tear();
@@ -39,7 +38,7 @@ Object.assign(Component.prototype, {
       w.appendChild(now);
       void w.offsetWidth;
       now.classList.add('go');
-      const gone = 170 + now.children.length * 18;
+      const gone = 220 + (now.children.length - 1) * 18;
       this.later(() => {
         then.classList.add('come');
         w.textContent = '';
@@ -77,7 +76,7 @@ Object.assign(Component.prototype, {
     });
     this.heroFacts = () => {
       this.later(() => f.classList.add('roll'), 120);
-      this.later(() => { f.classList.remove('roll'); bs.forEach(([b, t]) => { b.textContent = t; }); }, 2300);
+      this.later(() => { f.classList.remove('roll'); bs.forEach(([b, t]) => { b.textContent = t; }); }, 1400);
     };
   },
 
@@ -86,7 +85,7 @@ Object.assign(Component.prototype, {
   tear() {
     const a = this.$('.end .tix'), src = a && a.querySelector('.tix-in');
     if (!src) return;
-    const S = 82, R = 18, NOTCH = 8, HOLE = 5, HOLES = 7, LIMIT = 24 * Math.PI / 180, STRETCH = 13, DRAG = 0.4;
+    const S = 88, R = 18, NOTCH = 10, HOLE = 6, SLIT = 1.5, HOLES = 7, LIMIT = 24 * Math.PI / 180, STRETCH = 13, DRAG = 0.4;
     const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), f = (n) => n.toFixed(2);
     const NS = 'http://www.w3.org/2000/svg';
     const body = document.createElement('span'), stub = document.createElement('span'), fib = document.createElementNS(NS, 'svg');
@@ -100,15 +99,15 @@ Object.assign(Component.prototype, {
       const w = src.offsetWidth, h = src.offsetHeight;
       if (!w || (w === W && h === H)) return;
       W = w; H = h; X = W - S;
-      const bridge = (H - 2 * NOTCH - HOLES * HOLE) / (HOLES + 1), r = HOLE / 2;
+      const bridge = (H - 2 * NOTCH - HOLES * HOLE) / (HOLES + 1), r = SLIT, n = 'A' + NOTCH + ',' + NOTCH + ' 0 0 0 ', q = 'A' + r + ',' + r + ' 0 0 0 ';
       br = [];
       for (let i = 0; i <= HOLES; i++) { const y = NOTCH + i * (bridge + HOLE); br.push({ y0: y, y1: y + bridge, y: y + bridge / 2 }); }
-      let b = 'M' + R + ',0L' + (X - NOTCH) + ',0A8,8 0 0 0 ' + X + ',' + NOTCH, s = '';
-      br.forEach((p, i) => { b += 'L' + X + ',' + f(p.y1); if (i < HOLES) b += 'A' + r + ',' + r + ' 0 0 0 ' + X + ',' + f(p.y1 + HOLE); });
-      b += 'A8,8 0 0 0 ' + (X - NOTCH) + ',' + H + 'L' + R + ',' + H + 'A18,18 0 0 1 0,' + (H - R) + 'L0,' + R + 'A18,18 0 0 1 ' + R + ',0Z';
-      s = 'M' + (X + NOTCH) + ',0L' + (W - R) + ',0A18,18 0 0 1 ' + W + ',' + R + 'L' + W + ',' + (H - R) + 'A18,18 0 0 1 ' + (W - R) + ',' + H + 'L' + (X + NOTCH) + ',' + H + 'A8,8 0 0 0 ' + X + ',' + (H - NOTCH);
-      for (let i = HOLES; i >= 0; i--) { s += 'L' + X + ',' + f(br[i].y0); if (i > 0) s += 'A' + r + ',' + r + ' 0 0 0 ' + X + ',' + f(br[i].y0 - HOLE); }
-      s += 'A8,8 0 0 0 ' + (X + NOTCH) + ',0Z';
+      let b = 'M' + R + ',0L' + (X - NOTCH) + ',0' + n + X + ',' + NOTCH, s = '';
+      br.forEach((p, i) => { b += 'L' + X + ',' + f(p.y1); if (i < HOLES) b += q + f(X - r) + ',' + f(p.y1 + r) + 'V' + f(p.y1 + HOLE - r) + q + X + ',' + f(p.y1 + HOLE); });
+      b += n + (X - NOTCH) + ',' + H + 'L' + R + ',' + H + 'A18,18 0 0 1 0,' + (H - R) + 'L0,' + R + 'A18,18 0 0 1 ' + R + ',0Z';
+      s = 'M' + (X + NOTCH) + ',0L' + (W - R) + ',0A18,18 0 0 1 ' + W + ',' + R + 'L' + W + ',' + (H - R) + 'A18,18 0 0 1 ' + (W - R) + ',' + H + 'L' + (X + NOTCH) + ',' + H + n + X + ',' + (H - NOTCH);
+      for (let i = HOLES; i >= 0; i--) { s += 'L' + X + ',' + f(br[i].y0); if (i > 0) s += q + f(X + r) + ',' + f(br[i].y0 - r) + 'V' + f(br[i].y0 - HOLE + r) + q + X + ',' + f(br[i].y0 - HOLE); }
+      s += n + (X + NOTCH) + ',0Z';
       src.style.clipPath = "path('" + b + "')";
       twin.style.clipPath = "path('" + s + "')";
       fib.textContent = '';
@@ -145,7 +144,8 @@ Object.assign(Component.prototype, {
       return !left;
     };
     let open = false;
-    const go = () => { if (open) return; open = true; this.later(() => { window.location.href = a.href; }, 260); this.later(() => { open = false; zero(); paint(); a.classList.remove('held'); }, 2600); };
+    // It goes the moment it's off: the stub falls while the next page loads, so the fall never makes anyone wait.
+    const go = () => { if (open) return; open = true; window.location.href = a.href; this.later(() => { open = false; zero(); paint(); a.classList.remove('held'); }, 2600); };
     const drop = () => { s.ph = 'drop'; s.age = 0; go(); };
     let last = 0;
     const tick = (now) => {
@@ -156,7 +156,8 @@ Object.assign(Component.prototype, {
       else if (s.ph === 'held') {
         const at = Math.atan2(s.py - s.hy, s.px - X) - s.a0, want = Math.atan2(Math.sin(at), Math.cos(at)) * s.sign;
         const hold = s.out.filter((o) => !o).length / s.out.length;
-        s.th += (clamp(want * (1 - DRAG * hold), 0, LIMIT + 0.1) - s.th) * ease(0.035);
+        const pull = clamp((s.px - s.sx - 12) / 34, 0, 1) * (LIMIT + 0.05);  // straight out, away from the ticket: all a sideways swipe on a phone can do
+        s.th += (clamp(Math.max(want, 0) * (1 - DRAG * hold) + pull, 0, LIMIT + 0.1) - s.th) * ease(0.035);
         s.x += (clamp((s.px - s.sx) * 0.05, -1, 4) - s.x) * ease(0.05);
         if (snap()) { s.ph = 'free'; s.bv -= 90; }
       } else if (s.ph === 'auto') {
@@ -183,13 +184,16 @@ Object.assign(Component.prototype, {
     const run = () => { if (s.raf) return; last = performance.now(); s.raf = requestAnimationFrame(tick); };
     this._offs.push(() => cancelAnimationFrame(s.raf));
     const local = (e) => { const r = a.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2 + W / 2, e.clientY - r.top - r.height / 2 + H / 2]; };
+    // Under a mouse the ticket has already straightened (tixJelly): held, it stays straight rather than jumping back to its tilt.
+    let mouse = false;
+    const hold = () => { a.classList.add('held'); if (mouse) a.classList.add('flat'); };
     const busy = () => ['held', 'free', 'auto', 'drop', 'gone'].includes(s.ph);
 
     // It shows it tears: the stub lifts under a mouse, and once each time the ticket hops.
     const peek = () => { if (!busy()) { s.ph = 'peek'; run(); } };
     const rest = () => { if (s.ph === 'peek') { s.ph = 'back'; run(); } };
     this.on(a, 'pointerenter', (e) => { if (e.pointerType === 'mouse') peek(); });
-    this.on(a, 'pointerleave', rest);
+    this.on(a, 'pointerleave', () => { a.classList.remove('flat'); rest(); });
     const hop = () => this.later(() => { peek(); this.later(() => { if (!a.matches(':hover')) rest(); }, 420); }, 3000);
     this.on(a, 'animationstart', (e) => { if (e.target === a && /^tixBounce/.test(e.animationName)) this.later(hop, 1); });
     this.on(a, 'animationiteration', (e) => { if (e.target === a && /^tixBounce/.test(e.animationName)) hop(); });
@@ -197,12 +201,12 @@ Object.assign(Component.prototype, {
     this.on(a, 'dragstart', (e) => e.preventDefault());
     this.on(a, 'pointerdown', (e) => {
       if (e.button || busy()) return;
-      s.moved = false;
+      s.moved = false; mouse = e.pointerType === 'mouse';
       const [x, y] = local(e);
       if (x < X - 6) return;
       try { a.setPointerCapture(e.pointerId); } catch (err) {}
       const keep = s.raf; zero(); s.raf = keep;
-      a.classList.add('held');
+      hold();
       Object.assign(s, { id: e.pointerId, ph: 'held', px: x, py: y, sx: x, sy: y, gx: x, gy: y, pvx: 0, pvy: 0, pt: performance.now() });
       const top = y < H / 2;
       s.sign = top ? 1 : -1; s.hy = top ? H - NOTCH : NOTCH;
@@ -234,7 +238,7 @@ Object.assign(Component.prototype, {
       if (s.moved) { s.moved = false; return; }
       if (busy()) return;
       const keep = s.raf; zero(); s.raf = keep;
-      a.classList.add('held');
+      hold();
       s.ph = 'auto'; run();
     });
     // Back from the invite page: a whole ticket again.

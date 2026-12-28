@@ -3,7 +3,7 @@
 // Reduce Motion: all at rest. /?cards=off shows the page without them (PREVIEW ONLY).
 Object.assign(Component.prototype, {
   cardsFx() {
-    if (/[?&](cards|fx)=off\b/.test(location.search) || this.rm) return;
+    if (/[?&]cards=off\b/.test(location.search) || this.rm) return;
     this.root.classList.add('cfx');
     this.tilt();
     this.deal();
