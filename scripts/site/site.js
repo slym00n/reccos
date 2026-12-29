@@ -46,33 +46,13 @@ class Component extends DCLogic {
     return o;
   }
 
-  // The page is rebuilt weekly (each rebuild is a Netlify deploy), so its dated parts keep themselves right in between,
-  // on Melbourne's day: On this week shows the soonest three Heading to events from today to six days on (none: the
-  // block steps out), and an Opens board whose day has come steps out until the next build shows it opened.
+  // The page is rebuilt now and then, so its dates keep themselves right in between, on Melbourne's day.
   dated() {
     let today = '';
     try {
       today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     } catch (e) { return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return;
-    const t = new Date(today + 'T00:00:00Z');
-    t.setUTCDate(t.getUTCDate() + 6);
-    const last = t.toISOString().slice(0, 10);
-    const hto = this.$('.hto');
-    if (hto) {
-      let n = 0;
-      const seen = new Set();  // one card an event: a Test's later days don't each take a place
-      this.$$('.hcard[data-on]', hto).forEach((c) => {
-        const on = c.dataset.on;
-        const nm = this.$('.hlw', c), k = nm ? nm.textContent : on;
-        const show = on >= today && on <= last && n < 3 && !seen.has(k);
-        if (show) seen.add(k);
-        c.classList.toggle('hc-off', !show);
-        if (show) n++;
-      });
-      hto.classList.toggle('hto-off', !n);
-    }
-    this.$$('.ob[data-on]').forEach((k) => k.classList.toggle('ob-off', k.dataset.on <= today));
     // When a creator went, on the visitor's day (data.py's ago).
     const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     this.$$('[data-ago]').forEach((n) => {
@@ -107,11 +87,7 @@ class Component extends DCLogic {
     this.cheek();
     this.creators();
     this.steps();
-    this.whereto();
-    this.spin();
     this.thread();
-    this.strip();
-    this.rail();
     this.faq();
     this.film();
   }
@@ -202,48 +178,7 @@ class Component extends DCLogic {
     });
   }
 
-  // The wordmark's eyes look, as the app's marks do: towards the mouse, or on a phone the way you're scrolling, then back.
-  glance() {
-    if (this.rm || this.cv) return;
-    const eyes = this.$$('svg.wm.live').map((s) => ({ s, x: 0, y: 0, tx: 0, ty: 0, cuts: Array.from(s.querySelectorAll('.open')).map((r) => ({ r, at: r.getAttribute('transform') })) }));
-    let raf = 0, back = 0, lastY = window.scrollY;
-    const tick = () => {
-      raf = 0;
-      let on = false;
-      eyes.forEach((e) => {
-        e.x += (e.tx - e.x) * 0.16; e.y += (e.ty - e.y) * 0.16;
-        if (Math.abs(e.tx - e.x) + Math.abs(e.ty - e.y) > 0.4) on = true; else { e.x = e.tx; e.y = e.ty; }
-        e.cuts.forEach((c) => c.r.setAttribute('transform', 'translate(' + e.x.toFixed(1) + ' ' + e.y.toFixed(1) + ') ' + c.at));
-      });
-      if (on) raf = requestAnimationFrame(tick);
-    };
-    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    const rest = () => { eyes.forEach((e) => { e.tx = 0; e.ty = 0; }); wake(); };
-    let fine = false;
-    try { fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) {}
-    if (fine) {
-      this.on(window, 'pointermove', (p) => {
-        eyes.forEach((e) => {
-          const b = e.s.getBoundingClientRect();
-          if (b.bottom < 0 || b.top > window.innerHeight) return;
-          const dx = p.clientX - (b.left + b.width * 0.48), dy = p.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
-          e.tx = dx / d * k * 26; e.ty = dy / d * k * 40;
-        });
-        wake();
-        clearTimeout(back); back = setTimeout(rest, 1400);  // the mouse stops: back to the logo as drawn
-      }, { passive: true });
-      this.on(document.documentElement, 'pointerleave', rest);
-    } else {
-      this.on(window, 'scroll', () => {
-        const y = window.scrollY, go = y - lastY;
-        lastY = y;
-        if (Math.abs(go) < 2) return;
-        eyes.forEach((e) => { e.ty = go > 0 ? 40 : -40; });
-        wake();
-        clearTimeout(back); back = setTimeout(rest, 260);
-      }, { passive: true });
-    }
-  }
+  glance() { if (!this.rm && !this.cv) lookAround(() => this.$$('svg.wm.live'), '.open'); }
 
   // First visit only: the app's launch (eyes, then the letters slide out from behind them).
   launch() {
@@ -382,63 +317,6 @@ class Component extends DCLogic {
     this.later(cycle, d);
   }
 
-  // Ask reccos: the request types itself, the results bounce up, then the pick's video opens in the in-app player
-  // and swipes through every foodie's video of the place.
-  ask() {
-    const s = this.$('.ascr');
-    if (!s) return;
-    const q = s.querySelector('.q');
-    const full = q.getAttribute('data-q') || q.textContent;
-    if (this.rm) { q.textContent = full; s.classList.add('done'); return; }
-    const vp = s.querySelector('.vp'), chip = s.querySelector('.gchip');
-    const rail = vp && vp.querySelector('.vr');
-    const cards = vp ? this.$$('.vc', vp) : [], metas = vp ? this.$$('.vm', vp) : [], dots = vp ? this.$$('.vd i', vp) : [];
-    const STEP = 2600;
-    const show = (i, now) => {
-      if (!rail) return;
-      if (now) rail.classList.add('nt');
-      rail.style.translate = (-i * 314) + 'px 0';
-      cards.forEach((c, k) => { c.classList.remove('live'); if (k === i) { void c.offsetWidth; c.classList.add('live'); } });
-      metas.forEach((m, k) => m.classList.toggle('on', k === i));
-      dots.forEach((d, k) => d.classList.toggle('on', k === i));
-      if (now) { void rail.offsetWidth; rail.classList.remove('nt'); }
-    };
-    let busy = false;
-    const play = (after) => {
-      if (!vp || !chip) { after(); return; }
-      this.later(() => chip.classList.add('tap'), 1500);
-      this.later(() => { chip.classList.remove('tap'); show(0, true); vp.classList.add('open'); }, 1700);
-      for (let i = 1; i < cards.length; i++) this.later(() => show(i), 1700 + STEP * i);
-      this.later(() => vp.classList.remove('open'), 1700 + STEP * cards.length);
-      this.later(after, 1700 + STEP * cards.length + 400);
-    };
-    const run = (next) => {
-      if (busy) return;
-      busy = true;
-      s.classList.remove('done');
-      if (vp) vp.classList.remove('open');
-      q.textContent = '';
-      let i = 0;
-      const type = () => {
-        if (i <= full.length) { q.textContent = full.slice(0, i); i += 1; this.later(type, 34 + Math.random() * 46); }
-        else this.later(() => { s.classList.add('done'); play(() => { busy = false; next(); }); }, 320);
-      };
-      this.later(type, 450);
-    };
-    // The whole demo loops: once the player closes, the results rest for a beat, then the request types again.
-    // It only plays while it's on screen; off screen it waits and picks up when it comes back.
-    let vis = this.cv, started = false;
-    const loop = () => {
-      if (!vis || document.hidden) { this.later(loop, 800); return; }
-      run(() => this.later(loop, 2400));
-    };
-    const host = this.$('.ask');
-    const o = this.cv ? null : this.io((es) => es.forEach((en) => {
-      vis = en.isIntersecting;
-      if (vis && !started) { started = true; loop(); }
-    }), { threshold: 0.35 });
-    if (o && host) o.observe(host); else { vis = true; started = true; loop(); }
-  }
 
   // Plays a loop only while its section is on screen (always, on the canvas). run(next) plays once and calls next.
   onview(host, run, gap) {
@@ -654,67 +532,14 @@ class Component extends DCLogic {
     this.$$('[data-creators]').forEach((l) => this.on(l, 'click', () => { if (fine) this.later(() => input.focus({ preventScroll: true }), this.rm ? 0 : 700); }));
   }
 
-  // Where to?: the phone is passed to Julie, she makes a blind call, then the reveal says whose pick it was.
-  whereto() {
-    const w = this.$('.wt');
-    if (!w) return;
-    const scrs = this.$$('.wss .scr', w);
-    if (!scrs.length) return;
-    if (this.rm) { scrs[scrs.length - 1].classList.add('on'); return; }
-    const run = (next) => {
-      const show = (i) => scrs.forEach((s, k) => s.classList.toggle('on', k === i));
-      show(0);
-      this.later(() => show(1), 3600);
-      this.later(() => show(2), 7600);
-      this.later(next, 12600);
-    };
-    this.onview(w, run, 0);
-  }
 
-  // A Guide's Pick one for me: the reel spins through its places and lands on one, as Spin it does.
-  spin() {
-    const g = this.$('[data-spin]');
-    if (!g) return;
-    const box = g.querySelector('.spin'), ol = g.querySelector('.reel ol'), lands = this.$$('.land', g), btn = g.querySelector('.spinb');
-    if (!box || !ol || !lands.length) return;
-    const items = this.$$('li', ol);
-    // The Guide's #1 rests landed until the first spin, which moves on to the next (so a spin always changes the pick).
-    let at = lands.findIndex((l) => l.classList.contains('on')), busy = false;
-    const land = (i) => { lands.forEach((l, k) => l.classList.toggle('on', k === i)); };
-    if (this.rm) { land(0); return; }
-    const go = () => {
-      if (busy) return;
-      busy = true;
-      const pick = (at + 1) % lands.length;
-      const target = parseInt(lands[pick].getAttribute('data-i'), 10) || 0;
-      lands.forEach((l) => l.classList.remove('on'));
-      box.classList.add('spinning');
-      // Two times round the reel, then on to the pick: fast, slowing into place.
-      const n = items.length, rows = n * 2 + target;
-      const clone = () => { while (ol.children.length < n * 3) items.forEach((li) => ol.appendChild(li.cloneNode(true))); };
-      clone();
-      ol.style.transition = 'none';
-      ol.style.transform = 'translateY(0)';
-      void ol.offsetWidth;
-      // 1.5s, as Spin it's reel; the photos flick past and slow into place.
-      ol.style.transition = 'transform 1500ms cubic-bezier(.12,.62,.18,1)';
-      ol.style.transform = 'translateY(' + (-rows * 96) + 'px)';
-      this.later(() => { box.classList.remove('spinning'); at = pick; land(pick); busy = false; }, 1540);
-    };
-    this.on(btn, 'click', go);
-    let seen = false;
-    const o = this.cv ? null : this.io((es) => es.forEach((en) => { if (en.isIntersecting && !seen) { seen = true; this.later(go, 400); } }), { threshold: 0.5 });
-    if (o) o.observe(g); else this.later(go, 800);
-    // On the canvas it spins again every few seconds.
-    if (this.cv) { const again = () => { go(); this.later(again, 5200); }; this.later(again, 5200); }
-  }
 
   // My reccos: three steps, played through once when they come into view, then still. Wide windows play them in one phone
   // beside the words, which are buttons. Narrow ones lay the three out as a row of phones to swipe. The canvas keeps playing.
   steps() {
     const sec = this.$('.mine');
     if (!sec) return;
-    const chs = this.$$('.ch', sec), scrs = this.$$('.ss .scr', sec), bars = this.$$('.bars button', sec);
+    const chs = this.$$('.ch', sec), scrs = this.$$('.ss .scr', sec);
     const pin = sec.querySelector('.pin'), side = sec.querySelector('.pinside'), list = sec.querySelector('.chs');
     const DUR = 5600;
     sec.style.setProperty('--dur', DUR + 'ms');
@@ -724,9 +549,6 @@ class Component extends DCLogic {
       if (k === cur) return;
       cur = k;
       chs.forEach((c, i) => { c.classList.toggle('now', i === k); c.classList.toggle('done', i < k); c.setAttribute('aria-current', i === k ? 'step' : 'false'); });
-      bars.forEach((b) => b.classList.remove('now'));
-      void sec.offsetWidth;
-      bars.forEach((b, i) => { b.classList.toggle('now', i === k); b.classList.toggle('done', i < k); });
       if (row) { if (vis) play(scrs[k]); return; }
       scrs.forEach((s, i) => { s.classList.toggle('on', i === k); s.classList.remove('play'); });
       const s = scrs[k];
@@ -800,7 +622,6 @@ class Component extends DCLogic {
     fit();
     const jump = (i) => { if (!row) { still(); cur = -1; go(i); } };  // the row takes its own taps
     chs.forEach((c, i) => this.on(c, 'click', () => jump(i)));
-    bars.forEach((b, i) => this.on(b, 'click', () => { if (row) { still(); slide(i); } else { go(i); tick(); } }));
     // People tap phones: this one goes on to the next step (the steps beside it are the buttons).
     this.on(side, 'click', () => jump((cur + 1) % chs.length));
     lay();
@@ -865,81 +686,7 @@ class Component extends DCLogic {
     if (o) o.observe(t); else { seen = 1; round(); }
   }
 
-  // The creators' film strip: each still gets its place's name slapped on as it passes the middle.
-  strip() {
-    const s = this.$('.strip');
-    if (!s || this.rm) return;
-    const sts = this.$$('.st', s);
-    const loop = () => {
-      this._raf = requestAnimationFrame(loop);
-      if (s.classList.contains('paused') || document.hidden) return;
-      const r = s.getBoundingClientRect();
-      const mid = r.left + r.width * 0.5;
-      sts.forEach((st) => {
-        const k = st.querySelector('.stk');
-        if (!k) return;
-        const b = st.getBoundingClientRect();
-        const c = b.left + b.width / 2;
-        const on = k.classList.contains('on');
-        if (!on && c <= mid && c > mid - 90) { k.classList.remove('off'); k.classList.add('on'); }
-        else if (on && (b.right < r.left + 10 || c > mid + 40)) { k.classList.remove('on'); k.classList.add('off'); }
-      });
-    };
-    loop();
-  }
 
-  // Just opened: arrows page through the boards, and a mouse can drag the rail. Touch and trackpads scroll it natively.
-  rail() {
-    const r = this.$('.jo .rail');
-    if (!r) return;
-    const prev = this.$('.jo .rn.prev'), next = this.$('.jo .rn.next');
-    const step = () => { const t = r.querySelector('.ob'); return (t ? t.offsetWidth : 320) + (parseFloat(getComputedStyle(r).columnGap) || 14); };
-    const sync = () => {
-      const max = r.scrollWidth - r.clientWidth;
-      if (prev) prev.disabled = r.scrollLeft <= 4;
-      if (next) next.disabled = r.scrollLeft >= max - 4;
-    };
-    const page = (dir) => {
-      const s = step(), pad = parseFloat(getComputedStyle(r).paddingLeft) || 0;
-      const n = Math.max(1, Math.floor((r.clientWidth - pad) / s));
-      const at = Math.round(r.scrollLeft / s);
-      r.scrollTo({ left: Math.max(0, (at + dir * n) * s), behavior: this.rm ? 'auto' : 'smooth' });
-    };
-    this.on(prev, 'click', () => page(-1));
-    this.on(next, 'click', () => page(1));
-    this.on(r, 'scroll', sync, { passive: true });
-    this.on(window, 'resize', sync);
-    sync();
-    // Mouse drag, then settle on the nearest board in the direction of the drag.
-    let d = null;
-    const kill = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
-    this.on(r, 'dragstart', (e) => e.preventDefault());
-    this.on(r, 'pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      const b = r.getBoundingClientRect();
-      d = { x: e.clientX, s: r.scrollLeft, k: (b.width / r.offsetWidth) || 1, id: e.pointerId, moved: false };
-    });
-    this.on(r, 'pointermove', (e) => {
-      if (!d || e.pointerId !== d.id) return;
-      const dx = (e.clientX - d.x) / d.k;
-      if (!d.moved && Math.abs(dx) > 6) { d.moved = true; r.classList.add('drag'); try { r.setPointerCapture(d.id); } catch (er) {} }
-      if (d.moved) r.scrollLeft = d.s - dx;
-    });
-    const end = (e) => {
-      if (!d || e.pointerId !== d.id) return;
-      const was = d; d = null;
-      if (!was.moved) return;
-      r.addEventListener('click', kill, true);
-      this.later(() => r.removeEventListener('click', kill, true), 60);
-      const s = step(), f = r.scrollLeft / s;
-      const fwd = r.scrollLeft > was.s;
-      const i = fwd ? Math.ceil(f - 0.25) : Math.floor(f + 0.25);
-      r.scrollTo({ left: Math.max(0, i * s), behavior: this.rm ? 'auto' : 'smooth' });
-      this.later(() => r.classList.remove('drag'), this.rm ? 0 : 480);
-    };
-    this.on(r, 'pointerup', end);
-    this.on(r, 'pointercancel', end);
-  }
 
   // A new score counts up over 600ms, as in the app.
   count(n) {

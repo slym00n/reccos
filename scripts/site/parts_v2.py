@@ -20,12 +20,6 @@ def img(url):
     return f(url) if f else url
 
 
-# The shuffle (Marks › Shuffle, the app's ShuffleIcon): the path passing under, and its head, in the icon's colour with a
-# gap where they cross; the one crossing over, and its head, in red-text. Red marks the pick.
-SHUF = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">'
-        '<path d="M3.6 7h2.2C9.4 7 13.6 17 17.2 17H20.2M17.6 14l3 3-3 3" stroke="currentColor" stroke-width="2"/>'
-        '<path d="M3.6 17h2.2C9.4 17 13.6 7 17.2 7H20.2" stroke="var(--n950,#0B0C1E)" stroke-width="5.2"/>'
-        '<path d="M3.6 17h2.2C9.4 17 13.6 7 17.2 7H20.2M17.6 4l3 3-3 3" stroke="#FF5A66" stroke-width="2"/></svg>')
 # The app's house line icons used by the new sections (Icons.tsx): list, plus, send.
 LISTI = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
          '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/>'
@@ -63,14 +57,8 @@ MAPI = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="current
 # A link out of the app ends in the drawn arrow up and to the right (Small patterns › Links out of the app).
 OUTA = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" '
         'stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>')
-TICK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" '
-        'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 UNDO = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" '
         'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-PEN = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
-       'stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>')
-SHARE_R = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" '
-           'fill="none" stroke="#FF5A66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 EYES = ('<svg class="eyes" viewBox="-224.5 -154 449 308" aria-hidden="true"><ellipse cx="-112.5" rx="108" ry="150" '
         'fill="currentColor"/><ellipse cx="112.5" rx="108" ry="150" fill="currentColor"/>'
         '<rect x="-100" y="-30" width="210" height="60" rx="30" fill="var(--n950,#0B0C1E)" transform="skewX(-10)"/>'
@@ -99,26 +87,6 @@ def udeyes():
         cut('L', -156.5), cut('R', 68.5), n, n)
 
 
-_PK = [0]
-
-
-def peek(cls='peek'):
-    """The Peek mark (WhereToEyes.tsx PeekEyes, at rest): the cc eyes sneaking a look. Two full ovals, their cuts
-    clipped a little wider than the oval (on the same line a hairline shows), with a lid line cut across the top and the logo's opening, narrowed, under it; the cuts are painted in the
-    colour behind the mark (--bgp), skewed as the logo's are."""
-    _PK[0] += 1
-    k = 'pk%d' % _PK[0]
-    out = '<svg class="%s" viewBox="-235 -165 470 330" aria-hidden="true"><defs>' % cls
-    out += ''.join('<clipPath id="%s%d"><ellipse cx="%s" rx="118" ry="160"/></clipPath>' % (k, i, cx) for i, cx in enumerate((-112.5, 112.5)))
-    out += '</defs>'
-    for i, cx in enumerate((-112.5, 112.5)):
-        out += ('<ellipse cx="%s" rx="108" ry="150" fill="currentColor"/><g clip-path="url(#%s%d)">'
-                '<rect class="lid" x="%s" y="-70" width="420" height="24" rx="12" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/>'
-                '<rect class="op" x="%s" y="-60" width="344" height="76" rx="30" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/></g>'
-                ) % (cx, k, i, cx - 200, cx + 12)
-    return out + '</svg>'
-
-
 # The people in the page's story keep one colour each, as in the hero's chat and the payoff thread: Julie pink, Simon
 # lavender (TINT/ACC in build.py).
 PEOPLE = {'J': (0, 'Julie'), 'S': (4, 'Simon')}
@@ -139,14 +107,13 @@ G = {}
 
 
 def prepare(D):
-    """Guides, Heading to and the Ask demo, from the live data."""
+    """The creators' own Guides (the hero's pages) and the Ask demo, from the live data."""
     V, cr = D['venues'], D['creators']
     by_uid = {c['id']: h for h, c in cr.items()}
     places = {}
     for p in D['guide_places']:
         if p['venue_id'] in V:
             places.setdefault(p['guide_id'], []).append(p['venue_id'])
-    gs = {g['id']: g for g in D['guides']}
 
     def cover(g):
         if g.get('kind') == 'video' and g.get('video_id'):
@@ -171,39 +138,6 @@ def prepare(D):
                      key=lambda g: (g.get('position') if g.get('position') is not None else 999, g['id']))
         G['mine'][h] = [card(g) for g in own]
 
-    # The consensus Guide featured in Discover, with the creators' Guides it was made from and its places in order.
-    want = B.CONTENT.get('guides', {})
-    con = gs.get(want.get('consensus'))
-    G['consensus'] = None
-    if con and len(places.get(con['id'], [])) >= 4:
-        src = [gs[i] for i in (con.get('sources') or []) if i in gs]
-        makers = [by_uid[s['user_id']] for s in src if s.get('user_id') in by_uid]
-        ps = []
-        for k, v in enumerate(places[con['id']][:10]):
-            # Every creator on reccos who's been (the app's ConsensusLine): the Guide's makers first, then the rest.
-            went = [hh for hh, _ in B.live.been(D, v)]
-            went = [hh for hh in went if hh in makers] + [hh for hh in went if hh not in makers]
-            ps.append({'v': V[v], 'rank': k + 1, 'been': went, 'photo': D['photos'].get(v) or cover_place(D, v, went)})
-        G['consensus'] = {'title': con['title'], 'makers': makers, 'covers': [cover(s) for s in src][:3], 'places': ps}
-    # Creators' Guides beside it.
-    G['picks'] = [card(gs[i]) for i in want.get('creators', []) if i in gs and len(places.get(i, [])) >= 4]
-
-    # Heading to: the moments Discover shows now and the next few weeks' (the site is rebuilt weekly), each with three
-    # place photos. The page shows the soonest three from today to six days on; site.js keeps that right between builds.
-    G['heading'] = []
-    for m in D['heading']:
-        if len(G['heading']) >= 8: break
-        hd = m.get('heading') or {}
-        pics = []
-        for sec in m.get('sections') or []:
-            for pl in sec.get('places') or []:
-                ph = D['photos'].get(pl['v'])
-                if ph and ph not in pics: pics.append(ph)
-        if len(pics) < 3: continue
-        G['heading'].append({'name': m['name'], 'the': hd.get('the'), 'short': hd.get('short') or m['name'],
-                             'near': hd.get('near') or m.get('place_label') or '', 'kind': hd.get('kind'),
-                             'on': m.get('on_date') or (m.get('starts_at') or '')[:10], 'pics': pics[:3]})
-
     # Or just ask: each place with its newest creator's video, how many have been, and its Locals score if it has one.
     a = B.CONTENT['ask']
     ids = [a['pick']['venue']] + [o['venue'] for o in a['others']]
@@ -217,14 +151,6 @@ def prepare(D):
         rail.append({'v': V[vid], 'h': h, 'still': B.live.still(D['video']['%s:%s' % (cr[h]['id'], vid)]),
                      'score': (D['locals'].get(vid) or {}).get('score'), 'been': len(went), 'drive': drive, 'tint': cr[h]['tint'] % 6})
     G['rail'] = rail
-
-
-def cover_place(D, v, went):
-    for h in went:
-        c = D['creators'][h]
-        vid = D['video'].get('%s:%s' % (c['id'], v))
-        if vid: return B.live.still(vid)
-    return D['photos'].get(v)
 
 
 # ---------- hero: a creator's reccos, as the app draws them ----------
@@ -295,49 +221,6 @@ def profile_screen(h, name, fl, focus, tabs, rows, i_on):
 
 
 # ---------- Discover: Guides ----------
-def guides_block():
-    con = G.get('consensus')
-    if not con: return ''
-    stack = ''.join('<span class="cv c%d"><img src="%s" alt="" loading="lazy" decoding="async"></span>' % (i, img(u)) for i, u in enumerate(con['covers']) if u)
-    faces = ''.join(face(h) for h in con['makers'][:5])
-    def thumb(p):
-        if p['photo']: return '<span class="lph"><img src="%s" alt="" loading="lazy"></span>' % img(p['photo'])
-        hue, ground = B.CAT[p['v']['category']]
-        return '<span class="lph none" style="background:%s">%s</span>' % (ground, B.mk('lm-' + p['v']['category'], '', 'color:%s' % hue))
-    reel = ''.join('<li>%s<span class="n">%s</span></li>' % (thumb(p), E(p['v']['name'])) for p in con['places'])
-    land = []
-    for p in con['places'][:4]:
-        # Who's been, as the Guide's rows say it (ConsensusLine). No average: creators don't give scores.
-        n = len(p['been'])
-        who = ('<span class="lb"><span class="fs">%s</span><span><b>%d creator%s</b> ha%s been</span></span>' % (
-            ''.join(face(h, 'f s') for h in p['been'][:4]), n, '' if n == 1 else 's', 's' if n == 1 else 've')) if n else ''
-        hue, ground = B.CAT[p['v']['category']]
-        # No photo: its category colour with the mark large in the corner (Small patterns › Loading details).
-        ph = ('<span class="lph"><img src="%s" alt="" loading="lazy" decoding="async"></span>' % img(p['photo'])) if p['photo'] else \
-            '<span class="lph none" style="background:%s">%s</span>' % (ground, B.mk('lm-' + p['v']['category'], '', 'color:%s' % hue))
-        # The first place rests landed, so the card is whole before it spins (and without JavaScript).
-        land.append('<div class="land%s" data-i="%d">%s<span class="lt"><span class="ln">%s</span>'
-                    '<span class="lm">%s · %s</span>%s</span></div>' % (
-                        ' on' if p['rank'] == 1 else '', p['rank'] - 1, ph, E(p['v']['name']),
-                        E(p['v']['suburb'] or ''), B.price(p['v']['price_tier'] or 1), who))
-    picks = ''
-    for g in G['picks'][:3]:
-        picks += ('<a class="gpick" href="/g/%s"><span class="gp-c">%s%s</span><span class="gp-t"><span class="k">%s</span><span class="t">%s</span>'
-                  '<span class="by">%s<span>@%s · %d places</span></span></span>%s</a>') % (
-            g['id'], ('<img src="%s" alt="" loading="lazy" decoding="async">' % img(g['cover'])) if g['cover'] else '', '<i class="gpl">%s</i>' % B.PLAY if g['video'] and g['cover'] else '',
-            E(g['kicker'] or 'Guide'), E(g['title']), face(g['handle'], 'f s'), E(g['handle'] or ''), g['n'], B.CHEV)
-    return ('<div class="guides">'
-            '<div class="gd-h rv"><div class="sh">%s<h3 class="h3">Guides</h3></div></div>'
-            '<div class="gd-g">'
-            '<div class="gcon" data-spin>'
-            '<div class="gc-top"><span class="gstack" aria-hidden="true">%s</span><div class="gc-t"><span class="k">By %d creators</span>'
-            '<span class="t">%s</span><span class="by"><span class="fs">%s</span>%d places</span></div></div>'
-            '<div class="spin" aria-live="polite"><div class="reel" aria-hidden="true"><ol>%s</ol></div>%s</div>'
-            '<button class="spinb" type="button"><span class="ic">%s</span>Pick one for me</button>'
-            '</div>'
-            '<div class="gpicks">%s</div>'
-            '</div></div>') % (B.mk('lm-want'), stack, len(con['makers']), E(con['title']), faces, len(con['places']), reel,
-                              ''.join(land), SHUF, picks)
 
 
 # ---------- Or just ask: a conversation ----------
@@ -568,56 +451,6 @@ def cut(i, w, color, h=178):
     return ('<svg class="ob-c" viewBox="0 0 %d %d" preserveAspectRatio="none" aria-hidden="true"><path d="%sZ" style="fill:%s"/></svg>') % (w, h, d, color)
 
 
-def board(i, n, c, cu, sub, t, d, mo, note, first, soon, on='', vid=None):
-    hue, ground = B.CAT[c]
-    if soon:
-        # A date it opens, or the sign's sleeping eyes until there is one.
-        day = (('<span class="k">Opens</span><span class="d">%s</span><span class="k">%s</span>' % (d, mo)) if d else
-               '%s<span class="k">Soon</span>' % B.mk('lm-asleep', 'zz'))
-        when = ('Opens %s %s' % (d, mo)) if d else 'Opens soon'
-        act, corner = '<span class="ob-a wt-a">%sKeen?</span>' % B.mk('lm-want', '', 'color:#ECEBFF'), ''
-        ground, hue = 'var(--slatetint)', 'var(--slatet)'
-    else:
-        day = ('<span class="d">%s</span><span class="k">%s</span>' % (d, mo)) if d else '<span class="d now">Now</span><span class="k">open</span>'
-        when = ('Opened %s %s' % (d, mo)) if d else 'Now open'
-        act = '<span class="ob-a">%s%s</span>' % ('See the place', ONWARD)
-        # Save, on the top corner level with the name: the app's WantToggle, 20pt in ink, a 44pt target.
-        corner = '<span class="ob-w" aria-hidden="true">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
-    # A dated Opens board carries its day, so the page drops it once the place has opened (site.js), between builds.
-    return ('<a class="ob%s" href="/p/%s"%s><div class="ob-b">%s<div class="ob-d" style="color:%s" role="img" aria-label="%s">%s</div>'
-            '<div class="ob-m"><div class="ob-n">%s</div><div class="cap">%s</div>%s</div>%s</div></a>') % (
-        ' soon' if soon else '', vid, (' data-on="%s"' % on) if soon and d and on else '', cut(i, 344, ground), hue, when, day,
-        E(n), ' · '.join([E(x) for x in (cu, sub) if x] + [B.price(t)]), act, corner)
-
-
-KIND = {'music': 'ev-music', 'sport': 'ev-sport', 'party': 'ev-party', 'stage': 'ev-stage'}
-DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-
-
-def heading_block():
-    hs = G.get('heading') or []
-    if not hs: return ''
-    from datetime import date, timedelta
-    # As built: the soonest three from the build's day to six days on (site.js redoes this on the visitor's day).
-    today = date.fromisoformat(B.D['today'])
-    show = [m for m in hs if today <= date.fromisoformat(m['on']) <= today + timedelta(days=6)][:3]
-    cards = ''
-    for m in hs:
-        dd = date.fromisoformat(m['on'])
-        when = '%s %d %s' % (DAYS[dd.weekday()], dd.day, B.live.MON[dd.month - 1])
-        # A phrase never breaks inside "Heading to" (Small patterns › Highlight word, second use); the CSS balances
-        # two lines so no word sits alone.
-        title = 'Heading to %s<span class="hlw">%s</span>?' % ('the ' if m['the'] else '', E(m['short']))
-        pics = ''.join('<img src="%s" alt="" loading="lazy" decoding="async">' % img(u) for u in m['pics'])
-        # No X: it's Not for me, which needs an account ("not shown signed out", Events › Heading to).
-        cards += ('<a class="hcard%s" href="/join/" data-on="%s"><span class="hp">%s</span>'
-                  '<span class="ht">%s</span><span class="hc k-%s">%s<span>%s · near %s</span></span></a>') % (
-            '' if m in show else ' hc-off', m['on'], pics, title, m['kind'] if m['kind'] in KIND else 'on',
-            B.mk(KIND.get(m['kind'], 'lm-on')), when, E(m['near']))
-    return ('<div class="hto%s"><div class="ht-h"><div class="sh">%s<h3 class="h3">On this week</h3></div></div>'
-            '<div class="hrail" data-io>%s</div></div>') % ('' if show else ' hto-off', B.mk('lm-on'), cards)
-
-
 # ---------- My reccos: the recco stack ----------
 # The score's pencil (PencilIcon): tap the score to change it.
 LPEN = ('<span class="lpen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#A6A8C8" stroke-width="2.2" stroke-linecap="round" '
@@ -694,54 +527,6 @@ def stack_screens():
 
 
 # ---------- Where to? ----------
-def whereto_block():
-    if len(G.get('rail') or []) < 3: return ''
-    r1, r2 = G['rail'][1], G['rail'][2]
-    J, S = pf('J'), pf('S')
-    jt, ja = B.TINT[PEOPLE['J'][0]], B.ACC[PEOPLE['J'][0]]
-    # The poster (WhereTo.tsx PassPoster): Julie's colours over the whole screen, her name 72pt, the Peek eyes by whose
-    # picks stay hidden; her face is the button, two rings breathing out of it; then her part and who's next.
-    poster = ('<div class="scr wt1" style="--jt:%s;--ja:%s"><div class="pbg"></div>%s<div class="wtbar">%s<span>%s</span></div>'
-              '<div class="pp"><div class="k">Pass the phone to</div><div class="nm">Julie</div><div class="hidn">%s<span>Simon’s picks stay hidden</span></div></div>'
-              '<div class="bigf"><i class="rg"></i><i class="rg r2"></i><span>J</span></div>'
-              '<div class="pp2"><div class="ptap">Tap your face to start</div><div class="part">Your part: up to 2 picks, then quick choices</div>'
-              '<div class="then">then %s Simon</div></div><div class="home"></div></div>') % (
-        jt, ja, B.SBAR, B.CHL, B.CLOSE, peek(), S)
-    # A blind call on the app's head-to-head (DuelPair): Julie's turn at the top, centred; each place with who's been,
-    # its name and where; the eyes between them on a hairline, looking from one to the other as the app's do; then the
-    # app's one way out of a call, Too close to call (TieButton: the tie mark beside the words, no box). Where to? has no
-    # Too different to compare: the app is right (Simon, 11 Dec, 11pm).
-    def card(cls, r):
-        return ('<div class="dc %s"><div class="in"><div class="ph"><img src="%s" alt=""></div><span class="lb">Reccoed by @%s</span>'
-                '<span class="n">%s</span><span class="m">%s · %s</span></div></div>') % (
-            cls, img(r['still']), r['h'], E(r['v']['name']), E(r['v']['suburb'] or ''), B.price(r['v']['price_tier'] or 1))
-    duel = ('<div class="scr wt2" style="--ja:%s">%s<div class="turnh"><span class="tf">%s</span><b>Julie’s turn</b>'
-            '<span class="pips"><i class="d"></i><i class="d"></i><i class="now"></i></span></div>'
-            '<div class="wtq">Which tonight?</div><div class="wtc">2 of 3. Go with your gut.</div>'
-            '<div class="wduo">%s<div class="du-d"><i></i>%s<i></i></div>%s</div>'
-            '<div class="wtie">%s<b>Too close to call</b></div>'
-            '<div class="home"></div></div>') % (
-        ja, B.SBAR, pf('J', 'pf tfj'), card('nw', r1), udeyes(), card('ol', r2), B.mk('rx-close'))
-    rv = G['rail'][0] if G.get('rail') else None
-    # The reveal: everyone's faces meet over "Tonight, it’s", the name lands with a bounce, then where and how far;
-    # Whose pick was it? rolls through the wrong guesses and lands on Julie's. Let's go and Plan another sit in the foot.
-    reveal = ('<div class="scr wt3">%s<div class="rph"><img src="%s" alt=""></div><div class="rb"><div class="faces2">%s%s</div>'
-              '<div class="k">Tonight, it’s</div><div class="nm">%s</div><div class="m">%s · %s<br>%s</div>'
-              '<div class="whose"><span class="wq">%s<b>Whose pick was it?</b></span><span class="wr w1">%s<b>Simon’s?</b></span>'
-              '<span class="wr w2">%s<b>The wildcard?</b></span><span class="wa">%s<b>Julie’s pick!</b></span></div></div>%s'
-              '<div class="wfoot"><div class="lets">Let’s go</div><div class="again">Plan another</div></div><div class="home"></div></div>') % (
-        B.SBAR, B.blob('ph-naples'), J, S, E(rv['v']['name']) if rv else 'Straight Outta Naples', E(rv['v']['suburb']) if rv else 'Maidstone',
-        B.price(rv['v']['price_tier'] if rv else 2), E(rv['drive']) if rv else '9 min drive', peek('peek s'),
-        B.mk('rx-fine-s', 'wo'), B.mk('rx-fine-s', 'wo'), B.mk('rx-fine-s', 'wo'), watch_before(rv) if rv else '')
-    return ('<div class="wt" data-io><div class="wt-t rv">'
-            '<div class="wt-hd"><span class="wt-face" data-loop>%s</span>'
-            '<h2 class="h2">Out together and can’t decide?</h2></div>'
-            '<p class="lede">Start a Food fight. Everyone picks in secret, and reccos settles\u00a0it.</p>'
-            '</div>'
-            '<div class="wt-p" data-loop>%s</div></div>') % (
-        crowd(), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal), label=(
-        'Food fight on one phone: it’s passed to Julie, who makes a blind choice between %s and %s; then the reveal: tonight it’s %s, '
-        'Julie’s pick.') % (r1['v']['name'], r2['v']['name'], rv['v']['name'] if rv else 'Straight Outta Naples')))
 
 
 def place_videos(P):
@@ -755,23 +540,6 @@ def place_videos(P):
                   '<i class="rvp">%s</i><span class="rvd">%s<span style="color:%s">@%s</span></span></div>') % (
             img(B.live.still(v)), ac, face(h, 'f'), B.PLAY, ('<b>%s</b>' % E(d)) if d else '', ac, h)
     return ('<div class="rvr">%s</div>' % tiles) if tiles else ''
-
-
-def watch_before(P):
-    """The reveal's Watch before you go: the place's videos under a headline, running on under the foot."""
-    row = place_videos(P)
-    return ('<div class="rvid"><div class="rvh">Watch before you go</div>%s</div>' % row) if row else ''
-
-
-def crowd():
-    """Where to?'s face (WhereToEyes.tsx CrowdEyes): three pairs of eyes in a navy circle, each a different size and tilt,
-    with the logo's opening cut into each eye; they pop in one by one, chatter, all look the same way, then pop out, on an
-    8s loop. The pairs and their keyframes are the app's, at 72px (its 48pt units x 1.5)."""
-    return '<span class="crowd" aria-hidden="true">' + CROWD + '</span>'
-
-
-# The lid is clipped a little wider than its eye: cut on the same line, both edges blur and a hairline of the eye shows.
-CROWD = '<span class="cp cp0"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc00"><ellipse cx="-112.5" rx="128" ry="170"/></clipPath><ellipse cx="-112.5" rx="108" ry="150" fill="#A6A8C8"/><g clip-path="url(#crc00)"><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc01"><ellipse cx="112.5" rx="128" ry="170"/></clipPath><ellipse cx="112.5" rx="108" ry="150" fill="#A6A8C8"/><g clip-path="url(#crc01)"><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp1"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc10"><ellipse cx="-112.5" rx="128" ry="170"/></clipPath><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#crc10)"><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc11"><ellipse cx="112.5" rx="128" ry="170"/></clipPath><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#crc11)"><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp2"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc20"><ellipse cx="-112.5" rx="128" ry="170"/></clipPath><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#crc20)"><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc21"><ellipse cx="112.5" rx="128" ry="170"/></clipPath><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#crc21)"><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span>'
 
 
 # ---------- hero, on phones: what the foodies had ----------

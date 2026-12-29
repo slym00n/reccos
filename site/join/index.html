@@ -193,6 +193,53 @@ const eye = (cx, id) => `<ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="#E
   + `<rect class="open" fill="#0B0C1E" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/>`
   + `<rect class="shut" fill="#0B0C1E" x="${cx - 34}" y="143" width="344" height="22" rx="11" transform="translate(${cx} 154) skewX(-10) translate(${-cx} -154)"/></g>`;
 $('logo').innerHTML = `<svg viewBox="0 -2 1116.65 304" role="img" aria-label="reccos"><defs><clipPath id="wc1"><ellipse cx="428.6" cy="150" rx="125" ry="167"/></clipPath><clipPath id="wc2"><ellipse cx="653.6" cy="150" rx="125" ry="167"/></clipPath></defs>${eye(428.6, 'wc1')}${eye(653.6, 'wc2')}<path fill="#ECEBFF" fill-rule="evenodd" d="${LETTERS}"/></svg>`;
+// The logo's eyes look around: scripts/site/eyes.js has the original and the notes. Change one, change all.
+function lookAround(find, cut) {
+  const mq = (q) => { try { return window.matchMedia(q).matches; } catch (e) { return false; } };
+  if (mq('(prefers-reduced-motion: reduce)')) return;
+  const kept = new WeakMap();
+  const eyes = () => Array.from(find()).map((s) => {
+    if (!kept.has(s)) kept.set(s, { s, x: 0, y: 0, tx: 0, ty: 0, cuts: Array.from(s.querySelectorAll(cut)).map((r) => ({ r, at: r.getAttribute('transform') })) });
+    return kept.get(s);
+  });
+  let raf = 0, back = 0, lastY = window.scrollY;
+  const tick = () => {
+    raf = 0;
+    let on = false;
+    eyes().forEach((e) => {
+      if (e.x === e.tx && e.y === e.ty) return;
+      e.x += (e.tx - e.x) * 0.16; e.y += (e.ty - e.y) * 0.16;
+      if (Math.abs(e.tx - e.x) + Math.abs(e.ty - e.y) > 0.4) on = true; else { e.x = e.tx; e.y = e.ty; }
+      e.cuts.forEach((c) => c.r.setAttribute('transform', 'translate(' + e.x.toFixed(1) + ' ' + e.y.toFixed(1) + ') ' + c.at));
+    });
+    if (on) raf = requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const rest = () => { eyes().forEach((e) => { e.tx = 0; e.ty = 0; }); wake(); };
+  if (mq('(hover:hover) and (pointer:fine)')) {
+    window.addEventListener('pointermove', (p) => {
+      eyes().forEach((e) => {
+        const b = e.s.getBoundingClientRect();
+        if (!b.width || b.bottom < 0 || b.top > window.innerHeight) return;
+        const dx = p.clientX - (b.left + b.width * 0.48), dy = p.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
+        e.tx = dx / d * k * 26; e.ty = dy / d * k * 40;
+      });
+      wake();
+      clearTimeout(back); back = setTimeout(rest, 1400);
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', rest);
+  } else {
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY, go = y - lastY;
+      lastY = y;
+      if (Math.abs(go) < 2) return;
+      eyes().forEach((e) => { e.ty = go > 0 ? 40 : -40; });
+      wake();
+      clearTimeout(back); back = setTimeout(rest, 260);
+    }, { passive: true });
+  }
+}
+lookAround(() => document.querySelectorAll('.logo svg'), '.open');
 {
   const logo = $('logo');
   const shut = (on) => logo.classList.toggle('shut', on);

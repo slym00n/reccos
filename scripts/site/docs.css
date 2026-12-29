@@ -1,5 +1,8 @@
 /* ---------- document pages: Terms, Privacy, Guidelines, Help (the app's legal reader, at reading width) ---------- */
 .hd-sp{flex:1}
+/* The reading bar is the header's bottom edge, so the header stops there: the home page's fade runs on below it, and showed
+   headings struck through by the bar */
+.doc-page .hd::before{inset:0;background:var(--n950);-webkit-mask:none;mask:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .hd .prog{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--slate);transform:scaleX(var(--p,0));transform-origin:0 50%;opacity:0;transition:opacity 220ms linear}
 .rc.scrolled .hd .prog{opacity:1}
 .doc{padding-top:64px}
