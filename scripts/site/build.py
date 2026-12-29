@@ -455,10 +455,20 @@ def build_site():
     for f in ('favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'):
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(ROOT, 'site', f))
     print('Terms, Privacy, Guidelines and Help: %s' % updated)
+    os.makedirs(os.path.join(ROOT, 'site', 'js'), exist_ok=True)
+    with open(os.path.join(ROOT, 'site', 'js', 'ticket.js'), 'w', encoding='utf-8') as f:
+        f.write(ticket_js())
     print('site/index.html: %d bytes; %d foodies, %d reviews, %d places; Just opened %d of %d'
           % (len(page), FACTS['foodies'], FACTS['reviews'], FACTS['places'], len(TICKETS), TOTAL_OPEN))
 
 V2.init(sys.modules[__name__])
+
+# The ticket that tears, for the pages that aren't built here (site/profile.html): the same function, on its own.
+def ticket_js():
+    s = rd('fx.js'); i = s.index('  tear() {'); body = s[i + 2:s.rindex('\n});')].rstrip().rstrip(',')
+    return ("// Built from scripts/site/fx.js by build.py. TearTicket adapted from React Bits (https://reactbits.dev, (c) 2026 David Haz, MIT + Commons Clause).\n"
+            "window.tearTicket = (root) => ({ _offs: [], rm: matchMedia('(prefers-reduced-motion: reduce)').matches, $: (q) => root.querySelector(q),\n"
+            "  on: (el, ev, fn, o) => el.addEventListener(ev, fn, o), later: (fn, ms) => setTimeout(fn, ms),\n  " + body + "\n}).tear();\n")
 
 if __name__ == '__main__':
     build_site()

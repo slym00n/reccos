@@ -118,10 +118,6 @@
   .tile .ph { aspect-ratio: 1.3; border-radius: 18px; overflow: hidden; position: relative; }
   .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tile .big { position: absolute; right: -6%; bottom: -8%; width: 48%; }
-  .closing { margin-top: 56px; background: var(--n900); border-radius: 22px; padding: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-  .closing .marks { display: flex; gap: 14px; } .closing .marks svg { height: 34px; width: auto; }
-  .closing .end { align-items: flex-end; } @media (max-width: 640px) { .closing .end { align-items: flex-start; } }
-  .closing h3 { font-size: 32px; letter-spacing: -.5px; margin: 0 0 6px; font-weight: 700; }
   .note { color: var(--muted); font-size: 15px; line-height: 20px; }
   .empty { color: var(--muted); padding: 28px 4px; }
   .center { min-height: 70vh; display: grid; place-items: center; text-align: center; }
@@ -329,14 +325,14 @@
      there's room, and behind a Map button where there isn't. ——— */
   /* The header stays (Simon, 22 Dec: Get the app is always in reach). As the big one scrolls away its button stops here,
      and the name comes in small beside it. */
-  :root { --bar: 62px; }
+  :root { --bar: 72px; }
   .bar { position: fixed; z-index: 10; left: 0; right: 0; top: 0; height: var(--bar); background: var(--n950); box-shadow: 0 -60px 0 60px var(--n950); clip-path: inset(-60px -60px -12px); visibility: hidden; transform-origin: 50% 50vh; }
   .bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: linear-gradient(var(--n950), rgba(11,12,30,0)); pointer-events: none; }
   .bar.on { visibility: visible; }
   .bar > div { max-width: 1240px; height: 100%; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .bar .lockup { font: inherit; font-weight: 100; font-size: 24px; line-height: 1; letter-spacing: -.4px; color: var(--ink); background: none; border: 0; padding: 10px 0; min-height: 44px; min-width: 0; align-items: center; cursor: pointer; white-space: nowrap; }
   .bar .lockup svg { margin: 0; } .bar .lockup:focus-visible, .bar .pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 12px; } .bar .pill:focus-visible { border-radius: 999px; }
-  .bar.bare .lockup > span { display: none; } .bar .pill, header .pill { position: relative; z-index: 1; }
+  .bar .pill, header .pill { position: relative; z-index: 1; }
   html { scroll-padding-top: calc(var(--bar) + 12px); }
   @media (prefers-reduced-motion: no-preference) { .bar { transition: transform .42s cubic-bezier(.25,.9,.3,1); } html.back .bar { transform: scale(.955); } .bar.on .lockup { animation: rise .32s var(--glide) both; } }
   @media (prefers-reduced-motion: no-preference) and (max-width: 640px) { .bar.on .lockup { animation-delay: .14s; } } /* once the button has gone by */
@@ -482,7 +478,7 @@
   /* ——— A Guide (22 Dec): a foodie's short set of places, or one reccos put together from several of theirs. The app's
      Guide page: its cover, what it's called and whose it is, Save Guide, then its places with their map. ——— */
   .home { display: block; font-size: 34px; } .home .wm { display: block; height: 1.12em; width: auto; }
-  .sentg { margin: 18px 0 -4px; }
+  .sentg { margin: 18px 0 -4px; } .wrap > .book.guide:first-child .gh { margin-top: 24px; }
   .gh { display: flex; align-items: flex-end; gap: 16px; margin-top: 20px; }
   .gcov { position: relative; flex: none; width: 100px; height: 178px; border-radius: 14px; overflow: hidden; background: var(--n900); display: grid; place-items: center; }
   .gcov.vid { transition: transform .22s cubic-bezier(.2,.9,.3,1); } .gcov.vid:active { transform: scale(.96); }
@@ -512,19 +508,123 @@
   .gcard { flex: none; display: flex; align-items: stretch; min-width: 172px; max-width: 240px; height: 68px; border-radius: 14px; overflow: hidden; background: var(--n800); transition: transform .22s cubic-bezier(.2,.9,.3,1); } .gcard:active { transform: scale(.96); }
   .gcard .th { flex: none; width: 40px; overflow: hidden; display: grid; place-items: center; } .gcard .th img { width: 100%; height: 100%; object-fit: cover; display: block; } .gcard .th .big { width: 26px; } .gcard .th .big span { height: auto !important; } .gcard .th .big svg { width: 26px !important; height: auto !important; }
   .gcard .tx { flex: 1; min-width: 0; padding: 0 10px; display: grid; align-content: center; } .gcard .tx > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; line-height: 16px; } .gcard .tx b { color: var(--ink); font-size: 15px; line-height: 19px; font-weight: 500; letter-spacing: -.2px; }
-  /* On a foodie's page: their Guides, in the app's band. */
-  .gband { background: #10122A; margin: 24px -20px 0; padding: 14px 20px 8px; } .gbh { display: flex; align-items: center; gap: 8px; min-height: 22px; } .gbh h2 { flex: 1; min-width: 0; margin: 0; font-size: 17px; line-height: 22px; letter-spacing: -.2px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gbh span { color: var(--muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; } .gbh button { font: inherit; font-size: 15px; font-weight: 500; color: var(--redt); background: none; border: 0; line-height: 20px; padding: 12px 0; margin: -12px 0 -12px 8px; cursor: pointer; } .gbh button:active { opacity: .6; } .gbh button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
-  .gcard[hidden], .gbh [hidden] { display: none; } .gband .grail { padding-top: 10px; }
-  @media (min-width: 641px) { .gband { margin: 32px 0 0; border-radius: 22px; padding: 18px 20px 14px; } } @media (min-width: 1000px) { .gband { padding-bottom: 20px; } }
-  .enter .gband { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gband { animation-name: fadeIn; } }
   .book.guide { margin-top: 0; } .book.guide .ctl { margin-top: 12px; padding-bottom: 6px; }
   @media (max-width: 999px) { .guide.mapping :is(.gend, .gmore) { display: none; } .row.gr { padding-left: 0; padding-right: 0; } .grail { scroll-snap-type: x mandatory; scroll-padding: 0 20px; } .gcard { scroll-snap-align: start; } } @media (max-width: 350px) { .home { font-size: 25px; } }
   @media (min-width: 641px) { .gcov { width: 128px; height: 228px; } .gh { gap: 24px; } .gt h1 { font-size: 40px; line-height: 44px; letter-spacing: -.8px; } }
-  @media (min-width: 1000px) { .book.mapped.guide { margin-top: 28px; } .book.mapped.guide .ctl { display: none; } .guide .gh { margin-top: 0; } .guide .list { margin-top: 14px; } .grail { flex-wrap: wrap; margin: 0; padding: 12px 0 0; overflow: visible; } /* nothing to swipe, and a card's focus ring shows whole */
-    .gband .grail { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } .gband .gcard { max-width: none; } }
+  @media (min-width: 1000px) { .book.mapped.guide { margin-top: 24px; } .book.mapped.guide .ctl { display: none; } .guide .gh { margin-top: 0; } .guide .list { margin-top: 14px; } .grail { flex-wrap: wrap; margin: 0; padding: 12px 0 0; overflow: visible; } /* nothing to swipe, and a card's focus ring shows whole */ }
   .enter .gh { animation: rise .42s .12s var(--glide) both; } .enter .gsave { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gh, .enter .gsave { animation-name: fadeIn; } .gcov, .gcard { transition: none; } .gcov.vid:active, .gcard:active { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .sw.sw::before { transition: none; } dialog#place.dock[open], dialog#place.dock.shut { animation-name: fadeIn; animation-duration: .2s; } dialog#place.dock.shut { animation-name: fadeOut; } }
+  /* The ticket and its tear: scripts/site/site.css and fx.css have the originals. */
+.tix{position:relative;display:block;width:300px;text-align:left;color:var(--n950)!important;rotate:-3deg;animation:tixBounce 4.2s var(--bounce) 1.2s infinite both;transition:scale 320ms var(--bounce)}
+.tix-in{display:flex;flex-direction:column;gap:6px;padding:16px 20px 18px;border-radius:18px;background:var(--red);-webkit-mask:radial-gradient(circle at left center,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at right center,transparent 9px,#000 9.5px) right/51% 100% no-repeat;mask:radial-gradient(circle at left center,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at right center,transparent 9px,#000 9.5px) right/51% 100% no-repeat;position:relative;overflow:hidden}
+.tix-in::after{content:'';position:absolute;inset:0;background-image:url('/img/grain.png');background-size:200px;opacity:.35;mix-blend-mode:overlay;pointer-events:none}
+.tix-k{font-size:12px;line-height:15px;font-weight:700;color:var(--n950)}
+.tix-r{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tix-h{font-size:27px;line-height:30px;font-weight:700;letter-spacing:-.6px}
+.tix-go{flex:none;width:42px;height:42px;border-radius:50%;background:var(--n950);display:grid;place-items:center;animation:tixArrow 4.2s var(--bounce) 1.2s infinite both}
+.tix-go svg{width:18px;height:18px}
+.tix:hover{animation:tixJelly 720ms var(--bounce) both}
+.tix:hover .tix-go{animation:none;translate:5px 0;transition:translate 320ms var(--bounce)}
+.tix:active{scale:.93;transition-duration:110ms}
+@keyframes tixBounce{0%,66%{transform:none;rotate:-3deg}72%{transform:translateY(-16px) scale(.95,1.06);rotate:-7deg}80%{transform:translateY(0) scale(1.08,.9);rotate:1deg}86%{transform:translateY(-5px) scale(.98,1.03);rotate:-4.5deg}92%{transform:translateY(0) scale(1.02,.98);rotate:-2deg}100%{transform:none;rotate:-3deg}}
+@keyframes tixBounceS{0%,70%{transform:none;animation-timing-function:cubic-bezier(.3,0,.4,1)}73%{transform:scale(1.02,.97);animation-timing-function:cubic-bezier(.2,.7,.4,1)}79%{transform:translateY(-13px) rotate(-1.5deg);animation-timing-function:cubic-bezier(.6,0,.8,.4)}85%{transform:scale(1.025,.965);animation-timing-function:cubic-bezier(.2,.7,.4,1)}90%{transform:translateY(-3px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}95%,100%{transform:none}}
+@keyframes tixArrowS{0%,73%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}80%{transform:translateX(6px);animation-timing-function:cubic-bezier(.4,0,.3,1)}92%,100%{transform:none}}
+@keyframes tixArrow{0%,70%{translate:0 0}78%{translate:-3px 0}86%{translate:7px 0}94%{translate:-1px 0}100%{translate:0 0}}
+@keyframes tixJelly{0%{transform:none;rotate:-3deg}35%{transform:scale(1.08,.93);rotate:2deg}60%{transform:scale(.97,1.04);rotate:-1deg}100%{transform:scale(1.04);rotate:0deg}}
+/* fx.js: the headline's last line, the counts that roll, and the ticket that tears (adapted from React Bits). */
+.h1 .rw{display:block;white-space:nowrap;font-kerning:none}
+.rw-l{display:inline-block;clip-path:inset(-.04em -1em -.16em -.1em)}
+.rw-l>span{display:inline-block}
+.rw-l.go>span{animation:rwOut 220ms var(--snap) calc(var(--i)*18ms) both}
+.rw-l.come>span{animation:rwIn 460ms var(--bounce) calc(var(--i)*26ms) both}
+@keyframes rwOut{to{transform:translateY(-105%);opacity:0}}
+@keyframes rwIn{from{transform:translateY(105%);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
+.srx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.facts b{position:relative}
+.od{display:inline-flex;height:20px;vertical-align:top}
+.od-c{display:block;height:20px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 5px,#000 15px,transparent);mask:linear-gradient(transparent,#000 5px,#000 15px,transparent)}
+.od-c i,.od-c u{display:block;font-style:normal;text-decoration:none;line-height:20px}
+.roll .od-c i{transform:translateY(calc(var(--n)*-20px));transition:transform 900ms var(--glide) calc(var(--c)*70ms)}
+.tix.tt{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.tt .tix-in{-webkit-mask:none;mask:none;border-radius:0}
+.tt-p{display:block;position:relative;will-change:transform}
+.tix.tt::before{content:none}
+.tt-g{position:absolute;top:0;bottom:0;left:0;pointer-events:none;will-change:transform}
+.tt-g::before{content:'';position:absolute;inset:18px;background:rgba(245,48,63,.42);box-shadow:0 12px 30px 18px rgba(245,48,63,.42)}
+.tt-s{position:absolute;inset:0;pointer-events:none}
+.tt-f{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.tt-f path{fill:none;stroke:var(--red);stroke-linecap:round;opacity:0}
+.tt.tix:hover .tix-go{translate:none}
+.tt-s .tix-in{box-sizing:border-box;height:100%}
+.tt-s .tix-go{position:absolute;right:23px;top:50%;margin-top:-21px}  /* the middle of the 88px stub */
+.tt.tix.held{animation:none;cursor:grabbing}
+.tt.tix.flat{animation:none;rotate:0deg;transform:scale(1.04)}  /* where tixJelly leaves it */
+.tt.tix.held:active{scale:1}
+.end{overflow-x:clip}
+
+  /* ——— The home page's language (30 Dec): its header, its margins and columns, big words, their food first, and its ending. ——— */
+  .wrap.wide { max-width: 1264px; padding: 72px 44px 0; }
+  .bar.site { background: rgba(11,12,30,.92); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 -60px 0 60px var(--n950); }
+  .bar > div { max-width: 1264px; padding: 0 44px; }
+  .bar.site .lockup { font-size: 22px; gap: 6px; padding: 9px 0; text-decoration: none; } .bar.site .lockup svg { flex: none; height: 1.136em; margin: 0; } .bar.site .lockup span { line-height: 1.136; } .bar.site .lockup span[hidden] { display: none; }
+  .pill { position: relative; gap: 9px; height: 44px; padding: 0 17px 0 7px; letter-spacing: -.1px; box-shadow: 0 4px 14px rgba(245,48,63,.35); }
+  .pill .chip { position: relative; width: 28px; height: 28px; background: var(--ink); } .pill .chip > span { grid-area: 1/1; display: inline-flex; transition: opacity .16s, transform .38s var(--bounce); } .pill .hh { opacity: 0; transform: scale(.4); }
+  @media (hover: hover) { .pill:hover { box-shadow: 0 10px 26px rgba(245,48,63,.5); } .pill:hover .chip:has(.hh) .e { opacity: 0; } .pill:hover .hh { opacity: 1; transform: scale(1.12); } }
+  .lede { margin: 0; font-size: 21px; line-height: 1.45; color: var(--muted); text-wrap: balance; } .lede b { color: var(--ink); font-weight: 500; } .cnt { display: inline-block; font-variant-numeric: tabular-nums; }
+  .top { padding-top: 24px; }
+  .top.reeled { display: grid; grid-template-columns: minmax(0, 1fr) 492px; gap: 56px; align-items: center; }
+  .top-t { container-type: inline-size; min-width: 0; } .top .who { margin: 0; }
+  .top .av { position: relative; overflow: visible; width: 72px; height: 72px; border-radius: 20px; font-size: 30px; } .top .av img { border-radius: inherit; } .top .tick { position: absolute; right: -8px; bottom: -8px; display: grid; }
+  .top .lockup { margin: 22px 0 0; font-size: min(66px, calc(100cqi / var(--em))); white-space: nowrap; }
+  .top .lede { margin-top: 18px; }
+  .top .soc { gap: 8px; margin: 0; min-width: 0; } .top .soc a { height: 44px; padding: 0 18px 0 15px; gap: 9px; border-radius: 22px; background: var(--n800); font-size: 15px; font-weight: 500; transition: background-color .22s; } .top .soc a::before { content: none; } .top .soc a:active { opacity: .7; }
+  .top .made { margin-top: 16px; }
+  .reel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 6px 0; }
+  .vt { min-width: 0; } .vt-v { position: relative; display: block; aspect-ratio: 9 / 15; border-radius: 18px; overflow: hidden; background: var(--n800); box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: transform .32s var(--glide); }
+  .vt:nth-child(1) .vt-v { rotate: -3deg; } .vt:nth-child(2) .vt-v { rotate: 1.6deg; } .vt:nth-child(3) .vt-v { rotate: -1.4deg; } .vt:nth-child(2) { margin-top: 18px; }
+  .vt-v img, .vt-v video, .dish video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .vt-v video, .dish video { opacity: 0; transition: opacity .24s; } .vt-v video.up, .dish video.up { opacity: 1; }
+  .vt .play { position: absolute; left: 10px; bottom: 10px; width: 30px; height: 30px; padding-left: 2px; border-radius: 50%; display: grid; place-items: center; background: rgba(11,12,30,.72); }
+  .vt-n { margin-top: 14px; padding: 0 2px; font-size: 13px; line-height: 17px; color: var(--muted); } .vt-n > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vt-n b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); }
+  .guides { margin-top: 36px; } .gu-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; } .gu-h h2, .side-h { margin: 0; font-size: 30px; line-height: 1.12; letter-spacing: -.025em; font-weight: 700; display: block; }
+  .gu-n { display: flex; gap: 8px; } .gu-n[hidden] { display: none; } .gu-n button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--n800); display: grid; place-items: center; cursor: pointer; transition: opacity .2s, background-color .2s; } .gu-n button:first-child svg { transform: scaleX(-1); } .gu-n button:disabled { opacity: .35; cursor: default; } .gu-n button:not(:disabled):hover { background: var(--n700); }
+  .gu-r { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 44px; margin: 0 -44px; padding: 14px 44px 14px; scrollbar-width: none; } .gu-r::-webkit-scrollbar { display: none; }
+  .guides.r .gu-r { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 72px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 72px), transparent); } .guides.l .gu-r { -webkit-mask: linear-gradient(90deg, transparent, #000 72px); mask: linear-gradient(90deg, transparent, #000 72px); } .guides.l.r .gu-r { -webkit-mask: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent); mask: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent); }
+  .gc { flex: none; width: 252px; display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 22px; background: var(--n900); scroll-snap-align: start; transition: background-color .2s; }
+  .gc-p { flex: none; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; background: var(--n800); display: grid; } .gc-p img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; } .gc-p.m { grid-template: 1fr 1fr / 1.7fr 1fr; gap: 2px; background: none; } .gc-p.m img:first-child { grid-row: 1 / 3; }
+  .gc-t { min-width: 0; } .gc-t > * { display: block; font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gc-t b { font-size: 18px; line-height: 23px; font-weight: 500; letter-spacing: -.2px; color: var(--ink); }
+  @media (hover: hover) { .gc:hover, .top .soc a:hover { background: var(--n800); } .top .soc a:hover { background: var(--n700); } }
+  .side-h { margin-bottom: 14px; }
+  .crow .dish { width: 64px; height: 84px; } .crow .grow { min-height: 84px; } .crow .name { font-size: 18px; line-height: 23px; }
+  .map { border-radius: 28px; }
+  .fin { margin-top: 144px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
+  .fin-k { display: block; font-size: 21px; line-height: 28px; font-weight: 500; color: var(--muted); } .fin-h { display: block; margin: 8px 0 0; font-size: 86px; line-height: .98; letter-spacing: -.038em; font-weight: 700; } .fin .lede { margin-top: 24px; }
+  .fin .end { display: flex; align-items: center; gap: 32px; margin-top: 40px; } .fin .tix { flex: none; }
+  .inked { position: relative; z-index: 0; display: inline-block; white-space: nowrap; color: var(--red); }
+  .swp { position: absolute; z-index: -1; left: -.07em; bottom: .03em; width: calc(100% + .12em); height: .58em; overflow: visible; pointer-events: none; clip-path: inset(-10% 104% -10% -4%); transition: clip-path .42s cubic-bezier(.3,.6,.4,1) .3s; } .swp .s1 { fill: #F5303F; opacity: .36; } .swp .s2 { fill: #FF5A66; opacity: .2; } .in .swp { clip-path: inset(-10% -4% -10% -4%); }
+  .qr { display: none; } .qr.up { display: flex; align-items: center; gap: 14px; padding: 9px 18px 9px 9px; border-radius: 22px; background: var(--n900); animation: fadeIn .3s both; } .qr b { max-width: 130px; font-size: 15px; line-height: 20px; font-weight: 500; } .qr-code { position: relative; flex: none; width: 104px; height: 104px; padding: 8px; border-radius: 15px; background: var(--ink); } .qr-code > svg { display: block; width: 88px; height: 88px; } .qr-mid { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 8px; background: var(--n950); display: grid; place-items: center; }
+  .yours { display: grid; justify-items: center; } .yc { position: relative; isolation: isolate; overflow: hidden; width: min(100%, 380px); padding: 26px 28px 28px; border-radius: 28px; background: var(--herb); color: var(--n950); rotate: 2.5deg; } .yc::after { content: ""; position: absolute; inset: 0; background: url(/img/grain.png) 0 0/200px; opacity: .5; mix-blend-mode: overlay; pointer-events: none; }
+  .yc .hh { display: block; font-size: 44px; line-height: 42px; letter-spacing: -1.6px; font-weight: 700; } .yc .ss2 { display: block; margin-top: 6px; font-size: 15px; line-height: 20px; font-weight: 500; opacity: .78; } .yc ol { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 11px; } .yc li { display: flex; gap: 12px; font-size: 17px; line-height: 22px; font-weight: 700; } .yc .r { width: 12px; opacity: .55; } .yc .n { flex: 1; } .yc .s { opacity: .55; } .yc .wm2 { position: absolute; z-index: -1; right: -34px; top: -26px; transform: rotate(-12deg); }
+  .foot { margin-top: 120px; padding: 28px 0 44px; font-size: 12px; line-height: 16px; color: var(--faint); } .foot a { display: inline-block; padding: 14px 6px; margin: -14px -6px; } .foot a:hover { color: var(--ink); }
+  .bar.site a:focus-visible, .top .soc a:focus-visible, .vt-v:focus-visible, .gc:focus-visible, .gu-n button:focus-visible, .foot a:focus-visible, .tix:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  @media (min-width: 1000px) { .book.mapped { margin-top: 40px; } }
+  @media (min-width: 1000px) and (max-width: 1199px) { .top.reeled { grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; } .fin { gap: 40px; } .fin-h { font-size: 6.4vw; } .fin .end { flex-direction: column; align-items: flex-start; gap: 28px; } }
+  @media (max-width: 999px) {
+    .top.reeled { grid-template-columns: minmax(0, 1fr); gap: 28px; } .reel { max-width: 560px; }
+    .fin { grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 112px; } .yours { order: 0; }
+  }
+  @media (max-width: 640px) {
+    .wrap.wide { padding: 72px 20px 0; } .bar > div { padding: 0 20px; } .top { padding-top: 14px; }
+    .top .av { width: 60px; height: 60px; border-radius: 17px; } .top .lockup { margin-top: 16px; font-size: min(54px, calc(100cqi / var(--em))); } .top .lede { margin-top: 12px; font-size: 18px; } .top .made { margin-top: 12px; }
+    .reel { gap: 10px; } .vt-v { border-radius: 14px; } .vt:nth-child(2) { margin-top: 12px; } .vt .play { left: 7px; bottom: 7px; width: 26px; height: 26px; } .vt-n { margin-top: 12px; } .vt-n b { font-size: 14px; line-height: 18px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; } .vt-n span { display: none; }
+    .guides { margin-top: 32px; } .gu-h { min-height: 0; } .gu-n { display: none; } .guides .gu-r.gu-r { -webkit-mask: none; mask: none; } .gu-h h2, .side-h { font-size: 26px; } .gu-r { gap: 10px; margin: 0 -20px; padding: 14px 20px; scroll-padding: 0 20px; } .gc { width: 226px; gap: 12px; padding: 8px; border-radius: 20px; } .gc-p { width: 74px; height: 74px; border-radius: 13px; } .gc-t b { font-size: 17px; }
+    .side-h { margin: 36px 0 -6px; } .fin-h { font-size: clamp(44px, 14.6vw, 60px); } .fin .end { justify-content: center; margin-top: 36px; } .fin { gap: 56px; } .yc { width: min(100%, 330px); } .yc .hh { font-size: 38px; } .yc li { font-size: 15.5px; } .foot { margin-top: 88px; text-align: center; }
+    .tix { width: 100%; max-width: 320px; rotate: -1.5deg; animation: tixBounceS 4.2s linear 1.2s infinite both; } .tix-go { animation: tixArrowS 4.2s linear 1.2s infinite both; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .enter .top .av { animation: rise .36s .1s var(--glide) both; } .enter .top .lede { animation: rise .36s .3s var(--glide) both; } .enter .top .soc { animation: rise .36s .36s var(--glide) both; } .enter .vt { animation: deal .54s calc(var(--i) * 80ms + 220ms) both; } .enter .guides, .enter .side-h { animation: rise .42s .42s var(--glide) both; }
+    .pill { transition: transform .32s var(--bounce), box-shadow .32s var(--glide); } .gc:active { scale: .97; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tix.tix, .tix.tix .tix-go { animation: none; } .swp { transition: none; } }
 </style>
 </head>
 <body>
@@ -877,7 +977,7 @@ lookAround(() => document.querySelectorAll('.lockup .wm'), '.op');
 // width, lift a little, and spring upright as it settles. The same springs, stepped by hand.
 function lean(rail) {
   if (!rail) return;
-  const cards = [...rail.querySelectorAll('.one, .gcard')], K = [1, .82, 1.12];
+  const cards = [...rail.querySelectorAll('.one, .gcard, .gc')], K = [1, .82, 1.12];
   let x = 0, v = 0, to = 0, last = rail.scrollLeft, dir = 0, idle = 0, run = 0, then = 0;
   const step = (now) => {
     const dt = then ? Math.max(.004, Math.min(.032, (now - then) / 1000)) : 1 / 60; then = now;
@@ -893,33 +993,104 @@ function lean(rail) {
   };
   rail.addEventListener('scroll', () => { if (run || RM.matches) return; idle = then = 0; run = requestAnimationFrame(step); }, { passive: true });
 }
-// The slim header. It takes over the moment the big one's button would pass it, at that button's own place, so the button
-// just stops. A long name comes down in size to fit beside it, and past that the logo goes alone.
-function topBar(app, whose) {
-  const bar = document.createElement('div'); bar.className = 'bar'; bar.inert = true;
-  bar.innerHTML = `<div><button class="lockup" aria-label="${whose ? `${whose} ` : ''}reccos, back to the top">${whose ? `<span>${whose}</span>` : ''}${wordmark()}</button>${app.querySelector('header .pill').outerHTML}</div>`;
+// The site's header, as on the home page: the logo and Get the app, always there. Once their name has scrolled off, it slides in
+// beside the logo, and the logo takes you back to the top instead of home.
+const SWIPE = '<svg class="swp" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="s1" d="M4 7.6 C24 6.8 48 5.2 70 3.9 C80 3.3 89 2.8 97 2.4 L100 5.4 L97.4 8.6 L99.6 12.4 C88 13.2 74 14.2 60 15.1 C40 16.5 22 17.7 2 18.6 L0 15.2 L2.6 11.8 L0.8 9.4 Z"/><path class="s2" d="M8 12.6 C34 11.4 64 9.4 95 7.8 L95.8 10.4 C64 12.2 34 14.4 8.6 15.6 Z"/></svg>';
+function siteBar(app, whose) {
+  const bar = document.createElement('div'); bar.className = 'bar on site';
+  bar.innerHTML = `<div><a class="lockup" href="/" aria-label="reccos, home"><span hidden>${whose}</span>${wordmark()}</a><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 13)}</span><span class="hh">${mark('loved', 'var(--red)', 13)}</span></span>Get the app</button></div>`;
   app.after(bar);
-  const name = bar.querySelector('.lockup'), pill = app.querySelector('header .pill');
-  name.addEventListener('click', () => scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' }));
+  const a = bar.querySelector('.lockup'), name = a.querySelector('span'), logo = a.querySelector('svg'), h1 = app.querySelector('h1.lockup');
+  let on = false;
+  // The name comes down in size to fit beside the button, and past that the logo goes alone.
   const fit = () => {
-    bar.classList.remove('bare'); name.style.fontSize = '24px';
-    const room = bar.firstChild.clientWidth - 40 - 12 - bar.querySelector('.pill').offsetWidth, k = room / name.scrollWidth;
-    if (k < 1) { if (24 * k < 15) bar.classList.add('bare'); else name.style.fontSize = `${(24 * k).toFixed(2)}px`; }
+    if (!on) { a.style.fontSize = ''; return; }
+    name.hidden = false; a.style.fontSize = '';
+    const room = bar.firstChild.clientWidth - 2 * parseFloat(getComputedStyle(bar.firstChild).paddingLeft) - 12 - bar.querySelector('.pill').offsetWidth, k = room / a.scrollWidth, px = parseFloat(getComputedStyle(a).fontSize);
+    if (k < 1) { if (px * k < 14) name.hidden = true; else a.style.fontSize = `${(px * k).toFixed(2)}px`; }
   };
   const look = () => {
-    if (document.documentElement.classList.contains('back')) return; // the page is stepped back under a sheet
-    const b = pill.getBoundingClientRect(), on = scrollY > 0 && b.top + b.height / 2 <= bar.offsetHeight / 2;
-    if (on === bar.classList.contains('on')) return;
-    // Focus goes with the button, whichever of the two is showing.
-    const had = document.activeElement === pill || bar.contains(document.activeElement);
-    bar.inert = !on; bar.classList.toggle('on', on);
-    // On a phone the big one's button sits under the name, at the left: it slides across to its seat, and back.
-    const mine = bar.querySelector('.pill'), dx = b.left - mine.getBoundingClientRect().left;
-    if (Math.abs(dx) > 1 && !RM.matches) (on ? mine : pill).animate([{ transform: `translateX(${on ? dx : -dx}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.25,.9,.3,1)' });
-    if (had) (on ? bar.querySelector('.pill') : pill).focus({ preventScroll: true });
+    if (document.documentElement.classList.contains('back')) return;
+    const want = h1.getBoundingClientRect().bottom < bar.offsetHeight;
+    if (want === on) return;
+    const was = logo.getBoundingClientRect().left; on = want;
+    fit(); if (!on) name.hidden = true;
+    a.setAttribute('aria-label', on ? `${whose} reccos, back to the top` : 'reccos, home');
+    const dx = was - logo.getBoundingClientRect().left, go = { duration: 420, easing: 'cubic-bezier(.25,.9,.3,1)' };
+    if (RM.matches || !logo.animate) return;
+    if (dx) logo.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], go);
+    if (on && !name.hidden) name.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { ...go, delay: 60, fill: 'backwards' });
   };
-  fit(); look(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-  addEventListener('resize', () => { fit(); look(); }); addEventListener('scroll', look, { passive: true });
+  a.addEventListener('click', (e) => { if (!on || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' }); });
+  if (!h1) return;
+  look(); addEventListener('scroll', look, { passive: true }); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+}
+// The end is the home page's: one line, the ticket and a code for a computer. The card is yours, not filled in yet.
+const YOURS = ['The one you always bring up', 'Worth the queue', 'The 1am one', 'Mum’s pick', 'Still deciding'];
+const theEnd = (line, href) => `<section class="fin"><div class="fin-t"><span class="fin-k">${line}</span><h2 class="fin-h">Now make <span class="inked">yours${SWIPE}</span>.</h2><p class="lede">Recco where you eat and drink, then share one&nbsp;link.</p>
+    <div class="end"><a class="tix" href="${esc(href)}" aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">${icon('right', 20, 'var(--ink)')}</span></span></span></a><div class="qr"><div class="qr-code"></div><b>Scan to get reccos on your&nbsp;iPhone</b></div></div></div>
+    <div class="yours" role="img" aria-label="Your top 5 restaurants, still to be filled in"><div class="yc"><b class="hh">Your top 5</b><span class="ss2">restaurants in Melbourne</span><ol>${YOURS.map((t, i) => `<li><span class="r">${i + 1}</span><span class="n">${t}</span><span class="s">?</span></li>`).join('')}</ol><span class="wm2">${mark('restaurants', 'rgba(11,12,30,.13)', 170)}</span></div></div></section>
+    <footer class="foot"><a href="/support/">Help</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a></footer>`;
+const saving = () => RM.matches || (navigator.connection && navigator.connection.saveData);
+// Their newest videos: each loop loads and plays only while it's on screen, over its still. With Reduce Motion or data saving on,
+// or where the phone won't play them, the stills are the page. Under a mouse a card turns to face it (React Bits' TiltedCard).
+function reelPlay(app) {
+  const reel = app.querySelector('.reel'); if (!reel) return;
+  if (!saving() && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting: on }) => {
+      if (!on) return v.pause();
+      if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('up'), { once: true }); }
+      const go = v.play(); if (go) go.catch(() => {});
+    }), { threshold: .35 });
+    setTimeout(() => reel.querySelectorAll('video').forEach((v) => io.observe(v)), 900); // after they've been dealt
+  }
+  if (RM.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  reel.querySelectorAll('.vt-v').forEach((c) => {
+    c.addEventListener('pointermove', (e) => { const b = c.parentNode.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / c.offsetHeight - .5; c.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) scale(1.03)`; });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+  });
+}
+// Rest the mouse on a row and its photo plays their video of it. One at a time, and gone when you move on.
+function rowPlay(list) {
+  if (saving() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let at = null, wait = 0;
+  const stop = () => { clearTimeout(wait); if (at) { const v = at.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } } at = null; };
+  list.addEventListener('pointerover', (e) => {
+    const row = e.target.closest('.crow'), d = row && row.querySelector('.dish[data-loop]');
+    if (d === at) return; stop(); if (!d) return; at = d;
+    wait = setTimeout(() => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, src: d.dataset.loop }); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('up'), { once: true }); d.querySelector('.play').before(v); const go = v.play(); if (go) go.catch(() => {}); }, 160);
+  });
+  list.addEventListener('pointerleave', stop);
+}
+// The count rolls up once as you land (React Bits' CountUp), as the home page's do.
+function countUp(el) {
+  const n = el && Number(el.dataset.n); if (!n || n < 10 || RM.matches) return;
+  const t0 = performance.now() + 350;
+  const step = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 900)); el.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// More Guides than fit: a pair of arrows for a mouse. A phone swipes.
+function guideNav(sec) {
+  if (!sec) return;
+  const rail = sec.querySelector('.gu-r'), nav = sec.querySelector('.gu-n'), [back, on] = nav.children;
+  const look = () => { nav.hidden = rail.scrollWidth <= rail.clientWidth + 4; back.disabled = rail.scrollLeft < 4; on.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4; sec.classList.toggle('l', !back.disabled); sec.classList.toggle('r', !on.disabled); };
+  const go = (d) => rail.scrollBy({ left: d * rail.clientWidth * .8, behavior: RM.matches ? 'auto' : 'smooth' });
+  back.addEventListener('click', () => go(-1)); on.addEventListener('click', () => go(1));
+  look(); rail.addEventListener('scroll', look, { passive: true }); addEventListener('resize', look);
+}
+// The end, once it's near: the ticket that tears (js/ticket.js, built from the home page's) and, on a computer, the code.
+function finish(sec) {
+  const near = () => {
+    const t = document.createElement('script'); t.src = '/js/ticket.js'; t.onload = () => window.tearTicket && window.tearTicket(sec); document.head.append(t);
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const s = document.createElement('script'); s.src = '/join/qr.js';
+    s.onload = () => { const c = qrcode(0, 'Q'); c.addData(new URL(sec.querySelector('.tix').getAttribute('href'), 'https://getreccos.com').href); c.make(); const n = c.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+      sec.querySelector('.qr-code').innerHTML = `<svg viewBox="0 0 ${n} ${n}" aria-hidden="true"><path d="${d}" fill="#0B0C1E"/></svg><span class="qr-mid">${mark('fine', 'var(--ink)', 12)}</span>`; sec.querySelector('.qr').classList.add('up'); };
+    document.head.append(s);
+  };
+  if (!('IntersectionObserver' in window)) { near(); sec.classList.add('in'); return; }
+  const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); near(); } }, { rootMargin: '900px 0px' }); io.observe(sec);
+  const seen = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { seen.disconnect(); sec.classList.add('in'); } }, { threshold: .3 }); seen.observe(sec);
 }
 // Their stamps (the design system's Stamp): three places in a suburb wake its stamp, ten seal it, in foil. Worked out here
 // from their reccos, as the app does; the drawings are the app's (scripts/site/stamps.mjs).
@@ -1113,13 +1284,13 @@ function mapBook(app, { first, now, thumb, from, find, reveal }) {
   let left = null; // how far down the list you were, to come back to
   const flip = (up) => {
     if (up === book.classList.contains('mapping')) return;
-    if (up) left = from() < 62 ? scrollY : null;
+    if (up) left = from() < 72 ? scrollY : null;
     undock(); book.classList.toggle('mapping', up);
     if (mb) { mb.innerHTML = up ? `${icon('list', 17, 'var(--ink)')}<span>List</span>` : `${icon('map', 17, 'var(--ink)')}<span>Map</span>`; if (!RM.matches) mb.lastChild.animate([{ opacity: 0, transform: `translateY(${up ? 12 : -12}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.9,.3,1)' }); } // the word rolls over
     if (lm) { lm.querySelectorAll('button').forEach((x) => { const sel = (x.dataset.m === 'map') === up; x.setAttribute('aria-checked', String(sel)); x.tabIndex = sel ? 0 : -1; }); thumb(true); }
     if (!up) { if (left) scrollTo(0, left); list.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
     atlas.open(...now());
-    scrollBy({ top: from() - 61, behavior: RM.matches || left ? 'auto' : 'smooth' });
+    scrollBy({ top: from() - 71, behavior: RM.matches || left ? 'auto' : 'smooth' });
   };
   if (mb) mb.addEventListener('click', () => flip(!book.classList.contains('mapping')));
   if (lm) {
@@ -1140,7 +1311,7 @@ function mapBook(app, { first, now, thumb, from, find, reveal }) {
   let most = 0;
   const cut = () => { if (card.classList.contains('dock')) card.style.setProperty('--cut', `${Math.max(0, Math.round(Math.min(box.getBoundingClientRect().bottom - innerHeight, most)))}px`); };
   // The part of the map the card leaves free, from the map's top.
-  const free = () => { const m = box.getBoundingClientRect(); return [Math.max(0, (wide.matches ? 62 : Math.max(62, ctl.getBoundingClientRect().bottom)) - m.top), m.height - lift() - card.offsetHeight - 24]; };
+  const free = () => { const m = box.getBoundingClientRect(); return [Math.max(0, (wide.matches ? 72 : Math.max(72, ctl.getBoundingClientRect().bottom)) - m.top), m.height - lift() - card.offsetHeight - 24]; };
   const roomy = () => box.clientHeight - card.offsetHeight - 108, under = ([t, b], c = 0) => { most = Math.min(roomy(), c + Math.max(0, (b - t) / 2 - 40)); cut(); return [t, b]; };
   let again = 0;
   const lift = () => parseFloat(card.style.getPropertyValue('--cut')) || 0;
@@ -1155,29 +1326,19 @@ function mapBook(app, { first, now, thumb, from, find, reveal }) {
     if (reveal) reveal(id, v, r, far);
     placeCard(v, r || null, first, el.el || el, { box, done: () => { card.classList.remove('dock'); card.style.removeProperty('--cut'); document.body.append(card); lit(null); atlas.hold(null); } });
     const wk = card.querySelector('button.fact[aria-expanded]'); if (wk) wk.addEventListener('click', () => settle(RM.matches ? 0 : 390)); // its week opens: the pin moves up with it
-    const row = lit(id), m = box.getBoundingClientRect(), seen = Math.min(innerHeight, m.bottom) - Math.max(62, m.top);
+    const row = lit(id), m = box.getBoundingClientRect(), seen = Math.min(innerHeight, m.bottom) - Math.max(72, m.top);
     // Too little of the map in view for the two of them: the page goes down to it.
-    const go = wide.matches ? (far || seen < 430 ? Math.max(0, book.getBoundingClientRect().top - 74) : 0) : seen < card.offsetHeight + 108 ? Math.max(0, m.bottom - innerHeight + 8) : 0;
+    const go = wide.matches ? (far || seen < 430 ? Math.max(0, book.getBoundingClientRect().top - 84) : 0) : seen < card.offsetHeight + 108 ? Math.max(0, m.bottom - innerHeight + 8) : 0;
     most = go ? 0 : roomy(); cut();
     atlas.hold(id, go ? under([0, m.height - card.offsetHeight - 24]) : under(free(), lift()));
     // Picked on the map: its row comes into view, if it wasn't.
-    let by = go; if (row && wide.matches && (el.map || far)) { const q = row.getBoundingClientRect(), top = ctl.getBoundingClientRect().height + 74 + 12; if (go || q.top < top || q.bottom > innerHeight - 24) by = Math.max(go, 0) && q.bottom - go < innerHeight - 24 ? go : q.top - Math.max(top, innerHeight * .36); if (scrollY + by < scrollY + book.getBoundingClientRect().top - 74) by = book.getBoundingClientRect().top - 74; }
+    let by = go; if (row && wide.matches && (el.map || far)) { const q = row.getBoundingClientRect(), top = ctl.getBoundingClientRect().height + 84 + 12; if (go || q.top < top || q.bottom > innerHeight - 24) by = Math.max(go, 0) && q.bottom - go < innerHeight - 24 ? go : q.top - Math.max(top, innerHeight * .36); if (scrollY + by < scrollY + book.getBoundingClientRect().top - 84) by = book.getBoundingClientRect().top - 84; }
     if (Math.abs(by) > 1) scrollBy({ top: by, behavior: RM.matches ? 'auto' : 'smooth' });
   };
   app.addEventListener('click', (e) => { const el = e.target.closest('[data-v]'); if (el) open(el); });
   app.addEventListener('keydown', (e) => { const el = e.target.closest && e.target.closest('[data-v]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(el); } });
   return { atlas, undock };
 }
-// The four marks at the end play in turn, 600ms apart (Discover's sign-off), only while they're on screen.
-function signOff(box) {
-  if (!box || RM.matches || !window.IntersectionObserver) return;
-  let on = false;
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !on) { on = true; box.innerHTML = CATS.map(([k, , , hue], i) => live(k, hue, 34, 'loop', i * 600)).join(''); }
-    box.classList.toggle('still', !e.isIntersecting);
-  }, { threshold: .4 }).observe(box);
-}
-
 // Links look like getreccos.com/simon and getreccos.com/p/123; the old ?u= and ?p= forms still work.
 const SEGS = location.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
 function username() { const u = new URLSearchParams(location.search).get('u'); if (u) return u; const seg = SEGS.length === 1 ? SEGS[0].replace(/^@/, '') : null; return seg && seg !== 'index.html' && /^[a-z0-9._]{1,30}$/i.test(seg) ? seg : null; }
@@ -1258,20 +1419,29 @@ async function main() {
   const ones = p.is_creator ? [] : CATS.map(([k]) => by[k][0]).filter(Boolean);
   let cat = (CATS.find(([k]) => (reccos.length ? by[k].length : wants.some((w) => w.venue.category === k))) || CATS[0])[0];
   const their = p.is_creator ? [] : stampsOf(reccos, weeks), had3 = their.length, some3 = `${had3} ${had3 === 1 ? 'stamp' : 'stamps'}`, top3 = their.slice(0, 4).map(stampSpot).join('');
-  const head = `<header><a class="lockup" href="/" aria-label="${esc(first.toLowerCase())}’s reccos. Go to the reccos home page" style="font-size:${lockSize}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</a>
-    <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></header>
-    <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}</div>
-    <div><div class="handle">@${esc(p.username)} ${p.claimed_at ? mark('verified', 'var(--verified)', 15) : ''}</div>
-    <div class="meta">${reccos.length} ${reccos.length === 1 ? 'recco' : 'reccos'}${p.creator_focus ? ' · ' + esc(p.creator_focus) : ''}</div>${p.instagram || p.tiktok ? `<div class="meta soc">${p.instagram ? `<a href="https://www.instagram.com/${esc(p.instagram)}/" aria-label="Instagram, @${esc(p.instagram)}">${social('ig', 16)}<span>@${esc(p.instagram)}</span></a>` : ''}${p.tiktok ? `<a href="https://www.tiktok.com/@${esc(p.tiktok)}" aria-label="TikTok, @${esc(p.tiktok)}">${social('tt', 16)}<span>@${esc(p.tiktok)}</span></a>` : ''}</div>` : ''}</div>${had3 ? `<button class="has" aria-label="${some3}. Open the diary">${top3}<span>${some3}</span>${icon('right', 15, 'var(--faint)')}</button>` : ''}</div>
-    ${p.is_creator && !p.claimed_at ? `<p class="made">Put together by reccos from ${esc(word)}’s TikToks. <button type="button" onclick="openSheet(document.getElementById('isyou'))">Is this you?</button></p>` : ''}`;
+  // The top of the page (30 Dec): who they are on the left, and for a creator, their three newest videos playing on the right.
+  // The header above it is the site's own (siteBar), so Get the app and the way home are where they are on every page.
+  const soc = [p.tiktok && ['tt', `https://www.tiktok.com/@${esc(p.tiktok)}`, 'TikTok', p.tiktok], p.instagram && ['ig', `https://www.instagram.com/${esc(p.instagram)}/`, 'Instagram', p.instagram]].filter(Boolean);
+  const count = reccos.length, noun = p.is_creator ? (count === 1 ? 'place' : 'places') : (count === 1 ? 'recco' : 'reccos');
+  const top = (reel) => `<div class="top${reel ? ' reeled' : ''}"><div class="top-t">
+    <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}${p.claimed_at ? `<span class="tick">${mark('verified', 'var(--verified)', 22)}</span>` : ''}</div>${soc.length ? `<div class="soc">${soc.map(([k, href, label, h]) => `<a href="${href}" aria-label="${label}, @${esc(h)}">${social(k, 17)}<span>@${esc(h)}</span></a>`).join('')}</div>` : ''}${had3 ? `<button class="has" aria-label="${some3}. Open the diary">${top3}<span>${some3}</span>${icon('right', 15, 'var(--faint)')}</button>` : ''}</div>
+    <h1 class="lockup" aria-label="${esc(first.toLowerCase())}’s reccos" style="--em:${(4.75 + (first.length + 2) * 0.44).toFixed(2)}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</h1>
+    <p class="lede"><b><span class="cnt" data-n="${count}">${count}</span> ${noun}.</b> ${p.creator_focus ? `${esc(p.creator_focus)}.` : p.is_creator && p.tiktok ? '' : `@${esc(p.username)}`}</p>
+    ${p.is_creator && !p.claimed_at ? `<p class="made">Put together by reccos from ${esc(word)}’s TikToks. <button type="button" onclick="openSheet(document.getElementById('isyou'))">Is this you?</button></p>` : ''}</div>${reel}</div>`;
   // What they had there: their own photo of it, else the place's, else a still of their video, else the kind of place.
   const dishPic = (v) => { const c = CATS.find((x) => x[0] === v.category), k = clip.get(v.id); const url = had.get(v.id) || photoOf(v) || (k && k.at ? `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}` : null);
     return { ground: c[4], html: url ? `<img src="${esc(url)}" alt="" loading="lazy" data-cat="${v.category}">` : mark(v.category, c[3], 30) }; };
   const ago = (t) => { const d = new Date(t), n = new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), k = Math.round((day(n) - day(d)) / 864e5);
     return k <= 0 ? 'today' : k < 7 ? `${k}d ago` : k < 63 ? `${Math.floor(k / 7)}w ago` : d.toLocaleDateString('en-AU', d.getFullYear() === n.getFullYear() ? { month: 'short' } : { month: 'short', year: 'numeric' }).replace('Sept', 'Sep'); };
+  const PLAYS = '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg>';
   const creatorRow = (r) => { const v = r.venue, k = clip.get(v.id), ph = dishPic(v), play = '<span class="play"><svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg></span>';
-    const photo = k && p.tiktok ? `<a class="dish" style="background:${ph.ground}" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(k.id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(word)}’s video of ${esc(v.name)} on TikTok">${ph.html}${play}</a>` : `<div class="dish" style="background:${ph.ground}">${ph.html}</div>`;
+    const photo = k && p.tiktok ? `<a class="dish"${k.at ? ` data-loop="${loopOf(k)}"` : ''} style="background:${ph.ground}" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(k.id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(word)}’s video of ${esc(v.name)} on TikTok">${ph.html}${play}</a>` : `<div class="dish" style="background:${ph.ground}">${ph.html}</div>`;
     return `<div class="crow">${photo}<div class="grow" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="name">${esc(v.name)}</div>${r.dish ? `<div class="had">${esc(r.dish)}</div>` : ''}<div class="sub">${[esc(v.cuisine || ''), esc(v.suburb || ''), ago(when(r))].filter(Boolean).join(' · ')}</div></div>${r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
+  // Their three newest videos about one place each: the still first, then the silent loop the app plays, once it's in view.
+  const loopOf = (k) => `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/loop.mp4?v=${k.at}`;
+  const seenVid = new Set();
+  const latest = p.is_creator && p.tiktok ? reccos.filter((x) => { const k = clip.get(x.venue_id); if (!k || !k.at || !k.visit || seenVid.has(k.id)) return false; seenVid.add(k.id); return true; }).slice(0, 3) : [];
+  const reel = latest.length === 3 ? `<div class="reel" role="group" aria-label="${esc(word)}’s newest videos">${latest.map((x, i) => { const k = clip.get(x.venue_id), v = x.venue; return `<div class="vt" style="--i:${i};--t:${i % 2 ? -1 : 1}"><a class="vt-v" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(k.id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(word)}’s video of ${esc(v.name)} on TikTok"><img src="${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}" alt="" data-cat="${v.category}"><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="${loopOf(k)}"></video><span class="play">${PLAYS}</span></a><div class="vt-n" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><b>${esc(v.name)}</b><span>${esc(x.dish || v.suburb || '')}</span></div></div>`; }).join('')}</div>` : '';
   const four = pins.map((t) => reccos.find((r) => r.venue_id === t.venue_id)).filter(Boolean).slice(0, 4);
   // The drawing pin, turned about its point, which stays in the photo; the cc eyes cut out of it.
   const eyeAt = (x, i, k) => `<clipPath id="dp${k}${i}"><ellipse cx="${x}" cy="17.5" rx="5.8" ry="8.06"/></clipPath><ellipse cx="${x}" cy="17.5" rx="4.46" ry="6.2" fill="#0B0C1E"/><g clip-path="url(#dp${k}${i})"><rect x="${x - 1.8}" y="15.02" width="10.27" height="4.96" rx="1.88" fill="#F5303F" transform="translate(${x} 17.5) skewX(-10) translate(${-x} -17.5)"/></g>`;
@@ -1290,8 +1460,12 @@ async function main() {
     f.classList.add('tight');
   };
   addEventListener('resize', fitFour);
-  // A foodie's Guides, in the app's band: each opens its own page, still from whoever shared this one.
-  const guidesHtml = guides.length ? `<section class="gband" aria-labelledby="gband-h"><div class="gbh"><h2 id="gband-h">${esc(word)}’s Guides</h2><span role="img" aria-label="${guides.length} ${guides.length === 1 ? 'Guide' : 'Guides'}">${guides.length}</span><button hidden aria-label="See all ${guides.length} Guides">See all</button></div><div class="grail">${guides.map((g) => guideCard(g, (reccos.find((r) => r.venue_id === Number(g.venue_ids[0])) || {}).venue, /^[a-z0-9._]{2,30}$/.test(sharer) && sharer)).join('')}</div></section>` : '';
+  // A foodie's Guides in one row: each opens its own page, still from whoever shared this one. Their covers are what they had at
+  // its first places, since nine stills of the same face told you nothing about what's in them.
+  const okSharer = /^[a-z0-9._]{2,30}$/.test(sharer) && sharer, byId = new Map(reccos.map((x) => [x.venue_id, x.venue]));
+  const gcard = (g) => { const n = g.venue_ids.length, pics = g.venue_ids.map((x) => byId.get(Number(x))).filter(Boolean).map((v) => had.get(v.id) || photoOf(v)).filter(Boolean), some = pics.length > 2 ? pics.slice(0, 3) : pics.slice(0, 1), st = guideStill(g);
+    return `<a class="gc" href="/g/${g.id}${okSharer ? `?from=${encodeURIComponent(okSharer)}` : ''}"><span class="gc-p${some.length > 1 ? ' m' : ''}">${(some.length ? some : [st]).filter(Boolean).map((u) => `<img src="${esc(u)}" alt="" loading="lazy" data-cat="restaurants">`).join('')}</span><span class="gc-t"><span>${esc(g.kicker || 'Made by reccos')}</span><b>${esc(g.title)}</b><span>${n} ${n === 1 ? 'place' : 'places'}</span></span></a>`; };
+  const guidesHtml = guides.length ? `<section class="guides" aria-labelledby="gband-h"><div class="gu-h"><h2 id="gband-h">Guides</h2><div class="gu-n" hidden><button aria-label="Back">${icon('right', 20, 'var(--ink)')}</button><button aria-label="More Guides">${icon('right', 20, 'var(--ink)')}</button></div></div><div class="gu-r">${guides.map(gcard).join('')}</div></section>` : '';
   const lead = four.length || ones.length; // with neither, the tabs and rows come straight after the name
   const tabMark = (k, hue, on) => (on ? live(k, hue, 32) : mark(k, hue, 30));
   // Which list, and which kind of place. Long ones open on their first few, with the rest behind See all.
@@ -1328,10 +1502,9 @@ async function main() {
   const tabName = (k) => CATS.find((x) => x[0] === k)[1] + (lists[on][k].length ? `, ${lists[on][k].length}` : '');
   const countOf = (k) => (lists[on][k].length ? `<span class="count">${lists[on][k].length}</span>` : '');
   const tabs = `<div class="tabs" role="tablist" aria-label="Kinds of place"${lead ? '' : ' style="--at:.3s"'}>${CATS.map(([k, label, , hue]) => `<button class="tab" role="tab" id="tab-${k}" aria-controls="rows" aria-label="${tabName(k)}" tabindex="${k === cat ? 0 : -1}" aria-selected="${k === cat}" style="--hue:${hue}" data-k="${k}"><span class="mk"><span class="m">${tabMark(k, hue, k === cat)}</span>${countOf(k)}</span>${label}</button>`).join('')}</div>`;
-  const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px" class="end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></div></div>`;
   app.classList.add('wide');
   const both = four.length && ones.length;
-  arrive(app, `${head}<div class="tops${both ? ' both' : ''}"><div>${fourHtml}</div><div>${onesHtml ? `<h2 class="fourh hd1">${esc(word)}’s #1s</h2>` : ''}${onesHtml}</div></div>${guidesHtml}<section class="book${reccos.length || wants.length ? ' mapped' : ''}"><div class="side"><div class="ctl">${views ? `<div class="views">${views}${mapb}</div>` : ''}${tabs}</div><div class="list" id="rows" role="tabpanel" aria-labelledby="tab-${cat}"></div></div>${mapBox(`${esc(word)}’s reccos on a map`)}</section>${closing}`);
+  arrive(app, `${top(reel)}<div class="tops${both ? ' both' : ''}"><div>${fourHtml}</div><div>${onesHtml ? `<h2 class="fourh hd1">${esc(word)}’s #1s</h2>` : ''}${onesHtml}</div></div>${guidesHtml}<section class="book${reccos.length || wants.length ? ' mapped' : ''}"><div class="side">${p.is_creator && reccos.length ? '<h2 class="side-h">Every place, newest first.</h2>' : ''}<div class="ctl">${views ? `<div class="views">${views}${mapb}</div>` : ''}${tabs}</div><div class="list" id="rows" role="tabpanel" aria-labelledby="tab-${cat}"></div></div>${mapBox(`${esc(word)}’s reccos on a map`)}</section>${theEnd(`That’s ${esc(first.toLowerCase())}’s list.`, document.getElementById('joinlink').getAttribute('href'))}`);
   fitFour();
   const list = app.querySelector('.list');
   const thumb = thumbs(app);
@@ -1409,20 +1582,11 @@ async function main() {
       if (!list.querySelector(`[data-v="${id}"]`) && on !== 'diary') { opened.add(on + cat); undock(); fill(0); }
     } });
   const has = app.querySelector('.has');
-  if (has) has.addEventListener('click', () => { pick('diary'); if (sw) sw.querySelector('[aria-checked=true]').focus({ preventScroll: true }); scrollBy({ top: book.getBoundingClientRect().top - 74, behavior: RM.matches ? 'auto' : 'smooth' }); });
+  if (has) has.addEventListener('click', () => { pick('diary'); if (sw) sw.querySelector('[aria-checked=true]').focus({ preventScroll: true }); scrollBy({ top: book.getBoundingClientRect().top - 84, behavior: RM.matches ? 'auto' : 'smooth' }); });
   if (stamps.length) setTimeout(() => inkStamps(app), 300);
-  topBar(app, `${esc(first.toLowerCase())}’s`);
-  lean(app.querySelector('.ones')); lean(app.querySelector('.gband .grail'));
-  // On a wide window the Guides sit in columns, two rows of them with the rest behind See all, so the list stays close.
-  // Under their four or number ones it's one row, or the list would start off the first screen.
-  const band = app.querySelector('.gband');
-  if (band) {
-    const rail = band.querySelector('.grail'), cards = [...rail.children], all = band.querySelector('button'), wide = matchMedia('(min-width: 1000px)');
-    const fold = () => { const n = wide.matches && !all.dataset.on ? getComputedStyle(rail).gridTemplateColumns.split(' ').length * (lead ? 1 : 2) : cards.length; cards.forEach((x, i) => { x.hidden = i >= n; }); all.hidden = cards.length <= n; };
-    all.addEventListener('click', () => { const next = cards.find((x) => x.hidden); all.dataset.on = '1'; fold(); if (next) next.focus(); });
-    fold(); addEventListener('resize', fold);
-  }
-  signOff(app.querySelector('.closing .marks'));
+  siteBar(app, `${esc(first.toLowerCase())}’s`);
+  lean(app.querySelector('.ones')); lean(app.querySelector('.gu-r'));
+  reelPlay(app); rowPlay(list); countUp(app.querySelector('.cnt')); guideNav(app.querySelector('.guides')); finish(app.querySelector('.fin'));
 }
 // A shared place (8 Dec: the place page's share button sends ?p=<venue id>&from=<sharer>). The place card as the page,
 // who's reccoed it, then the way in: Open in reccos goes straight to the place in the app (reccos://place/<id>), and
@@ -1533,28 +1697,26 @@ async function guidePage(app, gid) {
   const next = [...others].sort((a, b) => (b.kind === 'consensus') - (a.kind === 'consensus'));
   const more = next.length ? `<section class="gmore"><h2>${all ? 'Made from their Guides' : 'More Guides'}</h2><div class="grail">${next.map(gcard).join('')}</div></section>` : '';
   const sw = `<div class="sw lm" role="radiogroup" aria-label="List or map">${['list', 'map'].map((m) => `<button role="radio" aria-checked="${m === 'list'}" tabindex="${m === 'list' ? 0 : -1}" data-m="${m}">${icon(m, 16, 'currentColor')}${m === 'list' ? 'List' : 'Map'}</button>`).join('')}</div>`;
-  const getApp = `<button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button>`;
+  const by1 = sp ? sp.username : p ? p.username : null;
   document.title = `${full} · reccos`;
   app.classList.add('wide');
-  arrive(app, `<header><a class="lockup home" href="/">${wordmark()}</a>${getApp}</header>${sp ? `<p class="note sentg">${esc(nameOf(sp))} sent you a Guide</p>` : ''}
+  arrive(app, `${sp ? `<p class="note sentg">${esc(nameOf(sp))} sent you a Guide</p>` : ''}
     <section class="book guide mapped"><div class="side">${hero}<div class="ctl"><div class="views">${sw}</div></div><div class="list">${places.map(row).join('')}</div>
       <div class="gend">${mark('want', 'var(--ink)', 24)}<h2>${owner ? `That’s ${esc(owner)}’s ${n}` : `That’s all ${n}`}</h2><p class="note" style="margin:0">Save Guide to keep them on your Keen list</p></div>${more}</div>${mapBox(`${esc(full)}, on a map`)}</section>
-    <div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px" class="end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div>${getApp}</div></div>`);
+    ${theEnd(owner ? `That’s ${esc(owner)}’s Guide.` : 'That’s the Guide.', by1 ? `/join/?from=${encodeURIComponent(by1)}${sp && p && p.username !== sp.username ? `&u=${encodeURIComponent(p.username)}` : ''}` : '/join/')}`);
   const none = { scored: false }, shown = places.map((v) => ({ venue: v, ...(recOf.get(v.id) || none) }));
   const thumb = thumbs(app);
   mapBook(app, { first: owner || 'reccos', now: () => [shown, 'been', 'mixed'], thumb, from: () => app.querySelector('.gsave').getBoundingClientRect().bottom + 12, // the switch's own seat, not where it's stuck
     find: (x) => ({ v: places.find((v) => v.id === x), r: recOf.get(x) || none }) });
   app.querySelector('.save').addEventListener('click', () => openSheet(document.getElementById('get')));
   // The two ways in: to this Guide in the app, or through the invite of whoever sent it (or whose it is).
-  const by1 = sp ? sp.username : p ? p.username : null;
   document.getElementById('getline').textContent = `${sp ? `${nameOf(sp)} sent you a Guide. Open it` : 'Open this Guide'} in the app to save its ${some(n, 'place')} to your Keen list.`;
   if (!sp) document.querySelector('#openline .note').hidden = true; // "We’ll know who sent you", when nobody did
   document.getElementById('openapp').href = `reccos://guide/${g.id}${sp ? `?sharer=${encodeURIComponent(sp.username)}` : ''}`;
   document.getElementById('openline').style.display = '';
   document.getElementById('joinlink').href = by1 ? `/join/?from=${encodeURIComponent(by1)}${sp && p && p.username !== sp.username ? `&u=${encodeURIComponent(p.username)}` : ''}` : GET_APP;
-  topBar(app, '');
-  lean(app.querySelector('.grail'));
-  signOff(app.querySelector('.closing .marks'));
+  siteBar(app, '');
+  lean(app.querySelector('.grail')); finish(app.querySelector('.fin'));
 }
 const GET_APP = 'https://testflight.apple.com/join/uKRSKRaE';
 main().catch((e) => { document.getElementById('app').innerHTML = `<div class="center"><div><p class="note">Couldn’t load this just now.</p><button class="pill" style="margin:16px auto 0;padding:0 22px;min-height:44px" onclick="location.reload()">Try again</button></div></div>`; console.error(e); });
