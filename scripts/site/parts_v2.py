@@ -34,9 +34,6 @@ PLUS = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="current
         '<path d="M12 5v14M5 12h14"/></svg>')
 SEND = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0B0C1E" stroke-width="2.4" stroke-linecap="round" '
         'stroke-linejoin="round"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></svg>')
-# A list bullet for "ask a follow-up", drawn as PLAYC and CLOCK are (a 2pt ring, its glyph inside).
-PLUSC = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#C4C6E3" stroke-width="2" stroke-linecap="round">'
-         '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>')
 
 
 _shm = [0]
@@ -106,19 +103,19 @@ _PK = [0]
 
 
 def peek(cls='peek'):
-    """The Peek mark (WhereToEyes.tsx PeekEyes, at rest): the cc eyes sneaking a look. Two full ovals, each clipped to
-    itself, with a lid line cut across the top and the logo's opening, narrowed, under it; the cuts are painted in the
+    """The Peek mark (WhereToEyes.tsx PeekEyes, at rest): the cc eyes sneaking a look. Two full ovals, their cuts
+    clipped a little wider than the oval (on the same line a hairline shows), with a lid line cut across the top and the logo's opening, narrowed, under it; the cuts are painted in the
     colour behind the mark (--bgp), skewed as the logo's are."""
     _PK[0] += 1
     k = 'pk%d' % _PK[0]
     out = '<svg class="%s" viewBox="-235 -165 470 330" aria-hidden="true"><defs>' % cls
-    out += ''.join('<clipPath id="%s%d"><ellipse cx="%s" rx="108" ry="150"/></clipPath>' % (k, i, cx) for i, cx in enumerate((-112.5, 112.5)))
+    out += ''.join('<clipPath id="%s%d"><ellipse cx="%s" rx="118" ry="160"/></clipPath>' % (k, i, cx) for i, cx in enumerate((-112.5, 112.5)))
     out += '</defs>'
     for i, cx in enumerate((-112.5, 112.5)):
-        out += ('<g clip-path="url(#%s%d)"><ellipse cx="%s" rx="108" ry="150" fill="currentColor"/>'
+        out += ('<ellipse cx="%s" rx="108" ry="150" fill="currentColor"/><g clip-path="url(#%s%d)">'
                 '<rect class="lid" x="%s" y="-70" width="420" height="24" rx="12" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/>'
                 '<rect class="op" x="%s" y="-60" width="344" height="76" rx="30" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/></g>'
-                ) % (k, i, cx, cx - 200, cx + 12)
+                ) % (cx, k, i, cx - 200, cx + 12)
     return out + '</svg>'
 
 
@@ -130,11 +127,6 @@ PEOPLE = {'J': (0, 'Julie'), 'S': (4, 'Simon')}
 def pf(k, cls='pf'):
     c = PEOPLE[k][0]
     return '<span class="%s" style="background:%s;color:%s">%s</span>' % (cls, B.TINT[c], B.ACC[c], k)
-
-
-def pfaces(ks):
-    """Small faces (rounded squares) as a list's bullet: people, where the line is about people."""
-    return '<span class="pfs" aria-hidden="true">%s</span>' % ''.join(pf(k) for k in ks)
 
 
 def face(h, size_cls='f'):
@@ -325,9 +317,9 @@ def guides_block():
             '<span class="lph none" style="background:%s">%s</span>' % (ground, B.mk('lm-' + p['v']['category'], '', 'color:%s' % hue))
         # The first place rests landed, so the card is whole before it spins (and without JavaScript).
         land.append('<div class="land%s" data-i="%d">%s<span class="lt"><span class="ln">%s</span>'
-                    '<span class="lm">%s · %s · #%d\u00a0in\u00a0the\u00a0Guide</span>%s</span></div>' % (
+                    '<span class="lm">%s · %s</span>%s</span></div>' % (
                         ' on' if p['rank'] == 1 else '', p['rank'] - 1, ph, E(p['v']['name']),
-                        E(p['v']['suburb'] or ''), B.price(p['v']['price_tier'] or 1), p['rank'], who))
+                        E(p['v']['suburb'] or ''), B.price(p['v']['price_tier'] or 1), who))
     picks = ''
     for g in G['picks'][:3]:
         picks += ('<a class="gpick" href="/g/%s"><span class="gp-c">%s%s</span><span class="gp-t"><span class="k">%s</span><span class="t">%s</span>'
@@ -335,8 +327,7 @@ def guides_block():
             g['id'], ('<img src="%s" alt="" loading="lazy" decoding="async">' % img(g['cover'])) if g['cover'] else '', '<i class="gpl">%s</i>' % B.PLAY if g['video'] and g['cover'] else '',
             E(g['kicker'] or 'Guide'), E(g['title']), face(g['handle'], 'f s'), E(g['handle'] or ''), g['n'], B.CHEV)
     return ('<div class="guides">'
-            '<div class="gd-h rv"><div class="sh">%s<h3 class="h3">Guides</h3></div>'
-            '<p class="sh-l">Lists from the foodies’ videos, and Melbourne’s own, put together from theirs.</p></div>'
+            '<div class="gd-h rv"><div class="sh">%s<h3 class="h3">Guides</h3></div></div>'
             '<div class="gd-g">'
             '<div class="gcon" data-spin>'
             '<div class="gc-top"><span class="gstack" aria-hidden="true">%s</span><div class="gc-t"><span class="k">By %d creators</span>'
@@ -410,12 +401,10 @@ def ask_block():
         q, EYES, first, tiles, len(rail), ONWARD, MAPI, chips, E(follow), EYES, second, place_videos(P).replace('class="rvr"', 'class="rvr pv1"'), row, ask_map(rail, chips.replace(' go', '')), q, B.CLOSE, SEND, vp)
     return ('<section class="w askw" id="ask"><div class="ask">'
             '<div class="ask-t rv"><h2 class="h2">Just ask.</h2>'
-            '<p class="lede">Type it the way you’d text a friend. reccos answers with the places that fit, and every foodie’s video of them, a swipe apart.</p>'
+            '<p class="lede">Type it like you’d text a\u00a0friend.</p>'
             '<div class="prompt">%s<span>%s</span></div>'
-            '<ul class="ask-n"><li>%s<span>Ask a follow-up: what to order, somewhere cheaper, open later.</span></li>'
-            '<li>%s<span>Knows what’s open, how far it is and what it costs. See it all on a map.</span></li>'
-            '<li>%s<span>Ask about your own lists and friends too: “what did Julie love?”</span></li></ul></div>'
-            '%s</div></section>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, PLUSC, B.CLOCK, pfaces('J'), B.phone(screen, label=(
+            '</div>'
+            '%s</div></section>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, B.phone(screen, label=(
         'reccos answering “%s”: %s is the one, with %s too, each with a foodie’s video; then the places on a map, '
         'and a follow-up on what to order.') % (a['query'], P['v']['name'], ' and '.join(r['v']['name'] for r in rail[1:3]))))
 
@@ -596,9 +585,9 @@ def board(i, n, c, cu, sub, t, d, mo, note, first, soon, on='', vid=None):
         corner = '<span class="ob-w" aria-hidden="true">%s</span>' % B.mk('lm-want', '', 'color:#ECEBFF')
     # A dated Opens board carries its day, so the page drops it once the place has opened (site.js), between builds.
     return ('<a class="ob%s" href="/p/%s"%s><div class="ob-b">%s<div class="ob-d" style="color:%s" role="img" aria-label="%s">%s</div>'
-            '<div class="ob-m"><div class="ob-n">%s</div><div class="cap">%s</div>%s%s</div>%s</div></a>') % (
+            '<div class="ob-m"><div class="ob-n">%s</div><div class="cap">%s</div>%s</div>%s</div></a>') % (
         ' soon' if soon else '', vid, (' data-on="%s"' % on) if soon and d and on else '', cut(i, 344, ground), hue, when, day,
-        E(n), ' · '.join([E(x) for x in (cu, sub) if x] + [B.price(t)]), ('<p class="ob-note">%s</p>' % E(note)) if note else '', act, corner)
+        E(n), ' · '.join([E(x) for x in (cu, sub) if x] + [B.price(t)]), act, corner)
 
 
 KIND = {'music': 'ev-music', 'sport': 'ev-sport', 'party': 'ev-party', 'stage': 'ev-stage'}
@@ -622,11 +611,10 @@ def heading_block():
         pics = ''.join('<img src="%s" alt="" loading="lazy" decoding="async">' % img(u) for u in m['pics'])
         # No X: it's Not for me, which needs an account ("not shown signed out", Events › Heading to).
         cards += ('<a class="hcard%s" href="/join/" data-on="%s"><span class="hp">%s</span>'
-                  '<span class="ht">%s</span><span class="hc k-%s">%s<span>%s · eat and drink near %s</span></span></a>') % (
+                  '<span class="ht">%s</span><span class="hc k-%s">%s<span>%s · near %s</span></span></a>') % (
             '' if m in show else ' hc-off', m['on'], pics, title, m['kind'] if m['kind'] in KIND else 'on',
             B.mk(KIND.get(m['kind'], 'lm-on')), when, E(m['near']))
-    return ('<div class="hto%s"><div class="ht-h"><div class="sh">%s<h3 class="h3">On this week</h3></div>'
-            '<p class="sh-l">Heading to a big game or a gig? See where the foodies eat nearby, then decide together.</p></div>'
+    return ('<div class="hto%s"><div class="ht-h"><div class="sh">%s<h3 class="h3">On this week</h3></div></div>'
             '<div class="hrail" data-io>%s</div></div>') % ('' if show else ' hto-off', B.mk('lm-on'), cards)
 
 
@@ -743,11 +731,10 @@ def whereto_block():
     return ('<div class="wt" data-io><div class="wt-t rv">'
             '<div class="wt-hd"><span class="wt-face" data-loop>%s</span>'
             '<h2 class="h2">Out together and can’t decide?</h2></div>'
-            '<p class="lede">Start a Food fight and pass one phone round. Everyone drops a pick or two in secret, makes a few quick choices, and reccos settles it.</p>'
-            '<ul class="ask-n"><li>%s<span>On one phone, or up to 10 of you each on your own.</span></li><li>%s<span>Picks stay hidden. Nobody can tell whose is whose.</span></li>'
-            '<li>%s<span>Nobody’s last beats somebody’s first.</span></li></ul></div>'
+            '<p class="lede">Start a Food fight. Everyone picks in secret, and reccos settles\u00a0it.</p>'
+            '</div>'
             '<div class="wt-p" data-loop>%s</div></div>') % (
-        crowd(), pfaces('JS'), peek('peek li'), B.mk('rx-loved', '', 'color:var(--red)'), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal), label=(
+        crowd(), B.phone('<div class="wss">%s%s%s</div>' % (poster, duel, reveal), label=(
         'Food fight on one phone: it’s passed to Julie, who makes a blind choice between %s and %s; then the reveal: tonight it’s %s, '
         'Julie’s pick.') % (r1['v']['name'], r2['v']['name'], rv['v']['name'] if rv else 'Straight Outta Naples')))
 
@@ -778,7 +765,8 @@ def crowd():
     return '<span class="crowd" aria-hidden="true">' + CROWD + '</span>'
 
 
-CROWD = '<span class="cp cp0"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc00"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc00)"><ellipse cx="-112.5" rx="108" ry="150" fill="#A6A8C8"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc01"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc01)"><ellipse cx="112.5" rx="108" ry="150" fill="#A6A8C8"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp1"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc10"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc10)"><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc11"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc11)"><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp2"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc20"><ellipse cx="-112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc20)"><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc21"><ellipse cx="112.5" rx="108" ry="150"/></clipPath><g clip-path="url(#crc21)"><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span>'
+# The lid is clipped a little wider than its eye: cut on the same line, both edges blur and a hairline of the eye shows.
+CROWD = '<span class="cp cp0"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc00"><ellipse cx="-112.5" rx="128" ry="170"/></clipPath><ellipse cx="-112.5" rx="108" ry="150" fill="#A6A8C8"/><g clip-path="url(#crc00)"><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc01"><ellipse cx="112.5" rx="128" ry="170"/></clipPath><ellipse cx="112.5" rx="108" ry="150" fill="#A6A8C8"/><g clip-path="url(#crc01)"><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp1"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc10"><ellipse cx="-112.5" rx="128" ry="170"/></clipPath><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#crc10)"><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc11"><ellipse cx="112.5" rx="128" ry="170"/></clipPath><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#crc11)"><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span><span class="cp cp2"><svg viewBox="-235 -165 470 330" aria-hidden="true"><clipPath id="crc20"><ellipse cx="-112.5" rx="128" ry="170"/></clipPath><ellipse cx="-112.5" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#crc20)"><g class="cl"><rect x="-156.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(-112.5 0) skewX(-10) translate(112.5 0)"/></g></g><clipPath id="crc21"><ellipse cx="112.5" rx="128" ry="170"/></clipPath><ellipse cx="112.5" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#crc21)"><g class="cl"><rect x="68.5" y="-80" width="344" height="160" rx="60" fill="#1D2040" transform="translate(112.5 0) skewX(-10) translate(-112.5 0)"/></g></g></svg></span>'
 
 
 # ---------- hero, on phones: what the foodies had ----------

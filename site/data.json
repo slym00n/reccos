@@ -28,7 +28,7 @@
     "Saizeriya",
     "Halal Fusion Taco"
    ],
-   "places": 503
+   "places": 504
   },
   {
    "creator": "eatwithhendri",
@@ -38,7 +38,7 @@
     "Zero Mode",
     "Halal Fusion Taco"
    ],
-   "places": 157
+   "places": 158
   },
   {
    "creator": "melbfoodieee",
@@ -52,7 +52,7 @@
   },
   {
    "creator": "gwensies",
-   "followers": "18.8k",
+   "followers": "18.7k",
    "lately": [
     "Juanita Peaches",
     "The Cray Seafood & Grill",
@@ -72,19 +72,19 @@
   },
   {
    "creator": "girlaboutmelb",
-   "followers": "46.3k",
+   "followers": "46.2k",
    "lately": [
     "Society",
     "Maha",
     "400 Gradi"
    ],
-   "places": 129
+   "places": 130
   }
  ],
  "facts": {
   "foodies": 35,
-  "places": 2035,
-  "reviews": 4154
+  "places": 2037,
+  "reviews": 4171
  },
  "just_opened": {
   "rail": [
@@ -362,6 +362,11 @@
    "followers": "48.3k",
    "newest": [
     [
+     "1915 Lanzhou Beef Noodles",
+     "Lanzhou beef noodle soup",
+     "2026-12-27"
+    ],
+    [
      "The Groove Train",
      "Seafood spaghetti",
      "2026-12-23"
@@ -385,11 +390,6 @@
      "Sokcho",
      "Sokcho seafood platter & gwamegi",
      "2026-12-02"
-    ],
-    [
-     "Lasa Kuzina",
-     "Cebu-style lechon combo",
-     "2026-12-01"
     ]
    ]
   }

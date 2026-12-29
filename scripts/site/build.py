@@ -206,12 +206,8 @@ FAQ = [
     ('Is reccos free?', 'Yes. reccos is free to download and free to use.'),
     ('Is it only Melbourne?', 'For now, yes. reccos is starting with Melbourne and the people who review its food.'),
     ('Is there an Android app?', 'Not yet. reccos is iPhone only for now.'),
-    ('How do scores work?', 'Every recco you give starts as Loved it, It was alright or Not for me, and a few quick head\u2011to\u2011heads place it among the others in your list. That gives it a score out of 10: 8 and up is Loved, 5 to 7.9 is Alright, and under 5 is Not for me. A place’s Locals score is the average of people’s scores, once three of them have scored it. We don’t score food creators’ reviews: you see where they’ve been, what they had and their video.'),
-    ('What’s a Guide?', 'A list worth saving, from a foodie’s own video: their best sandwiches, date night spots, what to eat at South Melbourne Market. Melbourne’s Guides put the foodies’ own together, and Pick one for me lands on one that’s open now.'),
-    ('Who can see my reccos?', 'Your reccos sit on your profile, so anyone you send your link to can open your list, and people can follow you in the app. The <a href="privacy/">Privacy Policy</a> has the details.'),
-    ('Where do the foodies’ reccos come from?', 'From their own TikTok reviews. reccos puts every place they’ve reviewed on one page, with what they had and the video a tap away. We don’t score their places for them. New reviews land within a couple of days of posting.'),
-    ('I make food videos. How do I claim my reccos?', 'Email us at <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. If your page is ready, we’ll send you a private link to claim it: sign in with Apple, and it’s yours, with the tick, and the four places you’d send anyone at the top.'),
-    ('How do I get in touch?', 'Email <a href="mailto:hi@getreccos.com">hi@getreccos.com</a>. We read everything. Account questions, like how to delete yours, are answered in <a href="support/">Help</a>.'),
+    ('How do scores work?', 'You say how it was, and a few quick head\u2011to\u2011heads place it on your list. That gives it a score out of 10. We don’t score food creators’ reviews.'),
+    ('I make food videos. How do I claim my\u00a0page?', 'Email <a href="mailto:hi@getreccos.com">hi@getreccos.com</a> and, if your page is ready, we’ll send you a private link to claim it. We never post for you.'),
 ]
 
 def header():
@@ -247,19 +243,19 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1" aria-label="Stop scrolling for somewhere to eat.">Stop scrolling for somewhere <span class="rw" data-words="near you.|open late.|cheap.|new.">to eat.</span></h1>'
-            '<p class="lede">Melbourne’s food creators have reviewed %s on TikTok. <span class="hl hl-s">reccos puts all their reviews in one place</span>: searchable and on a map, with what to order and the\u00a0video\u00a0a\u00a0tap\u00a0away.</p>'
+            '<p class="lede">reccos puts Melbourne’s TikTok food reviews <span class="hl hl-s">in\u00a0one\u00a0place</span>.</p>'
             '<div class="get" id="get">'
             # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
             # badge can't be used before reccos is on the App Store), with one honest line on how it installs today.
             '<div class="get-l"><a class="gta gbig" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
             '<p class="jnote">Free on iPhone, through Apple’s TestFlight app.</p>'
             '<p class="ionly">reccos is iPhone only for now.</p>%s</div>'
-            '<div class="qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos</b><span>Point your iPhone camera here.</span></div></div>'
+            '<div class="qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos on\u00a0your\u00a0iPhone</b></div></div>'
             '</div>'
             '<ul class="facts"><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
             '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing on their reccos pages, newest first: %s">%s%s</div>'
-            '</section>') % (dishes, av, 'over {:,} places'.format(FACTS['places'] // 1000 * 1000) if FACTS['places'] >= 1000 else 'hundreds of places', JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
+            '</section>') % (dishes, av, JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
                              ('<button class="filmbtn" type="button" data-film><span class="pl">%s</span><b>See how it works</b><i>1 min</i></button>' % PLAY) if FILM else '',
                              qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
 
@@ -290,7 +286,7 @@ def discover():
     return ('<section class="act w" id="discover">'
             '<div class="ahead rv"><div class="lock" role="img" aria-label="discover reccos"><span class="lw" aria-hidden="true">discover</span><wbr>%s</div>'
             '<h2 class="h2">Follow the foodies you trust.</h2>'
-            '<p class="lede">Every place they’ve reviewed, on one list you can filter and map, with what they had and the video a tap away. New reviews land within a couple of days of posting.</p></div>'
+            '</div>'
             '<div class="cards" data-io>%s</div>'
             '%s%s</section>') % (wm(label=''), cards, V2.guides_block(), just_opened())
 
@@ -305,7 +301,7 @@ def just_opened():
         obs += '<a class="ob all" href="/join/" aria-label="See all %d openings in the app"><div class="ob-b">%s<span class="d tab">%d</span><span class="ob-a">See all%s</span></div></a>' % (TOTAL_OPEN, V2.cut(len(TICKETS), 140, 'var(--n800)'), TOTAL_OPEN, V2.ONWARD)
     nav = ('<div class="rn-g"><button class="rn prev" type="button" aria-label="Scroll back" disabled>%s</button>'
            '<button class="rn next" type="button" aria-label="Scroll on">%s</button></div>') % (CHL, CHR)
-    return ('<div class="jo"><div class="jo-h rv"><div><div class="sh">%s<h3 class="h3">Just opened</h3></div><p class="sh-l">The newest places in Melbourne, from the day they open.</p></div>%s</div>'
+    return ('<div class="jo"><div class="jo-h rv"><div><div class="sh">%s<h3 class="h3">Just opened</h3></div></div>%s</div>'
             '<div class="rail" data-loop>%s</div>%s</div>') % (SIGN, nav, obs, V2.heading_block())
 
 def mine():
@@ -316,9 +312,9 @@ def mine():
                    for a, d, r, c in [(-100, 80, 160, '#FFC247'), (-60, 84, -140, '#ECEBFF'), (-130, 92, 200, '#F5303F'), (-20, 66, -120, '#FFC247'), (-165, 64, 150, '#ECEBFF'), (-80, 130, -180, '#F5303F'), (-115, 126, 120, '#FFC247'), (-45, 124, -160, '#ECEBFF')])
     burst = '<span class="ring"></span>' + hearts + conf
     s1, s2, s3 = V2.stack_screens()
-    chs = [('Give it a recco.', 'Loved it, it was alright, or not for you. One tap, right where you are, and reccos celebrates with you.'),
-           ('A couple of quick head\u2011to\u2011heads.', 'Which did you prefer? Three at most, and your score works itself out.'),
-           ('Your list sorts itself.', 'Every place lands in order, with your score and what to order. Then reccos asks: been to any of these?')]
+    chs = [('Give it a recco.', 'Say how it was, in one\u00a0tap.'),
+           ('A couple of quick head\u2011to\u2011heads.', 'Three at most, and your score’s\u00a0done.'),
+           ('Your list sorts itself.', 'Best place at the\u00a0top.')]
     ch = ''.join(('<button class="ch" type="button"><span class="tl" aria-hidden="true"><i></i></span><span class="se" aria-hidden="true">'
                   '<svg class="a" viewBox="-224.5 -154 449 308"><ellipse cx="-112.5" cy="0" rx="108" ry="150" fill="currentColor"/><ellipse cx="112.5" cy="0" rx="108" ry="150" fill="currentColor"/></svg>'
                   '%s%s</span><span class="ct"><span class="h3">%s</span><span class="p">%s</span></span></button>') % (mk('rx-fine', 'n'), mk('rx-loved', 'd'), t, d) for t, d in chs)
@@ -326,7 +322,7 @@ def mine():
     return ('<section class="act w mine" id="mine">'
             '<div class="ahead rv"><div class="lock" role="img" aria-label="my reccos"><span class="lw" aria-hidden="true">my</span><wbr>%s</div>'
             '<h2 class="h2">Your places, in your order.</h2>'
-            '<p class="lede">Been somewhere? Give it a recco, settle it in a couple of head\u2011to\u2011heads, and your list sorts itself. Then you’ve always got an answer when someone asks.</p></div>'
+            '</div>'
             '<div class="pin"><div class="bars" role="group" aria-label="Steps">%s</div><div class="chs">%s</div>'
             '<div class="pinside" data-loop>%s</div></div>%s%s</section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3), label='The recco stack over Tori no Keiji’s page: How was it? Loved it. A quick head-to-head with Ikkoryu Fukuoka Ramen. Then Tori no Keiji lands at number 1 of Simon’s 6 restaurants, at 9.6.'), payoff(), V2.whereto_block())
 
@@ -339,7 +335,7 @@ def payoff():
     return ('<div class="pay" data-io>'
             '<div class="pay-t"><span class="pay-k">So next time the group chat asks,</span>'
             '<span class="pay-h">check my <span class="hl">reccos</span>.</span>'
-            '<p class="lede">One link with your best places, sorted by you, for anyone to open. No app needed to look.</p></div>'
+            '<p class="lede">One link. No app needed to\u00a0look.</p></div>'
             '<div class="thread" role="img" aria-label="The group chat again. Simon sends a link to simon’s reccos and says check my reccos. Julie: ok Tori no Keiji it is. Shayla: booked for 7:30.">'
             '<div class="msg q on" data-t="0"><span class="av ghost"></span><div class="mcol"><span class="who"><b>Julie</b> · 6:42 pm</span><span class="bub t1">where should we eat tonight?</span></div></div>'
             '<div class="msg q on" data-t="600">%s<span class="bub t2">anyone?</span></div>'
@@ -367,8 +363,8 @@ def creators():
     return ('<section class="w" id="creators"><div class="crt rv">'
             '<div class="crt-t"><span class="eyebrow">%sFor creators</span>'
             '<h2 class="h2">Review Melbourne’s food? Your reccos might be ready.</h2>'
-            '<p>Every place you’ve filmed, on one page, with your video a tap away. We don’t score your places or post for you. Claim it, get the tick, pick the four places you’d send anyone, and share one link with your followers.</p>'
-            '<div class="cta2"><a class="light" href="mailto:hi@getreccos.com">Get in touch</a><span class="mail">hi@getreccos.com</span></div></div>'
+            '<p>Every place you’ve filmed, on one page to share with your\u00a0followers.</p>'
+            '<div class="cta2"><a class="light" href="mailto:hi@getreccos.com">Get in touch</a></div></div>'
             '<div class="strip" data-loop role="img" aria-label="%s"><div class="strip-in" style="--md:%ds">%s</div></div>'
             '</div></section>') % (mk('lm-verified'), label, round(n * 2), sts)
 
@@ -378,13 +374,13 @@ def faq():
     for i, (q, a) in enumerate(FAQ):
         cols[0 if i < half else 1] += ('<div class="qa"><button type="button" aria-expanded="false"><span>%s</span><span class="x" aria-hidden="true"></span></button>'
                         '<div class="ans"><div><p>%s</p></div></div></div>') % (e(q), a)
-    return ('<section class="faq w" id="faq"><h2 class="h2 rv">Q&amp;A</h2><div class="faq-g"><div class="faq-c">%s</div><div class="faq-c">%s</div></div></section>') % tuple(cols)
+    return ('<section class="faq w" id="faq"><h2 class="h2 rv">Q&amp;A</h2><div class="faq-g"><div class="faq-c">%s</div><div class="faq-c">%s</div></div><a class="faq-m" href="support/#how">More in Help%s</a></section>') % (*cols, V2.ONWARD)
 
 def closing():
     return ('<section class="end w rv"><div><div class="lock" role="img" aria-label="make your own reccos"><span class="lw" aria-hidden="true">make your own</span><wbr>%s</div>'
-            '<p>Discover where Melbourne’s foodies eat, then recco your own.</p></div>'
-            '<a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
-            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos</b><span>Point your iPhone camera here.</span></div></div>'
+            '<p>Recco where you eat and drink, then share one link.</p></div>'
+            '<div class="end-go"><a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
+            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos on\u00a0your\u00a0iPhone</b></div></div></div>'
             '</section>'
             '<footer class="ft"><div class="w"><span class="ft-l"><a href="support/">Help</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), JOIN, ARROW, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
 
@@ -420,8 +416,7 @@ def canvas_page(w, h, title):
             '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\n%s\n</script>\n</body>\n</html>\n') % (e(title), css(), body(), w, h, JS)
 
 TITLE = 'reccos: Melbourne’s food creators’ reviews, in one place'
-DESC = ('Melbourne’s food creators have reviewed over 2,000 places on TikTok. reccos puts all their reviews in one place: '
-        'searchable and on a map, with what to order and the video a tap away. Free on iPhone.')
+DESC = 'reccos puts Melbourne’s TikTok food reviews in one place. Ask for what you feel like, or follow the foodies you trust. Free on iPhone.'
 
 def site_page():
     """The real page, at the root of getreccos.com (since 11 Dec: Simon put it live and open to search before the App Store
