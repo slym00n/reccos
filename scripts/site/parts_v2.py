@@ -402,9 +402,9 @@ def ask_block():
     return ('<section class="w askw" id="ask"><div class="ask">'
             '<div class="ask-t rv"><h2 class="h2">Just ask.</h2>'
             '<p class="lede">Type it like you’d text a\u00a0friend.</p>'
-            '<div class="prompt" aria-hidden="true">%s<span class="pt">%s</span></div>'
+            '<a class="prompt" href="%s" aria-label="Ask reccos, in the app">%s<span class="pe" aria-hidden="true">%s</span><span class="pt" aria-hidden="true">%s</span><span class="pgo" aria-hidden="true"><b>Get the app</b>%s</span></a><span class="vh" role="status"></span>'
             '</div>'
-            '%s</div></section>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, B.phone(screen, label=(
+            '%s</div></section>') % (B.JOIN, B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), B.mk('rx-fine-s'), q, B.ARROW.replace('#ECEBFF', 'currentColor'), B.phone(screen, label=(
         'reccos answering “%s”: %s is the one, with %s too, each with a foodie’s video; then the places on a map, '
         'and a follow-up on what to order.') % (a['query'], P['v']['name'], ' and '.join(r['v']['name'] for r in rail[1:3]))))
 

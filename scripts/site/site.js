@@ -104,6 +104,8 @@ class Component extends DCLogic {
     this.hero(d);
     this.sort(d + 1500);
     this.ask2();
+    this.cheek();
+    this.creators();
     this.steps();
     this.whereto();
     this.spin();
@@ -164,6 +166,8 @@ class Component extends DCLogic {
     if (pill && (big || tix)) {
       let landed = !big, vBig = false, vTix = false;
       const set = () => pill.classList.toggle('away', (landed && vBig) || vTix);
+      const gw = () => { const w = pill.offsetWidth; if (w) pill.parentElement.style.setProperty('--gw', w + 'px'); };
+      gw(); this.on(window, 'load', gw);
       this.heroGet = () => { landed = true; set(); };
       const po = this.io((es) => es.forEach((en) => {
         if (en.target === big) vBig = en.isIntersecting; else vTix = en.isIntersecting;
@@ -465,8 +469,8 @@ class Component extends DCLogic {
     // The page's box beside the phone is where it's typed: each letter lands in both at once, and sending empties it
     // towards the phone, where the question comes up.
     const pr = this.$('.askw .prompt'), pt = pr && pr.querySelector('.pt');
-    const say = (t, how) => { if (!pt) return; pt.textContent = t; pr.classList.toggle('typing', how === 'type'); pr.classList.toggle('idle', how === 'idle'); };
-    const send = () => { if (!pr) return; pr.classList.remove('typing'); pr.classList.add('sent'); this.later(() => { pr.classList.remove('sent'); say('Ask a follow-up', 'idle'); }, 300); };
+    const say = (t, how) => { if (!pt || this.cheeky) return; pt.textContent = t; pr.classList.toggle('typing', how === 'type'); pr.classList.toggle('idle', how === 'idle'); };
+    const send = () => { if (!pr || this.cheeky) return; pr.classList.remove('typing'); pr.classList.add('sent'); this.later(() => { pr.classList.remove('sent'); say('Ask a follow-up', 'idle'); }, 300); };
     const t1 = s.querySelector('.t1'), chip = s.querySelector('.qc.go'), first = s.querySelector('.vtl.first');
     // Map, alive (MapPill): on the latest answer it beats 0.7s and 2.9s after the answer lands (then every 9s, which
     // the demo never reaches); an answer further up the thread rests.
@@ -566,6 +570,85 @@ class Component extends DCLogic {
       }), 500);
     };
     this.onview(this.$('.ask'), run, 1200);
+  }
+
+  // The box on the page looks like one you can type in, so it owns up: click it and it answers back, with Get the app beside
+  // it. Click again and it goes there. Left alone, it's back to the demo.
+  cheek() {
+    const pr = this.$('.askw .prompt'), pt = pr && pr.querySelector('.pt'), live = this.$('.askw .vh');
+    if (!pr || !pt) return;
+    const LINES = ['Nice try. I’m just the website.', 'Still just the website.', 'OK, you really want the app.'];
+    let n = 0, timer = 0, off = 0;
+    this.cheeky = false;
+    const back = () => {
+      clearTimeout(timer);
+      pr.classList.remove('cheeky', 'said');
+      this.cheeky = false;
+      pt.textContent = 'Ask a follow-up'; pr.classList.add('idle');
+    };
+    this.on(pr, 'click', (e) => {
+      if (this.cheeky || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      this.cheeky = true;
+      const line = LINES[Math.min(n, LINES.length - 1)]; n += 1;
+      if (live) live.textContent = line + ' Press again to get the app.';
+      pr.classList.remove('idle', 'sent'); pr.classList.add('cheeky', 'typing');
+      let i = 0;
+      const step = () => {
+        if (!this.cheeky) return;
+        i = this.rm ? line.length : i + 1;
+        pt.textContent = line.slice(0, i);
+        if (i < line.length) { timer = this.later(step, line[i - 1] === '.' ? 340 : 26 + Math.random() * 34); return; }
+        timer = this.later(() => { pr.classList.remove('typing'); pr.classList.add('said'); }, this.rm ? 0 : 160);
+      };
+      pt.textContent = '';
+      timer = this.later(step, this.rm ? 0 : 280);
+      clearTimeout(off); off = this.later(back, 12000);
+    });
+  }
+
+  // For creators: type your handle and the card says whether your page is here. The list is on the page already, so nothing
+  // is sent. Theirs opens it; anyone else's says hi.
+  creators() {
+    const box = this.$('#creators'), f = box && box.querySelector('.crq-f');
+    if (!f) return;
+    let who = {};
+    try { who = JSON.parse(box.querySelector('.crq-d').textContent); } catch (e) {}
+    const input = f.querySelector('input'), go = f.querySelector('button'), a = f.querySelector('a'), say = box.querySelector('.crq-s');
+    const first = say.innerHTML;
+    let asked = false;
+    const show = (h, p, pic) => {
+      say.textContent = '';
+      if (pic) { const m = document.createElement('img'); m.src = pic; m.alt = ''; m.className = 'crq-a'; say.appendChild(m); }
+      const t = document.createElement('h2'); t.className = 'h3'; t.textContent = h;
+      const s = document.createElement('p'); s.textContent = p;
+      say.appendChild(t); say.appendChild(s);
+      say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop');
+    };
+    const link = (href, label) => { a.href = href; a.textContent = label; a.hidden = false; go.hidden = true; };
+    // "@Name", "name " and "https://www.tiktok.com/@name?lang=en" are all the same handle.
+    const clean = (v) => { const t = v.trim().toLowerCase(), m = t.match(/tiktok\.com\/@?([a-z0-9._]+)/) || t.match(/^@?\s*([a-z0-9._]+)/); return m ? m[1].replace(/\.+$/, '').slice(0, 24) : ''; };
+    this.on(f, 'submit', (e) => {
+      e.preventDefault();
+      const h = clean(input.value);
+      if (!h) { input.focus(); return; }
+      input.value = h;
+      asked = true;
+      if (Object.prototype.hasOwnProperty.call(who, h)) {
+        show('There you are.', who[h][0] + ' places, ready to go.', who[h][1]);
+        link('/' + h, 'See yours');
+      } else {
+        show('@' + h + ' isn’t on here.\u00a0Yet.', 'Say hi and we’ll take a\u00a0look.');
+        link('mailto:hi@getreccos.com?subject=' + encodeURIComponent('I make food TikToks: @' + h), 'Say hi');
+      }
+      a.focus({ preventScroll: true });
+    });
+    this.on(input, 'input', () => { if (!asked) return; asked = false; say.innerHTML = first; a.hidden = true; go.hidden = false; });
+    // From the header: the card takes a bow, and with a mouse the cursor's already in the box (on a phone that would throw the
+    // keyboard up over it).
+    let fine = false;
+    try { fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) {}
+    this.$$('[data-creators]').forEach((l) => this.on(l, 'click', () => { if (fine) this.later(() => input.focus({ preventScroll: true }), this.rm ? 0 : 700); }));
   }
 
   // Where to?: the phone is passed to Julie, she makes a blind call, then the reveal says whose pick it was.

@@ -211,9 +211,15 @@ FAQ = [
 def header():
     return ('<header class="hd"><div class="w">'
             '<a class="brand" href="#top" aria-label="reccos, back to the top">%s</a>'
-            '<nav class="nav" aria-label="More"><a href="#creators">For creators</a><a href="support/">Help</a></nav>'
+            '<nav class="nav" aria-label="For creators"><a href="#creators" data-creators>%sMake food TikToks?</a></nav>'
             '<a class="gta" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
-            '</div></header>') % (wm(label='reccos'), JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
+            '</div></header>') % (wm(label='reccos'), mk('lm-verified'), JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
+
+# The highlighter from the invite page (site/join/index.html, SWIPE and PASS): one thick swipe behind the word with rough
+# ends, and a second, lighter pass over it. Fainter here, since the word on it is red too (Simon, 29 Dec).
+SWIPE = ('<svg class="sw" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+         '<path class="s1" d="M4 7.6 C24 6.8 48 5.2 70 3.9 C80 3.3 89 2.8 97 2.4 L100 5.4 L97.4 8.6 L99.6 12.4 C88 13.2 74 14.2 60 15.1 C40 16.5 22 17.7 2 18.6 L0 15.2 L2.6 11.8 L0.8 9.4 Z"/>'
+         '<path class="s2" d="M8 12.6 C34 11.4 64 9.4 95 7.8 L95.8 10.4 C64 12.2 34 14.4 8.6 15.6 Z"/></svg>')
 
 def crew_label():
     hs = ['@' + c[0] for c in CREW]
@@ -241,7 +247,7 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1" aria-label="Stop scrolling for somewhere to eat.">Stop scrolling for somewhere <span class="rw" data-words="near you.|open late.|cheap.|new.">to eat.</span></h1>'
-            '<p class="lede">reccos puts Melbourne’s TikTok food reviews <span class="hl hl-s">in\u00a0one\u00a0place</span>.</p>'
+            '<p class="lede">reccos puts Melbourne’s TikTok food reviews <span class="hl inked">in\u00a0one\u00a0place' + SWIPE + '</span>.</p>'
             '<div class="get" id="get">'
             # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
             # badge can't be used before reccos is on the App Store), with one honest line on how it installs today.
@@ -340,7 +346,7 @@ def closing():
     # answer, one at a time, so nothing lands in two places at once (site.js thread()).
     return ('<section class="finale w" data-io><div class="pay">'
             '<div class="pay-t"><span class="pay-k">So next time the group chat asks,</span>'
-            '<span class="pay-h">check my <span class="hl">reccos</span>.</span>'
+            '<span class="pay-h">check my <span class="hl inked">reccos' + SWIPE + '</span>.</span>'
             '<p class="lede">Make your own list, then share one\u00a0link.</p>'
             '<div class="end end-go"><a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
             '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos on\u00a0your\u00a0iPhone</b></div></div></div></div>'
@@ -363,9 +369,15 @@ def questions():
     """The two asides, side by side: what people ask before they get an app, and a door for the people whose reviews these are."""
     qs = ''.join('<div class="qa"><button type="button" aria-expanded="false"><span>%s</span><span class="x" aria-hidden="true"></span></button>'
                  '<div class="ans"><div><p>%s</p></div></div></div>' % (e(q), a) for q, a in FAQ)
+    # The creators' card answers its own question: every foodie's page is public already, so the list rides along and the
+    # check happens on the page (nothing typed is sent anywhere). Theirs opens at /handle, which has its own "Is this you?".
+    who = {h: [c['reviews'], avatar(h)] for h, c in D['creators'].items() if c['reviews']}
     return ('<section class="faq w" id="faq"><div class="faq-g"><div class="faq-c"><h2 class="h3">Q&amp;A</h2>%s<a class="faq-m" href="support/#how">More in Help%s</a></div>'
-            '<div class="crq" id="creators"><span class="eyebrow">%sFor creators</span><h2 class="h3">Review Melbourne’s food?</h2><p>Your reccos might be\u00a0ready.</p>'
-            '<a class="light" href="mailto:hi@getreccos.com">Get in touch</a></div></div></section>') % (qs, V2.ONWARD, mk('lm-verified'))
+            '<div class="crq" id="creators"><span class="eyebrow">%sFor creators</span><div class="crq-s" aria-live="polite"><h2 class="h3">You might already be on\u00a0reccos.</h2><p>Pop your TikTok handle in and\u00a0see.</p></div>'
+            '<form class="crq-f" novalidate><label><i aria-hidden="true">@</i><input type="text" name="handle" placeholder="yourhandle" aria-label="Your TikTok handle" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80"></label>'
+            '<button class="light" type="submit">Check</button><a class="light" hidden href="mailto:hi@getreccos.com">Say hi</a></form>'
+            '<a class="light crq-no" href="mailto:hi@getreccos.com">Get in touch</a>'
+            '<script type="application/json" class="crq-d">%s</script></div></div></section>') % (qs, V2.ONWARD, mk('lm-verified'), json.dumps(who, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c'))
 
 def overlays():
     eyes = ''
