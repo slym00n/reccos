@@ -146,6 +146,17 @@ class Component extends DCLogic {
       t.scrollIntoView({ behavior: this.rm ? 'auto' : 'smooth', block: 'start' });
     }));
     if (this.cv) return;
+    // Arriving at a part of the page (/#creators): the steps' row and the photos move it after the browser has jumped, so go
+    // again once everything is in, unless they've already moved the page themselves.
+    let t0 = null, moved = false;
+    try { t0 = window.location.hash.length > 1 && root.querySelector(window.location.hash); } catch (e) {}
+    if (t0) {
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((n) => this.on(window, n, () => { moved = true; }, { passive: true }));
+      const land = () => { if (!moved) t0.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+      this.later(land, 60);
+      if (document.readyState !== 'complete') this.on(window, 'load', () => this.later(land, 60));
+      this.later(land, 900);
+    }
     // One Get the app on screen at a time (Web profile: "there's only ever one"): the header's pill steps out while the
     // hero's own is in view (once that has landed) and while the closing ticket is, and comes back in between.
     const pill = this.$('.hd .gta'), big = this.$('.hero .gbig'), tix = this.$('.end .tix');
