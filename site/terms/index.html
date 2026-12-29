@@ -1557,9 +1557,12 @@ svg.mk{display:block;flex:none;overflow:visible}
 .end-go{display:flex;flex-direction:column;align-items:center;gap:36px;width:100%}
 @container pg (min-width:820px){.end-go{flex-direction:row;justify-content:center;gap:44px}.end .end-qr{margin-top:0}}
 /* The creators' videos hold still while you point at them */
-.strip:hover .strip-in,.strip:hover .strip-in *{animation-play-state:paused}
+@media (hover:hover){.strip:hover .strip-in,.strip:hover .strip-in *{animation-play-state:paused}}  /* a tap on a phone would leave them stopped */
 /* Without scripts nothing scrolls the steps on, so they keep no track to scroll through */
 .rc:not(.js) .pin{min-height:0}
+/* and nothing opens the answers or moves the rail, so the answers stand open and those buttons step aside */
+.rc:not(.js) .ans{grid-template-rows:1fr}.rc:not(.js) .ans p{opacity:1;transform:none}
+.rc:not(.js) .qa button{pointer-events:none}.rc:not(.js) .qa .x,.rc:not(.js) .rn-g{display:none}
 /* Reduce Motion before the script has run, or without it (the script's .rm does the rest) */
 @media (prefers-reduced-motion:reduce){.rc:not(.js) *,.rc:not(.js) *::before,.rc:not(.js) *::after{animation:none!important;transition:none!important}}
 
