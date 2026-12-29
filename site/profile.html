@@ -682,7 +682,11 @@ async function q(path) { const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`
 async function nowOf(name) { try { const n = await q(`rpc/username_now?p_username=${encodeURIComponent(name)}`); return n && n !== name ? n : null; } catch (e) { return null; } }
 async function byName(select, name) { const at = (n) => q(`profiles?select=${select}&username=eq.${encodeURIComponent(n)}`); const x = await at(name); if (x.length) return x; const n = await nowOf(name); return n ? at(n) : x; }
 const photoOf = (v) => { const p = (v.venue_photos || []).sort((a, b) => a.sort - b.sort)[0]; return p ? `${SUPABASE_URL}/storage/v1/object/public/venue-photos/${p.storage_path}` : null; };
-const pic = (v, cls) => { const url = photoOf(v); const c = CATS.find((x) => x[0] === v.category); return url ? `<img src="${url}" alt="${esc(v.name)}" loading="lazy" data-cat="${v.category}">` : `<div class="big">${mark(v.category, c[3], 120)}</div>`; };
+// Rows, prints and Guide covers show the small copy of a photo (320px on its short side: app migration 163), a tenth of the
+// weight. One that hasn't its copy yet, a few minutes at most, falls back to the full photo before anything else hears it failed.
+const smallSrc = (url) => { const s = url && url.replace(/\/public\/(recco-photos|venue-photos)\//, '/public/photo-small/$1/'); return s && s !== url ? `src="${esc(s)}" data-full="${esc(url)}"` : `src="${esc(url)}"`; };
+document.addEventListener('error', (e) => { const im = e.target, full = im && im.dataset && im.dataset.full; if (!full) return; e.stopImmediatePropagation(); delete im.dataset.full; im.src = full; }, true);
+const pic = (v, small) => { const url = photoOf(v); const c = CATS.find((x) => x[0] === v.category); return url ? `<img ${small ? smallSrc(url) : `src="${url}"`} alt="${esc(v.name)}" loading="lazy" data-cat="${v.category}">` : `<div class="big">${mark(v.category, c[3], 120)}</div>`; };
 // The kind of place's ground, behind its photo while it loads and behind the mark that stands in for one.
 const ground = (v) => `style="background:${CATS.find((x) => x[0] === v.category)[4]}"`;
 // The place card's line icons, as the app draws them (Icons.tsx): 24-unit boxes, 2pt round strokes.
@@ -1456,7 +1460,7 @@ async function main() {
     <div class="top-a">${soc.length ? `<div class="soc">${soc.map(([k, href, label, h]) => `<a href="${href}" aria-label="${label}, @${esc(h)}">${social(k, 17)}<span>@${esc(h)}</span></a>`).join('')}</div>` : ''}${had3 ? `<button class="has" aria-label="${some3}. Open the diary">${top3}<span>${some3}</span>${icon('right', 15, 'var(--faint)')}</button>` : ''}</div></div>`;
   // What they had there: their own photo of it, else the place's, else a still of their video, else the kind of place.
   const dishPic = (v) => { const c = CATS.find((x) => x[0] === v.category), k = clip.get(v.id); const url = had.get(v.id) || photoOf(v) || (k && k.at ? `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}` : null);
-    return { ground: c[4], html: url ? `<img src="${esc(url)}" alt="" loading="lazy" data-cat="${v.category}">` : mark(v.category, c[3], 30) }; };
+    return { ground: c[4], html: url ? `<img ${smallSrc(url)} alt="" loading="lazy" data-cat="${v.category}">` : mark(v.category, c[3], 30) }; };
   const ago = (t) => { const d = new Date(t), n = new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), k = Math.round((day(n) - day(d)) / 864e5);
     return k <= 0 ? 'today' : k < 7 ? `${k}d ago` : k < 63 ? `${Math.floor(k / 7)}w ago` : d.toLocaleDateString('en-AU', d.getFullYear() === n.getFullYear() ? { month: 'short' } : { month: 'short', year: 'numeric' }).replace('Sept', 'Sep'); };
   const creatorRow = (r) => { const v = r.venue, k = clip.get(v.id), ph = dishPic(v), play = '<span class="play"><svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg></span>';
@@ -1492,7 +1496,7 @@ async function main() {
   // its first place, since nine stills of the same face told you nothing about what's in them.
   const okSharer = /^[a-z0-9._]{2,30}$/.test(sharer) && sharer, byId = new Map(reccos.map((x) => [x.venue_id, x.venue]));
   const gcard = (g) => { const n = g.venue_ids.length, pics = g.venue_ids.map((x) => byId.get(Number(x))).filter(Boolean).map((v) => had.get(v.id) || photoOf(v)).filter(Boolean), cover = pics[0] || guideStill(g);
-    return `<a class="gc" href="/g/${g.id}${okSharer ? `?from=${encodeURIComponent(okSharer)}` : ''}"><span class="gc-p">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" data-cat="restaurants">` : ''}</span><span class="gc-t"><span>${esc(g.kicker || 'Made by reccos')}</span><b>${esc(g.title)}</b><span>${n} ${n === 1 ? 'place' : 'places'}</span></span></a>`; };
+    return `<a class="gc" href="/g/${g.id}${okSharer ? `?from=${encodeURIComponent(okSharer)}` : ''}"><span class="gc-p">${cover ? `<img ${smallSrc(cover)} alt="" loading="lazy" data-cat="restaurants">` : ''}</span><span class="gc-t"><span>${esc(g.kicker || 'Made by reccos')}</span><b>${esc(g.title)}</b><span>${n} ${n === 1 ? 'place' : 'places'}</span></span></a>`; };
   const guidesHtml = guides.length ? `<section class="guides" aria-labelledby="gband-h"><div class="gu-h"><h2 id="gband-h">Guides</h2><div class="gu-n" hidden><button aria-label="Back">${icon('right', 20, 'var(--ink)')}</button><button aria-label="More Guides">${icon('right', 20, 'var(--ink)')}</button></div></div><div class="gu-r">${guides.map(gcard).join('')}</div></section>` : '';
   const lead = four.length || ones.length; // with neither, the tabs and rows come straight after the name
   const tabMark = (k, hue, on) => (on ? live(k, hue, 32) : mark(k, hue, 30));
@@ -1720,7 +1724,7 @@ async function guidePage(app, gid) {
     if (a.length) return `<div class="bk">${fcs(a.slice(0, 2))}<p class="also"><span>Also reccoed by </span><b>@${esc(a[0].username)}</b>${a.length > 1 ? `<span> + ${a.length - 1}</span>` : ''}</p></div>`;
     return been && recOf.has(v.id) ? `<div class="bk"><span class="gem">${mark('gem', 'var(--ink)', 15)}</span><p><b>Hidden gem</b>${owner.length <= 14 ? ` · Only ${esc(owner)}` : ''}</p></div>` : ''; };
   const row = (v) => { const r = recOf.get(v.id), $ = v.price_known === false || !v.price_tier ? '' : ` · ${price(tierOf(v))}`;
-    return `<div class="row gr" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="gp" ${ground(v)}>${pic(v).replace(/alt="[^"]*"/, 'alt=""')}</div><div class="grow"><div class="name">${esc(v.name)}</div><div class="sub">${esc(v.suburb || '')}${$}</div>${r && r.dish ? `<div class="sub">Order this: <em>${esc(r.dish)}</em></div>` : ''}${line(v)}</div>${r && r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
+    return `<div class="row gr" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="gp" ${ground(v)}>${pic(v, true).replace(/alt="[^"]*"/, 'alt=""')}</div><div class="grow"><div class="name">${esc(v.name)}</div><div class="sub">${esc(v.suburb || '')}${$}</div>${r && r.dish ? `<div class="sub">Order this: <em>${esc(r.dish)}</em></div>` : ''}${line(v)}</div>${r && r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
   const top = new Map(firsts.map((v) => [v.id, v]));
   const gcard = (o) => guideCard(o, top.get(Number(o.venue_ids[0])), sp && sp.username);
   const next = [...others].sort((a, b) => (b.kind === 'consensus') - (a.kind === 'consensus'));
