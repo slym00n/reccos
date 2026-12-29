@@ -1710,10 +1710,10 @@ svg.mk{display:block;flex:none;overflow:visible}
   .prompt .pe{width:24px}.prompt .pgo{margin-right:-10px}}
 @container pg (max-width:350px){.askw .ask-t .prompt{font-size:15px}.prompt.cheeky .pe{display:none}.nav a{padding:0 13px}.nav a svg{display:none}}
 /* For creators: a question it can answer */
-.crq-s{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-self:stretch;min-height:124px}
-.crq .crq-s .h3{margin-top:14px}
-.crq-a{width:38px;height:38px;margin-top:10px;border-radius:50%;object-fit:cover}
-.crq .crq-s .crq-a+.h3{margin-top:6px}
+.crq-s{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-self:stretch;min-height:132px}
+.crq .crq-s .h3{margin-top:14px;max-width:100%;overflow-wrap:anywhere}
+.crq-a{width:40px;height:40px;margin-top:14px;border-radius:28%;object-fit:cover}
+.crq .crq-s .crq-a+.h3{margin-top:12px}
 .crq-s.pop{animation:crin 320ms var(--glide)}.crq-s.pop .crq-a{animation:pepop 460ms var(--bounce) backwards}
 .rm .crq-s,.rm .crq-s .crq-a{animation:none!important}
 @keyframes crin{from{opacity:0;transform:translateY(6px)}}
@@ -1723,8 +1723,13 @@ svg.mk{display:block;flex:none;overflow:visible}
 .crq-f i{font-style:normal;font-size:18px;color:var(--mut)}
 .crq-f input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:18px;line-height:24px}
 .crq-f input::placeholder{color:var(--fnt);opacity:1}
-.rc .crq .crq-f .light{margin:0;padding:0 24px;height:56px;flex:none;white-space:nowrap;background:var(--ink);border:0;font-family:inherit;cursor:pointer}
+.rc .crq .crq-f .light{margin:0;padding:0 24px;height:56px;flex:none;white-space:nowrap;background:var(--ink);border:0;font-family:inherit;font-weight:700;cursor:pointer}
 .rc .crq-f input:focus,.rc .crq-f input:focus-visible{outline:0;box-shadow:none}
 .rc .crq .crq-f [hidden]{display:none}
 .js .crq-no{display:none}.rc:not(.js) .crq-f{display:none}
 @container pg (max-width:420px){.crq-f{gap:8px}.crq-f label{padding:0 14px}.rc .crq .crq-f .light{padding:0 18px}}
+.crq-f input{text-overflow:ellipsis}
+/* beside the Q&A on a tablet the card is too narrow for a handle and a button on one line: the button goes under */
+.crq{container:crq/inline-size}
+@container crq (max-width:250px){.crq-s{min-height:164px}.crq-f{flex-direction:column}.crq-f label{flex:none;width:100%}.rc .crq .crq-f .light{width:100%}}
+.rc .nav a:focus-visible{border-radius:999px}

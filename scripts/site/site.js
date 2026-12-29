@@ -578,7 +578,7 @@ class Component extends DCLogic {
     const pr = this.$('.askw .prompt'), pt = pr && pr.querySelector('.pt'), live = this.$('.askw .vh');
     if (!pr || !pt) return;
     const LINES = ['Nice try. I’m just the website.', 'Still just the website.', 'OK, you really want the app.'];
-    let n = 0, timer = 0, off = 0;
+    let n = 0, timer = 0, off = 0, at = 0;
     this.cheeky = false;
     const back = () => {
       clearTimeout(timer);
@@ -587,8 +587,11 @@ class Component extends DCLogic {
       pt.textContent = 'Ask a follow-up'; pr.classList.add('idle');
     };
     this.on(pr, 'click', (e) => {
-      if (this.cheeky || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      // a double click is one question, not two: it mustn't leave before the answer
+      if (this.cheeky) { if (Date.now() - at < 700) e.preventDefault(); return; }
       e.preventDefault();
+      at = Date.now();
       this.cheeky = true;
       const line = LINES[Math.min(n, LINES.length - 1)]; n += 1;
       if (live) live.textContent = line + ' Press again to get the app.';
@@ -635,7 +638,7 @@ class Component extends DCLogic {
       input.value = h;
       asked = true;
       if (Object.prototype.hasOwnProperty.call(who, h)) {
-        show('There you are.', who[h][0] + ' places, ready to go.', who[h][1]);
+        show('There you are.', who[h][0] + (who[h][0] === 1 ? ' place' : ' places') + ', ready to go.', who[h][1]);
         link('/' + h, 'See yours');
       } else {
         show('@' + h + ' isn’t on here.\u00a0Yet.', 'Say hi and we’ll take a\u00a0look.');
