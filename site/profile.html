@@ -571,26 +571,26 @@
   .pill .chip { position: relative; width: 28px; height: 28px; background: var(--ink); } .pill .chip > span { grid-area: 1/1; display: inline-flex; transition: opacity .16s, transform .38s var(--bounce); } .pill .hh { opacity: 0; transform: scale(.4); }
   @media (hover: hover) { .pill:hover { box-shadow: 0 10px 26px rgba(245,48,63,.5); } .pill:hover .chip:has(.hh) .e { opacity: 0; } .pill:hover .hh { opacity: 1; transform: scale(1.12); } }
   .lede { margin: 0; font-size: 21px; line-height: 1.45; color: var(--muted); text-wrap: balance; } .lede b { color: var(--ink); font-weight: 500; } .cnt { display: inline-block; font-variant-numeric: tabular-nums; }
-  .top { padding-top: 24px; }
-  .top.reeled { display: grid; grid-template-columns: minmax(0, 1fr) 492px; gap: 56px; align-items: center; }
-  .top-t { container-type: inline-size; min-width: 0; } .top .who { margin: 0; }
-  .top .av { position: relative; overflow: visible; width: 72px; height: 72px; border-radius: 20px; font-size: 30px; } .top .av img { border-radius: inherit; } .top .tick { position: absolute; right: -8px; bottom: -8px; display: grid; }
-  .top .lockup { margin: 22px 0 0; font-size: min(66px, calc(100cqi / var(--em))); white-space: nowrap; }
-  .top .lede { margin-top: 18px; }
-  .top .soc { gap: 8px; margin: 0; min-width: 0; } .top .soc a { height: 44px; padding: 0 18px 0 15px; gap: 9px; border-radius: 22px; background: var(--n800); font-size: 15px; font-weight: 500; transition: background-color .22s; } .top .soc a::before { content: none; } .top .soc a:active { opacity: .7; }
-  .top .made { margin-top: 16px; }
-  .reel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 6px 0; }
-  .vt { min-width: 0; } .vt-v { position: relative; display: block; aspect-ratio: 9 / 15; border-radius: 18px; overflow: hidden; background: var(--n800); box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: transform .32s var(--glide); }
-  .vt:nth-child(1) .vt-v { rotate: -3deg; } .vt:nth-child(2) .vt-v { rotate: 1.6deg; } .vt:nth-child(3) .vt-v { rotate: -1.4deg; } .vt:nth-child(2) { margin-top: 18px; }
-  .vt-v img, .vt-v video, .dish video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .vt-v video, .dish video { opacity: 0; transition: opacity .24s; } .vt-v video.up, .dish video.up { opacity: 1; }
-  .vt .play { position: absolute; left: 10px; bottom: 10px; width: 30px; height: 30px; padding-left: 2px; border-radius: 50%; display: grid; place-items: center; background: rgba(11,12,30,.72); }
-  .vt-n { margin-top: 14px; padding: 0 2px; font-size: 13px; line-height: 17px; color: var(--muted); } .vt-n > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vt-n b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); }
-  .guides { margin-top: 36px; } .gu-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; } .gu-h h2, .side-h { margin: 0; font-size: 30px; line-height: 1.12; letter-spacing: -.025em; font-weight: 700; display: block; }
+  .wrap.wide { position: relative; isolation: isolate; } body { overflow-x: clip; }
+  .bar.site { transition: background-color .3s; } .bar.site.clear { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } .bar.site.clear::after { opacity: 0; } .bar.site::after { transition: opacity .3s; }
+  .bg { position: absolute; z-index: -1; top: 0; left: calc(50% - 50vw); width: 100vw; height: min(420px, 28.5vw); display: grid; grid-template-columns: repeat(7, 1fr); align-content: start; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(#000 35%, transparent); mask: linear-gradient(#000 35%, transparent); animation: fadeIn .8s .2s both; }
+  .bg.short { height: min(290px, 28.5vw); } @media (max-width: 999px) { .bg { grid-template-columns: repeat(5, 1fr); height: 40vw; } .bg span:nth-child(n+11) { display: none; } .bg.short { height: 250px; } }
+  /* In the map's card the photo's frame is a grid, not a box to pin to. */
+  #place.dock .pp > img, #place.dock .ppv { grid-area: 1 / 1; } #place.dock .ppv { position: static; } #place .cr[hidden] { display: none; } .ppv { object-position: 50% 38%; }
+  .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,12,30,.88) 0, rgba(11,12,30,.76) 45%, rgba(11,12,30,.34) 100%); }
+  .bg span { position: relative; aspect-ratio: 1; overflow: hidden; } .bg img { filter: blur(1.5px); transform: scale(1.04); } .bg img, .dish video, .ppv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .dish video, .ppv { opacity: 0; transition: opacity .3s; } .dish video.up, .ppv.up { opacity: 1; }
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 24px; align-items: center; padding-top: 28px; } .top-n { container-type: inline-size; min-width: 0; } .top-a { display: flex; align-items: center; gap: 20px; }
+  .top .av { position: relative; overflow: visible; width: 116px; height: 116px; border-radius: 30px; font-size: 44px; } .top .av img { border-radius: inherit; } .top .tick { position: absolute; right: -8px; bottom: -8px; display: grid; }
+  .top .lockup { margin: 0; font-size: min(66px, calc(100cqi / var(--em))); white-space: nowrap; }
+  .top .lede { margin-top: 10px; }
+  .top .soc { gap: 8px; margin: 0; min-width: 0; } .top .soc a { height: 44px; padding: 0 18px 0 15px; gap: 9px; border-radius: 22px; background: rgba(42,46,85,.72); font-size: 15px; font-weight: 500; transition: background-color .22s; } .top .soc a::before { content: none; } .top .soc a:active { opacity: .7; }
+  .top .made { margin-top: 8px; }
+  .guides { margin-top: 32px; } .gu-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; } .gu-h h2, .side-h { margin: 0; font-size: 30px; line-height: 1.12; letter-spacing: -.025em; font-weight: 700; display: block; }
   .gu-n { display: flex; gap: 8px; } .gu-n[hidden] { display: none; } .gu-n button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--n800); display: grid; place-items: center; cursor: pointer; transition: opacity .2s, background-color .2s; } .gu-n button:first-child svg { transform: scaleX(-1); } .gu-n button[aria-disabled="true"] { opacity: .35; cursor: default; } .gu-n button:not([aria-disabled="true"]):hover { background: var(--n700); }
   .gu-r { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 44px; margin: 0 -44px; padding: 14px 44px 14px; scrollbar-width: none; } .gu-r::-webkit-scrollbar { display: none; }
   .guides.r .gu-r { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 72px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 72px), transparent); } .guides.l .gu-r { -webkit-mask: linear-gradient(90deg, transparent, #000 72px); mask: linear-gradient(90deg, transparent, #000 72px); } .guides.l.r .gu-r { -webkit-mask: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent); mask: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent); }
   .gc { flex: none; width: 252px; display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 22px; background: var(--n900); scroll-snap-align: start; transition: background-color .2s; }
-  .gc-p { flex: none; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; background: var(--n800); display: grid; } .gc-p img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; } .gc-p.m { grid-template: 1fr 1fr / 1.7fr 1fr; gap: 2px; background: none; } .gc-p.m img:first-child { grid-row: 1 / 3; }
+  .gc-p { flex: none; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; background: var(--n800); display: grid; } .gc-p img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
   .gc-t { min-width: 0; } .gc-t > * { display: block; font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gc-t b { font-size: 18px; line-height: 23px; font-weight: 500; letter-spacing: -.2px; color: var(--ink); }
   @media (hover: hover) { .gc:hover, .top .soc a:hover { background: var(--n800); } .top .soc a:hover { background: var(--n700); } }
   .side-h { margin-bottom: 14px; }
@@ -605,25 +605,24 @@
   .yours { display: grid; justify-items: center; } .yc { position: relative; isolation: isolate; overflow: hidden; width: min(100%, 380px); padding: 26px 28px 28px; border-radius: 28px; background: var(--herb); color: var(--n950); rotate: 2.5deg; } .yc::after { content: ""; position: absolute; inset: 0; background: url(/img/grain.png) 0 0/200px; opacity: .5; mix-blend-mode: overlay; pointer-events: none; }
   .yc .hh { display: block; font-size: 44px; line-height: 42px; letter-spacing: -1.6px; font-weight: 700; } .yc .ss2 { display: block; margin-top: 6px; font-size: 15px; line-height: 20px; font-weight: 500; opacity: .78; } .yc ol { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 11px; } .yc li { display: flex; gap: 12px; font-size: 17px; line-height: 22px; font-weight: 700; } .yc .r { width: 12px; opacity: .55; } .yc .n { flex: 1; } .yc .s { opacity: .55; } .yc .wm2 { position: absolute; z-index: -1; right: -34px; top: -26px; transform: rotate(-12deg); }
   .foot { margin-top: 120px; padding: 28px 0 44px; font-size: 12px; line-height: 16px; color: var(--faint); } .foot a { display: inline-block; padding: 14px 6px; margin: -14px -6px; } .foot a:hover { color: var(--ink); }
-  .bar.site a:focus-visible, .top .soc a:focus-visible, .vt-v:focus-visible, .gc:focus-visible, .gu-n button:focus-visible, .foot a:focus-visible, .tix:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-  @media (min-width: 1000px) { .book.mapped { margin-top: 40px; } }
-  @media (min-width: 1000px) and (max-width: 1199px) { .top.reeled { grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; } .fin { gap: 40px; } .fin-h { font-size: 6.4vw; } .fin .end { flex-direction: column; align-items: flex-start; gap: 28px; } }
+  .bar.site a:focus-visible, .top .soc a:focus-visible, .gc:focus-visible, .gu-n button:focus-visible, .foot a:focus-visible, .tix:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  @media (min-width: 1000px) { .book.mapped { margin-top: 32px; } }
+  @media (min-width: 1000px) and (max-width: 1199px) { .fin { gap: 40px; } .fin-h { font-size: 6.4vw; } .fin .end { flex-direction: column; align-items: flex-start; gap: 28px; } }
   @media (max-width: 999px) {
-    .top.reeled { grid-template-columns: minmax(0, 1fr); gap: 28px; } .reel { max-width: 560px; }
+    
     .fin { grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 112px; } .yours { justify-items: start; }
     .side-h { margin-top: 40px; }
   }
   @media (max-width: 640px) {
-    .wrap.wide { padding: 72px 20px 0; } .bar > div { padding: 0 20px; } .top { padding-top: 14px; }
-    .top .av { width: 60px; height: 60px; border-radius: 17px; } .top .lockup { margin-top: 16px; font-size: min(54px, calc(100cqi / var(--em))); } .top .lede { margin-top: 12px; font-size: 18px; } .top .made { margin-top: 12px; }
-    .reel { gap: 10px; } .vt-v { border-radius: 14px; } .vt:nth-child(2) { margin-top: 12px; } .vt .play { left: 7px; bottom: 7px; width: 26px; height: 26px; } .vt-n { margin-top: 12px; } .vt-n b { font-size: 14px; line-height: 18px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; } .vt-n span { display: none; }
-    .guides { margin-top: 32px; } .gu-h { min-height: 0; } .gu-n { display: none; } .guides .gu-r.gu-r { -webkit-mask: none; mask: none; } .gu-h h2, .side-h { font-size: 26px; } .gu-r { gap: 10px; margin: 0 -20px; padding: 14px 20px; scroll-padding: 0 20px; } .gc { width: 226px; gap: 12px; padding: 8px; border-radius: 20px; } .gc-p { width: 74px; height: 74px; border-radius: 13px; } .gc-t b { font-size: 17px; }
+    .wrap.wide { padding: 72px 20px 0; } .bar > div { padding: 0 20px; } .top { grid-template-columns: auto minmax(0, 1fr); gap: 12px 12px; padding-top: 6px; } .top-n { grid-column: 1 / -1; grid-row: 2; } .top-a { flex-wrap: wrap; gap: 4px 14px; } .bg { height: 340px; } .bg.short { height: 230px; } .bg { grid-template-columns: repeat(3, 1fr); } .bg span:nth-child(n+10) { display: none; } .bg::after { background: linear-gradient(rgba(11,12,30,.56), rgba(11,12,30,.72) 45%); }
+    .top .av { width: 52px; height: 52px; border-radius: 15px; font-size: 24px; } .top .lockup { font-size: min(54px, calc(100cqi / var(--em))); } .top .lede { margin-top: 8px; font-size: 16px; line-height: 22px; } .top .made { margin-top: 4px; }
+    .guides { margin-top: 24px; } .gu-h { min-height: 0; } .gu-n { display: none; } .guides .gu-r.gu-r { -webkit-mask: none; mask: none; } .gu-h h2, .side-h { font-size: 24px; } .gu-r { gap: 10px; margin: 0 -20px; padding: 14px 20px; scroll-padding: 0 20px; } .gc { width: 226px; gap: 12px; padding: 8px; border-radius: 20px; } .gc-p { width: 62px; height: 62px; border-radius: 12px; } .gc-t b { font-size: 17px; }
     .qr.up { display: none; } .yours { justify-items: center; }
-    .side-h { margin: 36px 0 -6px; } .fin-h { font-size: clamp(44px, 14.6vw, 60px); } .fin .end { justify-content: center; margin-top: 36px; } .fin { gap: 56px; } .yc { width: min(100%, 330px); } .yc .hh { font-size: 38px; } .yc li { font-size: 15.5px; } .foot { margin-top: 88px; text-align: center; }
+    .side-h { margin: 20px 0 -10px; } .fin-h { font-size: clamp(44px, 14.6vw, 60px); } .fin .end { justify-content: center; margin-top: 36px; } .fin { gap: 56px; } .yc { width: min(100%, 330px); } .yc .hh { font-size: 38px; } .yc li { font-size: 15.5px; } .foot { margin-top: 88px; text-align: center; }
     .tix { width: 100%; max-width: 320px; rotate: -1.5deg; animation: tixBounceS 4.2s linear 1.2s infinite both; } .tix-go { animation: tixArrowS 4.2s linear 1.2s infinite both; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .enter .top .av { animation: rise .36s .1s var(--glide) both; } .enter .top .lede { animation: rise .36s .3s var(--glide) both; } .enter .top .soc { animation: rise .36s .36s var(--glide) both; } .enter .vt { animation: deal .54s calc(var(--i) * 80ms + 220ms) both; } .enter .guides, .enter .side-h { animation: rise .42s .42s var(--glide) both; }
+    .enter .top .av { animation: rise .36s .1s var(--glide) both; } .enter .top .lede { animation: rise .36s .3s var(--glide) both; } .enter .top .soc { animation: rise .36s .36s var(--glide) both; } .enter .guides, .enter .side-h { animation: rise .42s .42s var(--glide) both; }
     .pill { transition: transform .32s var(--bounce), box-shadow .32s var(--glide); } .gc:active { scale: .97; }
   }
   @media (prefers-reduced-motion: reduce) { .tix.tix, .tix.tix .tix-go { animation: none; } .swp { transition: none; } }
@@ -811,6 +810,7 @@ function placeHtml(v, r, first, page) {
     book ? `<a class="lk" href="${esc(full(book))}" target="_blank" rel="noopener" aria-label="Book a table at ${esc(v.name)}">${icon('cal', 17, 'var(--muted)')}Book</a>` : '',
     v.instagram ? `<a class="lk" href="https://www.instagram.com/${esc(v.instagram)}/" target="_blank" rel="noopener" aria-label="Instagram, @${esc(v.instagram)}">${social('ig', 17, 'var(--muted)')}Instagram</a>` : '',
     web ? `<a class="lk" href="${esc(full(web))}" target="_blank" rel="noopener" aria-label="${esc(v.name)}’s website">${icon('globe', 17, 'var(--muted)')}Website</a>` : '',
+    r && r.clip ? `<a class="lk" href="${esc(r.clip.href)}" target="_blank" rel="noopener" aria-label="${esc(first)}’s full video on TikTok">${social('tt', 16, 'var(--muted)')}Full video</a>` : '',
     v.phone ? `<a class="lk" href="tel:${esc(v.phone)}" aria-label="Call ${esc(v.name)}, ${esc(fmtPhone(v.phone))}">${icon('phone', 17, 'var(--muted)')}Call</a>` : '',
   ].join('');
   const photo = photoOf(v);
@@ -866,6 +866,12 @@ function placeCard(v, r, first, opener, dock) {
   if (dock) { if (swap) { if (!RM.matches) dlg.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 200 }); } else dlg.setAttribute('open', ''); if (kb) dlg.querySelector('.cx').focus({ preventScroll: true }); } // not show(), which takes focus and jumps the page to it
   else { openSheet(dlg); dlg.querySelector('.cx').focus(); }
   playMark(dlg, v, 420);
+  if (r && r.clip && !saving()) {
+    const w = document.createElement('video'); Object.assign(w, { muted: true, loop: true, playsInline: true, src: r.clip.loop }); w.setAttribute('aria-hidden', 'true'); w.className = 'ppv';
+    w.addEventListener('playing', () => { w.classList.add('up'); const cr = dlg.querySelector('.pp .cr'); if (cr) cr.hidden = true; }, { once: true }); // the photo's credit goes with the photo
+    dlg.querySelector('.pp > :first-child').after(w); const go = w.play(); if (go) go.catch(() => {});
+    dlg.addEventListener('close', () => { w.pause(); w.removeAttribute('src'); }, { once: true });
+  }
 }
 addEventListener('keydown', (e) => { const d = document.getElementById('place'); if (e.key === 'Escape' && d && d.classList.contains('dock') && d.open && !document.querySelector('dialog:modal')) shut(d); });
 
@@ -1024,6 +1030,7 @@ function siteBar(app, whose) {
     if (on && !name.hidden) name.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { ...go, delay: 60, fill: 'backwards' });
   };
   a.addEventListener('click', (e) => { if (!on || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' }); });
+  const tint = () => bar.classList.toggle('clear', scrollY < 12); tint(); addEventListener('scroll', tint, { passive: true });
   if (!h1) return;
   look(); addEventListener('scroll', look, { passive: true }); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 }
@@ -1034,23 +1041,21 @@ const theEnd = (line, href) => `<section class="fin"><div class="fin-t"><span cl
     <div class="yours" role="img" aria-label="Your top 5 restaurants, still to be filled in"><div class="yc"><b class="hh">Your top 5</b><span class="ss2">restaurants in Melbourne</span><ol>${YOURS.map((t, i) => `<li><span class="r">${i + 1}</span><span class="n">${t}</span><span class="s">?</span></li>`).join('')}</ol><span class="wm2">${mark('restaurants', 'rgba(11,12,30,.13)', 170)}</span></div></div></section>
     <footer class="foot"><a href="/support/">Help</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a></footer>`;
 const saving = () => RM.matches || (navigator.connection && navigator.connection.saveData);
-// Their newest videos: each loop loads and plays only while it's on screen, over its still. With Reduce Motion or data saving on,
-// or where the phone won't play them, the stills are the page. Under a mouse a card turns to face it (React Bits' TiltedCard).
-function reelPlay(app) {
-  const reel = app.querySelector('.reel'); if (!reel) return;
-  if (!saving() && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting: on }) => {
-      if (!on) return v.pause();
-      if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('up'), { once: true }); }
-      const go = v.play(); if (go) go.catch(() => {});
-    }), { threshold: .35 });
-    setTimeout(() => reel.querySelectorAll('video').forEach((v) => io.observe(v)), 900); // after they've been dealt
-  }
-  if (RM.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  reel.querySelectorAll('.vt-v').forEach((c) => {
-    c.addEventListener('pointermove', (e) => { const b = c.parentNode.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / c.offsetHeight - .5; c.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) scale(1.03)`; });
-    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
-  });
+// The backdrop: a wall of what they had, two rows of seven plates on a wide window and three across on a phone. Every couple of seconds one plate gives
+// way to another, never the same one twice running, while it's on screen. Reduce Motion or data saving: it holds still.
+function backdrop(app) {
+  const bg = app.querySelector('.bg'); if (!bg || saving() || !('IntersectionObserver' in window)) return;
+  const next = JSON.parse(bg.dataset.more || '[]'); if (!next.length) return;
+  let on = false, last = -1, busy = false;
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; }, { threshold: .2 }).observe(bg);
+  setInterval(() => {
+    if (!on || busy || document.hidden || document.documentElement.classList.contains('back')) return;
+    const all = [...bg.children].filter((x) => x.offsetWidth); let i; do i = Math.floor(Math.random() * all.length); while (i === last && all.length > 1);
+    const was = all[i].lastChild, im = new Image(); im.alt = ''; busy = true;
+    im.onload = () => { all[i].append(im); im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing: 'ease-in-out' }).finished.catch(() => {}).then(() => { was.remove(); busy = false; }); next.push(was.src); last = i; };
+    im.onerror = () => { busy = false; };
+    im.src = next.shift();
+  }, 2400);
 }
 // Rest the mouse on a row and its photo plays their video of it. One at a time, and gone when you move on.
 function rowPlay(list) {
@@ -1421,29 +1426,30 @@ async function main() {
   const ones = p.is_creator ? [] : CATS.map(([k]) => by[k][0]).filter(Boolean);
   let cat = (CATS.find(([k]) => (reccos.length ? by[k].length : wants.some((w) => w.venue.category === k))) || CATS[0])[0];
   const their = p.is_creator ? [] : stampsOf(reccos, weeks), had3 = their.length, some3 = `${had3} ${had3 === 1 ? 'stamp' : 'stamps'}`, top3 = their.slice(0, 4).map(stampSpot).join('');
-  // The top of the page (30 Dec): who they are on the left, and for a creator, their three newest videos playing on the right.
+  // The top of the page (30 Dec): who they are, in one short block so the list starts high. Behind a creator's name is what they've
+  // been eating, dimmed and a little out of focus: a backdrop, not a door (Simon: the videos there "take the user off platform").
   // The header above it is the site's own (siteBar), so Get the app and the way home are where they are on every page.
   const soc = [p.tiktok && ['tt', `https://www.tiktok.com/@${esc(p.tiktok)}`, 'TikTok', p.tiktok], p.instagram && ['ig', `https://www.instagram.com/${esc(p.instagram)}/`, 'Instagram', p.instagram]].filter(Boolean);
   const count = reccos.length, noun = p.is_creator ? (count === 1 ? 'place' : 'places') : (count === 1 ? 'recco' : 'reccos');
-  const top = (reel) => `<div class="top${reel ? ' reeled' : ''}"><div class="top-t">
-    <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}${p.claimed_at ? `<span class="tick">${mark('verified', 'var(--verified)', 22)}</span>` : ''}</div>${soc.length ? `<div class="soc">${soc.map(([k, href, label, h]) => `<a href="${href}" aria-label="${label}, @${esc(h)}">${social(k, 17)}<span>@${esc(h)}</span></a>`).join('')}</div>` : ''}${had3 ? `<button class="has" aria-label="${some3}. Open the diary">${top3}<span>${some3}</span>${icon('right', 15, 'var(--faint)')}</button>` : ''}</div>
-    <h1 class="lockup" aria-label="${esc(first.toLowerCase())}’s reccos" style="--em:${(4.75 + (first.length + 2) * 0.44).toFixed(2)}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</h1>
+  const top = (behind) => `${behind}<div class="top"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}${p.claimed_at ? `<span class="tick">${mark('verified', 'var(--verified)', 22)}</span>` : ''}</div>
+    <div class="top-n"><h1 class="lockup" aria-label="${esc(first.toLowerCase())}’s reccos" style="--em:${(4.75 + (first.length + 2) * 0.44).toFixed(2)}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</h1>
     <p class="lede"><b><span class="cnt" data-n="${count}">${count}</span> ${noun}.</b> ${p.creator_focus ? `${esc(p.creator_focus)}.` : p.is_creator && p.tiktok ? '' : `@${esc(p.username)}`}</p>
-    ${p.is_creator && !p.claimed_at ? `<p class="made">Put together by reccos from ${esc(word)}’s TikToks. <button type="button" onclick="openSheet(document.getElementById('isyou'))">Is this you?</button></p>` : ''}</div>${reel}</div>`;
+    ${p.is_creator && !p.claimed_at ? `<p class="made">Made by reccos from their TikToks. <button type="button" onclick="openSheet(document.getElementById('isyou'))">Is this you?</button></p>` : ''}</div>
+    <div class="top-a">${soc.length ? `<div class="soc">${soc.map(([k, href, label, h]) => `<a href="${href}" aria-label="${label}, @${esc(h)}">${social(k, 17)}<span>@${esc(h)}</span></a>`).join('')}</div>` : ''}${had3 ? `<button class="has" aria-label="${some3}. Open the diary">${top3}<span>${some3}</span>${icon('right', 15, 'var(--faint)')}</button>` : ''}</div></div>`;
   // What they had there: their own photo of it, else the place's, else a still of their video, else the kind of place.
   const dishPic = (v) => { const c = CATS.find((x) => x[0] === v.category), k = clip.get(v.id); const url = had.get(v.id) || photoOf(v) || (k && k.at ? `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}` : null);
     return { ground: c[4], html: url ? `<img src="${esc(url)}" alt="" loading="lazy" data-cat="${v.category}">` : mark(v.category, c[3], 30) }; };
   const ago = (t) => { const d = new Date(t), n = new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), k = Math.round((day(n) - day(d)) / 864e5);
     return k <= 0 ? 'today' : k < 7 ? `${k}d ago` : k < 63 ? `${Math.floor(k / 7)}w ago` : d.toLocaleDateString('en-AU', d.getFullYear() === n.getFullYear() ? { month: 'short' } : { month: 'short', year: 'numeric' }).replace('Sept', 'Sep'); };
-  const PLAYS = '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg>';
   const creatorRow = (r) => { const v = r.venue, k = clip.get(v.id), ph = dishPic(v), play = '<span class="play"><svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg></span>';
-    const photo = k && p.tiktok ? `<a class="dish"${k.at ? ` data-loop="${loopOf(k)}"` : ''} style="background:${ph.ground}" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(k.id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(word)}’s video of ${esc(v.name)} on TikTok">${ph.html}${play}</a>` : `<div class="dish" style="background:${ph.ground}">${ph.html}</div>`;
+    const photo = `<div class="dish"${k && k.at ? ` data-loop="${loopOf(k)}"` : ''} style="background:${ph.ground}">${ph.html}${k && k.at ? play : ''}</div>`;
     return `<div class="crow">${photo}<div class="grow" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="name">${esc(v.name)}</div>${r.dish ? `<div class="had">${esc(r.dish)}</div>` : ''}<div class="sub">${[esc(v.cuisine || ''), esc(v.suburb || ''), ago(when(r))].filter(Boolean).join(' · ')}</div></div>${r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
-  // Their three newest videos about one place each: the still first, then the silent loop the app plays, once it's in view.
   const loopOf = (k) => `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/loop.mp4?v=${k.at}`;
-  const seenVid = new Set();
-  const latest = p.is_creator && p.tiktok ? reccos.filter((x) => { const k = clip.get(x.venue_id); if (!k || !k.at || !k.visit || seenVid.has(k.id)) return false; seenVid.add(k.id); return true; }).slice(0, 3) : [];
-  const reel = latest.length === 3 ? `<div class="reel" role="group" aria-label="${esc(word)}’s newest videos">${latest.map((x, i) => { const k = clip.get(x.venue_id), v = x.venue; return `<div class="vt" style="--i:${i};--t:${i % 2 ? -1 : 1}"><a class="vt-v" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(k.id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(word)}’s video of ${esc(v.name)} on TikTok"><img src="${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}" alt="" data-cat="${v.category}"><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="${loopOf(k)}"></video><span class="play">${PLAYS}</span></a><div class="vt-n" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><b>${esc(v.name)}</b><span>${esc(x.dish || v.suburb || '')}</span></div></div>`; }).join('')}</div>` : '';
+  // The same photos as the first rows of the list, so the wall costs next to nothing to load; other kinds of place only top it up.
+  const plates = p.is_creator ? [...new Set([...by[cat].slice(0, 20), ...reccos.slice(0, 60)].map((x) => had.get(x.venue_id) || photoOf(x.venue)).filter(Boolean))].slice(0, 20) : [];
+  const behind = plates.length >= 14 ? `<div class="bg${guides.length ? '' : ' short'}" aria-hidden="true" data-more="${esc(JSON.stringify(plates.slice(14)))}">${plates.slice(0, 14).map((u, i) => `<span><img src="${esc(u)}" alt=""${i > 8 ? ' loading="lazy"' : ''}></span>`).join('')}</div>` : '';
+  // A place's card plays their video of it where its photo would be, so watching doesn't mean leaving; the full one is a link there.
+  reccos.forEach((x) => { const k = clip.get(x.venue_id); if (k && k.at && p.tiktok) x.clip = { loop: loopOf(k), href: `https://www.tiktok.com/@${p.tiktok}/video/${k.id}` }; });
   const four = pins.map((t) => reccos.find((r) => r.venue_id === t.venue_id)).filter(Boolean).slice(0, 4);
   // The drawing pin, turned about its point, which stays in the photo; the cc eyes cut out of it.
   const eyeAt = (x, i, k) => `<clipPath id="dp${k}${i}"><ellipse cx="${x}" cy="17.5" rx="5.8" ry="8.06"/></clipPath><ellipse cx="${x}" cy="17.5" rx="4.46" ry="6.2" fill="#0B0C1E"/><g clip-path="url(#dp${k}${i})"><rect x="${x - 1.8}" y="15.02" width="10.27" height="4.96" rx="1.88" fill="#F5303F" transform="translate(${x} 17.5) skewX(-10) translate(${-x} -17.5)"/></g>`;
@@ -1462,11 +1468,11 @@ async function main() {
     f.classList.add('tight');
   };
   addEventListener('resize', fitFour);
-  // A foodie's Guides in one row: each opens its own page, still from whoever shared this one. Their covers are what they had at
-  // its first places, since nine stills of the same face told you nothing about what's in them.
+  // A foodie's Guides in one row: each opens its own page, still from whoever shared this one. Each cover is what they had at
+  // its first place, since nine stills of the same face told you nothing about what's in them.
   const okSharer = /^[a-z0-9._]{2,30}$/.test(sharer) && sharer, byId = new Map(reccos.map((x) => [x.venue_id, x.venue]));
-  const gcard = (g) => { const n = g.venue_ids.length, pics = g.venue_ids.map((x) => byId.get(Number(x))).filter(Boolean).map((v) => had.get(v.id) || photoOf(v)).filter(Boolean), some = pics.length > 2 ? pics.slice(0, 3) : pics.slice(0, 1), st = guideStill(g);
-    return `<a class="gc" href="/g/${g.id}${okSharer ? `?from=${encodeURIComponent(okSharer)}` : ''}"><span class="gc-p${some.length > 1 ? ' m' : ''}">${(some.length ? some : [st]).filter(Boolean).map((u) => `<img src="${esc(u)}" alt="" loading="lazy" data-cat="restaurants">`).join('')}</span><span class="gc-t"><span>${esc(g.kicker || 'Made by reccos')}</span><b>${esc(g.title)}</b><span>${n} ${n === 1 ? 'place' : 'places'}</span></span></a>`; };
+  const gcard = (g) => { const n = g.venue_ids.length, pics = g.venue_ids.map((x) => byId.get(Number(x))).filter(Boolean).map((v) => had.get(v.id) || photoOf(v)).filter(Boolean), cover = pics[0] || guideStill(g);
+    return `<a class="gc" href="/g/${g.id}${okSharer ? `?from=${encodeURIComponent(okSharer)}` : ''}"><span class="gc-p">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" data-cat="restaurants">` : ''}</span><span class="gc-t"><span>${esc(g.kicker || 'Made by reccos')}</span><b>${esc(g.title)}</b><span>${n} ${n === 1 ? 'place' : 'places'}</span></span></a>`; };
   const guidesHtml = guides.length ? `<section class="guides" aria-labelledby="gband-h"><div class="gu-h"><h2 id="gband-h">Guides</h2><div class="gu-n" hidden><button aria-label="Back">${icon('right', 20, 'var(--ink)')}</button><button aria-label="More Guides">${icon('right', 20, 'var(--ink)')}</button></div></div><div class="gu-r">${guides.map(gcard).join('')}</div></section>` : '';
   const lead = four.length || ones.length; // with neither, the tabs and rows come straight after the name
   const tabMark = (k, hue, on) => (on ? live(k, hue, 32) : mark(k, hue, 30));
@@ -1506,7 +1512,7 @@ async function main() {
   const tabs = `<div class="tabs" role="tablist" aria-label="Kinds of place"${lead ? '' : ' style="--at:.3s"'}>${CATS.map(([k, label, , hue]) => `<button class="tab" role="tab" id="tab-${k}" aria-controls="rows" aria-label="${tabName(k)}" tabindex="${k === cat ? 0 : -1}" aria-selected="${k === cat}" style="--hue:${hue}" data-k="${k}"><span class="mk"><span class="m">${tabMark(k, hue, k === cat)}</span>${countOf(k)}</span>${label}</button>`).join('')}</div>`;
   app.classList.add('wide');
   const both = four.length && ones.length;
-  arrive(app, `${top(reel)}<div class="tops${both ? ' both' : ''}"><div>${fourHtml}</div><div>${onesHtml ? `<h2 class="fourh hd1">${esc(word)}’s #1s</h2>` : ''}${onesHtml}</div></div>${guidesHtml}<section class="book${reccos.length || wants.length ? ' mapped' : ''}"><div class="side">${p.is_creator && reccos.length ? '<h2 class="side-h">Every place, newest first.</h2>' : ''}<div class="ctl">${views ? `<div class="views">${views}${mapb}</div>` : ''}${tabs}</div><div class="list" id="rows" role="tabpanel" aria-labelledby="tab-${cat}"></div></div>${mapBox(`${esc(word)}’s reccos on a map`)}</section>${theEnd(`That’s ${esc(word)}’s list.`, document.getElementById('joinlink').getAttribute('href'))}`);
+  arrive(app, `${top(behind)}<div class="tops${both ? ' both' : ''}"><div>${fourHtml}</div><div>${onesHtml ? `<h2 class="fourh hd1">${esc(word)}’s #1s</h2>` : ''}${onesHtml}</div></div>${guidesHtml}<section class="book${reccos.length || wants.length ? ' mapped' : ''}"><div class="side">${p.is_creator && reccos.length ? '<h2 class="side-h">Every place, newest first.</h2>' : ''}<div class="ctl">${views ? `<div class="views">${views}${mapb}</div>` : ''}${tabs}</div><div class="list" id="rows" role="tabpanel" aria-labelledby="tab-${cat}"></div></div>${mapBox(`${esc(word)}’s reccos on a map`)}</section>${theEnd(`That’s ${esc(word)}’s reccos.`, document.getElementById('joinlink').getAttribute('href'))}`);
   fitFour();
   const list = app.querySelector('.list');
   const thumb = thumbs(app);
@@ -1556,6 +1562,7 @@ async function main() {
     sw.addEventListener('keydown', (e) => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); pick(order[(order.indexOf(on) + (/Right|Down/.test(e.key) ? 1 : order.length - 1)) % order.length]); sw.querySelector('[aria-checked=true]').focus(); });
   }
   list.addEventListener('click', (e) => {
+    const dish = e.target.closest('.crow .dish'); if (dish) { dish.parentNode.querySelector('[data-v]').click(); return; }
     const st = e.target.closest('button.stampb');
     const fix = (next) => { spot = next; undock(); list.querySelectorAll('button.stampb').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.spot === spot))); const d = list.querySelector('.dbody'); d.innerHTML = dbody(); d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); atlas.set(...now(), true); };
     if (st) {
@@ -1588,7 +1595,7 @@ async function main() {
   if (stamps.length) setTimeout(() => inkStamps(app), 300);
   siteBar(app, `${esc(first.toLowerCase())}’s`);
   lean(app.querySelector('.ones')); lean(app.querySelector('.gu-r'));
-  reelPlay(app); rowPlay(list); countUp(app.querySelector('.cnt')); guideNav(app.querySelector('.guides')); finish(app.querySelector('.fin'));
+  backdrop(app); rowPlay(list); countUp(app.querySelector('.cnt')); guideNav(app.querySelector('.guides')); finish(app.querySelector('.fin'));
 }
 // A shared place (8 Dec: the place page's share button sends ?p=<venue id>&from=<sharer>). The place card as the page,
 // who's reccoed it, then the way in: Open in reccos goes straight to the place in the app (reccos://place/<id>), and
