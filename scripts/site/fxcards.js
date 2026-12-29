@@ -6,8 +6,41 @@ Object.assign(Component.prototype, {
     if (this.rm) return;
     this.root.classList.add('cfx');
     this.tilt();
+    this.turn();
     this.deal();
     this.lean();
+  },
+
+  // TiltedCard, for the phones: on a wide window each one turns a little to face the mouse while its section is under it, and
+  // springs back when the mouse leaves. It reads as a thing on the page, not a picture.
+  turn() {
+    let fine = false;
+    try { fine = window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:1001px)').matches; } catch (e) {}
+    if (!fine) return;
+    this.$$('.hero, .askw, .mine').forEach((sec) => {
+      const p = sec.querySelector('.sort > .phone, .ask > .phone, .pinside .phone');
+      if (!p) return;
+      const s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, raf: 0, t: 0 };
+      const tick = (now) => {
+        const dt = Math.min(0.034, Math.max(0.001, (now - s.t) / 1000)), k = 90, d = 15;
+        s.t = now;
+        s.vx += ((s.tx - s.x) * k - s.vx * d) * dt; s.x += s.vx * dt;
+        s.vy += ((s.ty - s.y) * k - s.vy * d) * dt; s.y += s.vy * dt;
+        const still = Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) + Math.abs(s.vx) + Math.abs(s.vy) < 0.004;
+        if (still && !s.tx && !s.ty) { s.raf = 0; p.style.transform = ''; return; }
+        p.style.transform = 'perspective(1300px) rotateX(' + (-s.y * 5).toFixed(2) + 'deg) rotateY(' + (s.x * 8).toFixed(2) + 'deg)';
+        s.raf = still ? 0 : requestAnimationFrame(tick);
+      };
+      const wake = () => { if (!s.raf) { s.t = performance.now(); s.raf = requestAnimationFrame(tick); } };
+      this._offs.push(() => cancelAnimationFrame(s.raf));
+      this.on(sec, 'pointermove', (e) => {
+        const b = p.parentElement.getBoundingClientRect(), w = p.offsetWidth;
+        const cx = b.left + p.offsetLeft - (p.offsetParent === p.parentElement ? 0 : p.parentElement.offsetLeft) + w / 2, cy = b.top + b.height / 2;
+        s.tx = Math.max(-1, Math.min(1, (e.clientX - cx) / 620)); s.ty = Math.max(-1, Math.min(1, (e.clientY - cy) / 420));
+        wake();
+      }, { passive: true });
+      this.on(sec, 'pointerleave', () => { s.tx = 0; s.ty = 0; wake(); });
+    });
   },
 
   // TiltedCard and SpotlightCard: under a mouse, a card with photos (a creator's, On this week's) turns towards the pointer,

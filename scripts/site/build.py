@@ -282,11 +282,10 @@ def discover():
                   '<div class="cc-in"><div class="cc-h"><img src="%s" alt=""><div class="t"><div class="hn">@%s %s</div><div class="fl">%d places · %s on TikTok</div></div>%s</div>'
                   '<div class="cc-p" aria-hidden="true">%s</div></div></a>') % (h, ACC[a], i, tilt, h, n, fl, e(', '.join(p for p, _ in new)), avatar(h), h, VER(h), n, fl, CHEV, pics)
     return ('<section class="act w" id="discover">'
-            '<div class="ahead rv"><div class="lock" role="img" aria-label="discover reccos"><span class="lw" aria-hidden="true">discover</span><wbr>%s</div>'
-            '<h2 class="h2">Follow the foodies you trust.</h2>'
+            '<div class="ahead rv"><h2 class="h2">Follow the foodies you trust.</h2>'
             '</div>'
             '<div class="cards" data-io>%s</div>'
-            '</section>') % (wm(label=''), cards)
+            '</section>') % cards
 
 # Just opened's mark (the app's DoorSign, 28 Dec): the sign on a shop's door. It turns from shut to open as the heading
 # comes into view (site.css), and simply hangs open with Reduce Motion or no script.

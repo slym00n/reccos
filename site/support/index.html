@@ -37,7 +37,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 
 /* ---------- header ---------- */
 .hd{position:sticky;top:0;z-index:30;height:72px}
-.hd::before{content:'';position:absolute;inset:0 0 -28px;background:var(--glass);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);opacity:0;transition:opacity 380ms var(--glide)}
+.hd::before{content:'';position:absolute;inset:0 0 -28px;background:rgba(11,12,30,.82);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:0;transition:opacity 380ms var(--glide)}
 .rc.scrolled .hd::before{opacity:1}
 .hd .w{position:relative;height:100%;display:flex;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;height:44px;flex:none}
@@ -1647,6 +1647,35 @@ svg.mk{display:block;flex:none;overflow:visible}
   .mine .ch>.se,.mine .ch>.ct{opacity:.62}.mine .ch.now>.se,.mine .ch.now>.ct{opacity:1}  /* they're buttons, and read as text once it's played */
   .mine .pinside{position:static;grid-column:2;grid-row:1/3;justify-self:center;align-self:center}
 }
+
+/* ---------- on the grid, and alive (29 Dec 2026) ---------- */
+/* Wide windows: the foodies' three columns are the page's grid. Every phone stands on a margin (the hero's and My reccos' on
+   the right, Just ask's on the left), and Just ask's words start on the second column. */
+.pgv{margin:22px 20px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pgv span{position:relative;height:196px;border-radius:16px;overflow:hidden;background:var(--n800)}
+.pgv img{width:100%;height:100%;object-fit:cover}
+.pgv b{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 9px;font-size:12px;line-height:16px;font-weight:500;background:linear-gradient(transparent,rgba(0,0,0,.72));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container pg (min-width:1001px){
+  .askw .ask{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .askw .ask .phone{grid-column:1;justify-self:start}
+  .askw .ask-t{grid-column:2/4;justify-self:stretch;max-width:none;gap:0}
+  .askw .h2{font-size:clamp(52px,6.2cqi,86px);line-height:.98;letter-spacing:-.038em}
+  .askw .lede{margin-top:20px}
+  .askw .ask-t .prompt{align-self:stretch;margin-top:36px;min-height:76px;padding:0 28px 0 24px;gap:16px;border-radius:26px;font-size:26px;line-height:34px;letter-spacing:-.2px}
+  .askw .prompt svg{width:28px;height:28px}
+  .mine .pinside{justify-self:end}
+  .js .mine .pinside .phone{cursor:pointer}
+  .finale .pay{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px}
+  .ft-l{text-align:left}
+}
+@container pg (min-width:1001px) and (max-width:1207px){.finale .pay{gap:40px}.askw .ask-t .prompt{font-size:22px}}
+.prompt .pt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color 220ms var(--glide)}
+.prompt.idle .pt{color:var(--mut)}
+.prompt.typing .pt::after{content:'';display:inline-block;width:2px;height:1.05em;margin-left:3px;vertical-align:-.16em;background:var(--red)}
+.prompt.sent .pt{animation:psend 300ms var(--snap) both}
+@keyframes psend{to{opacity:0;transform:translateX(-14px)}}
+/* turned in 3D, Chrome stops rounding what moves inside a rounded box (the keyboard showed past the corners); a clip path holds */
+.phone>.clip{clip-path:inset(0 round calc(var(--ro) - var(--b)))}
 
 /* ---------- document pages: Terms, Privacy, Guidelines, Help (the app's legal reader, at reading width) ---------- */
 .hd-sp{flex:1}

@@ -97,6 +97,7 @@ class Component extends DCLogic {
     this.reveal();
     this.header();
     this.blink();
+    this.glance();
     const d = this.launch();
     if (this.fx) this.fx(d);  // fx.js: the headline's words, the counts and the ticket
     if (this.cardsFx) this.cardsFx();  // fxcards.js: the cards
@@ -195,6 +196,48 @@ class Component extends DCLogic {
       }, (first ? 2600 + i * 1100 : 7500) + Math.random() * 3000);
       loop(true);
     });
+  }
+
+  // The wordmark's eyes look, as the app's marks do: towards the mouse, or on a phone the way you're scrolling, then back.
+  glance() {
+    if (this.rm || this.cv) return;
+    const eyes = this.$$('svg.wm.live').map((s) => ({ s, x: 0, y: 0, tx: 0, ty: 0, cuts: Array.from(s.querySelectorAll('.open')).map((r) => ({ r, at: r.getAttribute('transform') })) }));
+    let raf = 0, back = 0, lastY = window.scrollY;
+    const tick = () => {
+      raf = 0;
+      let on = false;
+      eyes.forEach((e) => {
+        e.x += (e.tx - e.x) * 0.16; e.y += (e.ty - e.y) * 0.16;
+        if (Math.abs(e.tx - e.x) + Math.abs(e.ty - e.y) > 0.4) on = true; else { e.x = e.tx; e.y = e.ty; }
+        e.cuts.forEach((c) => c.r.setAttribute('transform', 'translate(' + e.x.toFixed(1) + ' ' + e.y.toFixed(1) + ') ' + c.at));
+      });
+      if (on) raf = requestAnimationFrame(tick);
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const rest = () => { eyes.forEach((e) => { e.tx = 0; e.ty = 0; }); wake(); };
+    let fine = false;
+    try { fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) {}
+    if (fine) {
+      this.on(window, 'pointermove', (p) => {
+        eyes.forEach((e) => {
+          const b = e.s.getBoundingClientRect();
+          if (b.bottom < 0 || b.top > window.innerHeight) return;
+          const dx = p.clientX - (b.left + b.width * 0.48), dy = p.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
+          e.tx = dx / d * k * 26; e.ty = dy / d * k * 40;
+        });
+        wake();
+      }, { passive: true });
+      this.on(document.documentElement, 'pointerleave', rest);
+    } else {
+      this.on(window, 'scroll', () => {
+        const y = window.scrollY, go = y - lastY;
+        lastY = y;
+        if (Math.abs(go) < 2) return;
+        eyes.forEach((e) => { e.ty = go > 0 ? 40 : -40; });
+        wake();
+        clearTimeout(back); back = setTimeout(rest, 260);
+      }, { passive: true });
+    }
   }
 
   // First visit only: the app's launch (eyes, then the letters slide out from behind them).
@@ -418,6 +461,11 @@ class Component extends DCLogic {
     const all = ['b1', 'b2', 'b3', 'b4', 'b5'];
     // Reduce Motion: the first answer at rest, with its videos and the follow-ups under it.
     if (this.rm) { ['b1', 'b2', 'b3'].forEach((c) => s.classList.add(c)); ph.textContent = 'Ask a follow-up'; return; }
+    // The page's box beside the phone is where it's typed: each letter lands in both at once, and sending empties it
+    // towards the phone, where the question comes up.
+    const pr = this.$('.askw .prompt'), pt = pr && pr.querySelector('.pt');
+    const say = (t, how) => { if (!pt) return; pt.textContent = t; pr.classList.toggle('typing', how === 'type'); pr.classList.toggle('idle', how === 'idle'); };
+    const send = () => { if (!pr) return; pr.classList.remove('typing'); pr.classList.add('sent'); this.later(() => { pr.classList.remove('sent'); say('Ask a follow-up', 'idle'); }, 300); };
     const t1 = s.querySelector('.t1'), chip = s.querySelector('.qc.go'), first = s.querySelector('.vtl.first');
     // Map, alive (MapPill): on the latest answer it beats 0.7s and 2.9s after the answer lands (then every 9s, which
     // the demo never reaches); an answer further up the thread rests.
@@ -453,6 +501,7 @@ class Component extends DCLogic {
       const step = () => {
         if (i <= text.length) {
           ty.textContent = text.slice(0, i);
+          say(text.slice(0, i), 'type');
           if (i > 0) { press(text[i - 1]); s.classList.add('typed'); if (kb) kb.classList.toggle('caps', false); }
           i += 1; this.later(step, 34 + Math.random() * 46);
         } else this.later(done, 360);
@@ -467,6 +516,7 @@ class Component extends DCLogic {
       ty.textContent = '';
       ph.textContent = 'Search places, or just ask';
       ph.style.opacity = '';
+      say('Search places, or just ask', 'idle');
       // The box is tapped: the keyboard rises (Shift on), the question goes in, search sends it and the keyboard drops.
       if (kb) { kb.classList.add('caps'); s.classList.add('kbon'); }
       this.later(() => type(full, () => {
@@ -476,8 +526,9 @@ class Component extends DCLogic {
         ph.textContent = 'Ask a follow-up';
         ph.style.opacity = '';
         s.classList.add('b1');
-        this.later(() => s.classList.add('b2'), 700);
-        this.later(() => s.classList.add('b3'), 1500);
+        send();
+        this.later(() => s.classList.add('b2'), 500);
+        this.later(() => s.classList.add('b3'), 1150);
         this.later(beat, 2200);
         // Map mode (AskMapMode): the Map pill is tapped and the answer's places open on the map, on the first place;
         // a swipe of the cards moves the face to the next; then back to the thread. Without a map, straight on.
@@ -493,12 +544,13 @@ class Component extends DCLogic {
           this.later(() => s.classList.remove('msel'), 9400);
         } else this.later(beat, 4400);
         // The follow-up: its chip is tapped, the first turn moves up and steps back, the new answer lands.
-        this.later(() => { if (chip) chip.classList.add('press'); }, M + 4600);
+        this.later(() => { if (chip) { chip.classList.add('press'); say(chip.textContent.trim()); } }, M + 4600);
         this.later(() => {
           if (chip) chip.classList.remove('press');
           const h = t1 ? t1.offsetHeight : 460;
           s.style.setProperty('--up', Math.max(0, h - 40) + 'px');
           s.classList.add('b4');
+          send();
         }, M + 4900);
         this.later(() => s.classList.add('b5'), M + 5300);
         // Back down to the rail, and the first video opens in the player, swiping through every foodie's video.
@@ -662,6 +714,8 @@ class Component extends DCLogic {
     const jump = (i) => { if (!row) { still(); cur = -1; go(i); } };  // the row takes its own taps
     chs.forEach((c, i) => this.on(c, 'click', () => jump(i)));
     bars.forEach((b, i) => this.on(b, 'click', () => { if (row) { still(); slide(i); } else { go(i); tick(); } }));
+    // People tap phones: this one goes on to the next step (the steps beside it are the buttons).
+    this.on(side, 'click', () => jump((cur + 1) % chs.length));
     lay();
     go(0);
     const seen = this.io((es) => es.forEach((en) => {
