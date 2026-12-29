@@ -103,19 +103,19 @@ _PK = [0]
 
 
 def peek(cls='peek'):
-    """The Peek mark (WhereToEyes.tsx PeekEyes, at rest): the cc eyes sneaking a look. Two full ovals, each clipped to
-    itself, with a lid line cut across the top and the logo's opening, narrowed, under it; the cuts are painted in the
+    """The Peek mark (WhereToEyes.tsx PeekEyes, at rest): the cc eyes sneaking a look. Two full ovals, their cuts
+    clipped a little wider than the oval (on the same line a hairline shows), with a lid line cut across the top and the logo's opening, narrowed, under it; the cuts are painted in the
     colour behind the mark (--bgp), skewed as the logo's are."""
     _PK[0] += 1
     k = 'pk%d' % _PK[0]
     out = '<svg class="%s" viewBox="-235 -165 470 330" aria-hidden="true"><defs>' % cls
-    out += ''.join('<clipPath id="%s%d"><ellipse cx="%s" rx="108" ry="150"/></clipPath>' % (k, i, cx) for i, cx in enumerate((-112.5, 112.5)))
+    out += ''.join('<clipPath id="%s%d"><ellipse cx="%s" rx="118" ry="160"/></clipPath>' % (k, i, cx) for i, cx in enumerate((-112.5, 112.5)))
     out += '</defs>'
     for i, cx in enumerate((-112.5, 112.5)):
-        out += ('<g clip-path="url(#%s%d)"><ellipse cx="%s" rx="108" ry="150" fill="currentColor"/>'
+        out += ('<ellipse cx="%s" rx="108" ry="150" fill="currentColor"/><g clip-path="url(#%s%d)">'
                 '<rect class="lid" x="%s" y="-70" width="420" height="24" rx="12" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/>'
                 '<rect class="op" x="%s" y="-60" width="344" height="76" rx="30" fill="var(--bgp,#0B0C1E)" transform="skewX(-10)"/></g>'
-                ) % (k, i, cx, cx - 200, cx + 12)
+                ) % (cx, k, i, cx - 200, cx + 12)
     return out + '</svg>'
 
 

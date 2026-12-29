@@ -155,13 +155,14 @@ svg.mk{display:block;flex:none;overflow:visible}
 .rc:not(.js) .tg~.tg,.rm .tg~.tg{display:none}
 
 /* ---------- phone frame + 390pt screens, zoomed (re-laid out, so text stays sharp) ---------- */
-/* A plain handset, lit from the top left: a 2px metal edge, black glass, then the screen. Not an iPhone: Apple's marketing
+/* A plain handset, lit from the top left: a 3px metal edge (bright rim, body, dark seam), black glass, then the screen.
+   One line only: a second hairline inside the glass or round the screen makes it read as a wireframe. Not an iPhone: Apple's marketing
    guidelines rule out drawn iPhones, and a generic one shows no camera cut-out, volume or mute buttons. */
-.phone{--z:.7231;--b:9px;--ro:calc(56px*var(--z) + var(--b));position:relative;width:calc(390px*var(--z) + var(--b)*2);height:calc(844px*var(--z) + var(--b)*2);padding:var(--b);border-radius:var(--ro);background:linear-gradient(148deg,#D9DAF0 0%,#8488B4 7%,#3B4070 20%,#1D2040 42%,#14162E 62%,#2A2E55 82%,#7C7FA6 96%,#A6A8C8 100%);box-shadow:0 2px 3px rgba(0,0,0,.5),0 24px 48px rgba(0,0,0,.5),0 60px 110px rgba(0,0,0,.55);flex:none}
-.phone::before{content:'';position:absolute;inset:2px;border-radius:calc(var(--ro) - 2px);background:#04050D;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 1.5px 2px 2px -.5px rgba(236,235,255,.22),inset -1px -1px 2px rgba(236,235,255,.07)}
+.phone{--z:.7231;--b:9px;--ro:calc(56px*var(--z) + var(--b));position:relative;width:calc(390px*var(--z) + var(--b)*2);height:calc(844px*var(--z) + var(--b)*2);padding:var(--b);border-radius:var(--ro);background:linear-gradient(148deg,#C4C6E3 0%,#8E91B8 9%,#565A8A 24%,#3B4070 46%,#2A2E55 66%,#4A4F80 84%,#7C7FA6 100%);box-shadow:inset .75px .75px 0 rgba(255,255,255,.34),inset -.75px -.75px 0 rgba(255,255,255,.12),0 2px 3px rgba(0,0,0,.5),0 24px 48px rgba(0,0,0,.5),0 60px 110px rgba(0,0,0,.55);flex:none}
+.phone::before{content:'';position:absolute;inset:3px;border-radius:calc(var(--ro) - 3px);background:#030409;box-shadow:0 0 0 .75px rgba(3,4,9,.7)}
 .clip{position:relative;width:calc(390px*var(--z));height:calc(844px*var(--z));border-radius:calc(56px*var(--z));overflow:hidden;background:var(--n950);isolation:isolate}
 /* the light across the glass: faint, at the top left only, and never over a tap */
-.clip::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 60% at 0 0,rgba(236,235,255,.085),rgba(236,235,255,0) 70%);box-shadow:inset 0 0 0 1px rgba(236,235,255,.05);pointer-events:none;z-index:9}
+.clip::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 60% at 0 0,rgba(236,235,255,.085),rgba(236,235,255,0) 70%);pointer-events:none;z-index:9}
 .scr{position:absolute;left:0;top:0;width:390px;height:844px;zoom:var(--z);overflow:hidden;background:var(--n950);font-size:17px;line-height:22px}
 .sbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 44px;font-size:17px;font-weight:700;letter-spacing:-.3px}
 .sbar svg{display:block}
