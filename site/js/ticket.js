@@ -1,5 +1,5 @@
 // Built from scripts/site/fx.js by build.py. TearTicket adapted from React Bits (https://reactbits.dev, (c) 2026 David Haz, MIT + Commons Clause).
-window.tearTicket = (root) => ({ _offs: [], rm: matchMedia('(prefers-reduced-motion: reduce)').matches, $: (q) => root.querySelector(q),
+window.tearTicket = (root) => ({ _el: root, _offs: [], rm: matchMedia('(prefers-reduced-motion: reduce)').matches, $: (q) => root.querySelector(q),
   on: (el, ev, fn, o) => el.addEventListener(ev, fn, o), later: (fn, ms) => setTimeout(fn, ms),
   tear() {
     const a = this.$('.end .tix'), src = a && a.querySelector('.tix-in');

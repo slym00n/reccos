@@ -467,7 +467,7 @@ V2.init(sys.modules[__name__])
 def ticket_js():
     s = rd('fx.js'); i = s.index('  tear() {'); body = s[i + 2:s.rindex('\n});')].rstrip().rstrip(',')
     return ("// Built from scripts/site/fx.js by build.py. TearTicket adapted from React Bits (https://reactbits.dev, (c) 2026 David Haz, MIT + Commons Clause).\n"
-            "window.tearTicket = (root) => ({ _offs: [], rm: matchMedia('(prefers-reduced-motion: reduce)').matches, $: (q) => root.querySelector(q),\n"
+            "window.tearTicket = (root) => ({ _el: root, _offs: [], rm: matchMedia('(prefers-reduced-motion: reduce)').matches, $: (q) => root.querySelector(q),\n"
             "  on: (el, ev, fn, o) => el.addEventListener(ev, fn, o), later: (fn, ms) => setTimeout(fn, ms),\n  " + body + "\n}).tear();\n")
 
 if __name__ == '__main__':
