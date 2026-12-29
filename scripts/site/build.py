@@ -416,8 +416,7 @@ def canvas_page(w, h, title):
             '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\n%s\n</script>\n</body>\n</html>\n') % (e(title), css(), body(), w, h, JS)
 
 TITLE = 'reccos: Melbourne’s food creators’ reviews, in one place'
-DESC = ('Melbourne’s food creators have reviewed over 2,000 places on TikTok. reccos puts all their reviews in one place: '
-        'searchable and on a map, with what to order and the video a tap away. Free on iPhone.')
+DESC = 'reccos puts Melbourne’s TikTok food reviews in one place. Ask for what you feel like, or follow the foodies you trust. Free on iPhone.'
 
 def site_page():
     """The real page, at the root of getreccos.com (since 11 Dec: Simon put it live and open to search before the App Store

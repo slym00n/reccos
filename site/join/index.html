@@ -77,7 +77,7 @@
   .scan .code { position: relative; flex: none; width: 132px; height: 132px; padding: 10px; border-radius: 16px; background: var(--ink); color: var(--n950); }
   .scan .code svg { display: block; width: 100%; height: 100%; }
   .scan .code .mid { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 9px; background: var(--n950); display: grid; place-items: center; }
-  .scan b { display: block; font-size: 17px; line-height: 22px; letter-spacing: -.3px; }
+  .scan b { display: block; text-wrap: balance; font-size: 17px; line-height: 22px; letter-spacing: -.3px; }
   .scan p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 19px; text-wrap: balance; }
   .computer .scan { display: flex; }
   .computer .notios, .computer .step .btn { display: none !important; }
@@ -122,7 +122,7 @@
 
   <div class="scan in" style="--i:4" id="scan">
     <div class="code" id="code" role="img" aria-label="A code that opens this invite on your iPhone"></div>
-    <div><b>Scan with your iPhone</b><p>reccos is iPhone only for now. Point your camera here and carry on there.</p></div>
+    <div><b>Scan to get reccos on your iPhone</b><p>It's iPhone only for now.</p></div>
   </div>
 
   <div class="peek in" style="--i:4" id="peek" hidden>
@@ -191,7 +191,7 @@ const LETTERS = 'M52 46.66L52 40L0 40L0 260L52 260C52 223.33 52 186.67 52 150C52
 const eye = (cx, id) => `<ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#${id})">`
   + `<rect class="open" fill="#0B0C1E" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/>`
   + `<rect class="shut" fill="#0B0C1E" x="${cx - 34}" y="143" width="344" height="22" rx="11" transform="translate(${cx} 154) skewX(-10) translate(${-cx} -154)"/></g>`;
-$('logo').innerHTML = `<svg viewBox="0 -2 1116.65 304" role="img" aria-label="reccos"><defs><clipPath id="wc1"><ellipse cx="428.6" cy="150" rx="111" ry="153"/></clipPath><clipPath id="wc2"><ellipse cx="653.6" cy="150" rx="111" ry="153"/></clipPath></defs><path fill="#ECEBFF" fill-rule="evenodd" d="${LETTERS}"/>${eye(428.6, 'wc1')}${eye(653.6, 'wc2')}</svg>`;
+$('logo').innerHTML = `<svg viewBox="0 -2 1116.65 304" role="img" aria-label="reccos"><defs><clipPath id="wc1"><ellipse cx="428.6" cy="150" rx="125" ry="167"/></clipPath><clipPath id="wc2"><ellipse cx="653.6" cy="150" rx="125" ry="167"/></clipPath></defs>${eye(428.6, 'wc1')}${eye(653.6, 'wc2')}<path fill="#ECEBFF" fill-rule="evenodd" d="${LETTERS}"/></svg>`;
 {
   const logo = $('logo');
   const shut = (on) => logo.classList.toggle('shut', on);
