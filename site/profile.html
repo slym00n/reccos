@@ -1705,7 +1705,7 @@ async function guidePage(app, gid) {
   arrive(app, `${sp ? `<p class="note sentg">${esc(nameOf(sp))} sent you a Guide</p>` : ''}
     <section class="book guide mapped"><div class="side">${hero}<div class="ctl"><div class="views">${sw}</div></div><div class="list">${places.map(row).join('')}</div>
       <div class="gend">${mark('want', 'var(--ink)', 24)}<h2>${owner ? `That’s ${esc(owner)}’s ${n}` : `That’s all ${n}`}</h2><p class="note" style="margin:0">Save Guide to keep them on your Keen list</p></div>${more}</div>${mapBox(`${esc(full)}, on a map`)}</section>
-    ${theEnd(owner ? `That’s ${esc(owner)}’s Guide.` : 'That’s the Guide.', by1 ? `/join/?from=${encodeURIComponent(by1)}${sp && p && p.username !== sp.username ? `&u=${encodeURIComponent(p.username)}` : ''}` : '/join/')}`);
+    ${theEnd(owner ? `Like ${esc(owner)}’s Guide?` : 'Like this Guide?', by1 ? `/join/?from=${encodeURIComponent(by1)}${sp && p && p.username !== sp.username ? `&u=${encodeURIComponent(p.username)}` : ''}` : '/join/')}`);
   const none = { scored: false }, shown = places.map((v) => ({ venue: v, ...(recOf.get(v.id) || none) }));
   const thumb = thumbs(app);
   mapBook(app, { first: owner || 'reccos', now: () => [shown, 'been', 'mixed'], thumb, from: () => app.querySelector('.gsave').getBoundingClientRect().bottom + 12, // the switch's own seat, not where it's stuck
