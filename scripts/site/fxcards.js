@@ -52,7 +52,7 @@ Object.assign(Component.prototype, {
     try { fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) {}
     if (!fine) return;
     const MAX = 5;
-    this.$$('.cards .cc, .hrail .hcard').forEach((c) => {
+    this.$$('.cards .cc').forEach((c) => {
       const s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, gx: 0, gy: 0, wx: 0, wy: 0, z: 0, over: false, late: false, raf: 0, t: 0 };
       const put = () => {
         c.style.setProperty('--rx', (-s.y * MAX).toFixed(2) + 'deg');
@@ -95,7 +95,7 @@ Object.assign(Component.prototype, {
   // BounceCards: a creator's three dishes are dealt from one pile as their card arrives (on a phone, as each is swiped to),
   // and the Guide's deck fans out once it's on screen, as the deck at the end of a creator's Guide does in the app.
   deal() {
-    const els = this.$$('.cards .cc, .gcon');
+    const els = this.$$('.cards .cc');
     const go = (e) => { if (e.classList.contains('dealt')) return; e.classList.add('dealt'); this.later(() => e.classList.add('landed'), 640); };
     const o = this.io((es) => es.forEach((en) => {
       if (!en.isIntersecting) return;

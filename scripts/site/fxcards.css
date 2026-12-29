@@ -1,12 +1,12 @@
 /* fxcards.js: cards that turn to the pointer, dishes dealt from a pile, a deck that fans, a row that leans. */
 .cfx .cards .cc{transform-origin:50% 100%}
 .cfx .cc:hover,.cfx .cards.in .cc:hover{animation:none}
-.cfx .cards.in .cc.tilting,.cfx .hcard.tilting{transform-origin:50% 50%;transform:perspective(900px) translateY(calc(var(--lz,0)*-4px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:box-shadow 320ms var(--glide),scale 320ms var(--bounce);will-change:transform}
+.cfx .cards.in .cc.tilting{transform-origin:50% 50%;transform:perspective(900px) translateY(calc(var(--lz,0)*-4px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:box-shadow 320ms var(--glide),scale 320ms var(--bounce);will-change:transform}
 /* Presses, as big cards do in the app: down on Snap, back on Bounce, turned or not. */
 .cfx .cards.in .cc{transition:transform 640ms var(--bounce) calc(var(--i)*60ms),opacity 240ms linear calc(var(--i)*60ms),box-shadow 320ms var(--glide),scale 320ms var(--bounce)}
-.cfx .hcard{transition:transform 320ms var(--bounce),translate 320ms var(--bounce),scale 320ms var(--bounce)}
-.cfx .cards.in .cc:active,.cfx .hrail .hcard:active{scale:.96;transition:scale 220ms var(--snap)}
-.cfx .hrail .hcard:active{scale:.98}
+
+.cfx .cards.in .cc:active{scale:.96;transition:scale 220ms var(--snap)}
+
 .cfx .cc.tilting::before{background:radial-gradient(circle at var(--gx,0%) var(--gy,0%),color-mix(in srgb,var(--ac) 22%,transparent),transparent 72%)}
 
 .cfx .cc-d{position:relative}
@@ -26,23 +26,10 @@
   .cfx .cc:not(.dealt) .cc-d:nth-child(3) img{transform:translateX(calc(-200% - 20px)) rotate(-8deg)}
 }
 
-.cfx .gstack .cv{transition:transform 480ms var(--bounce)}
-.cfx .gcon:not(.dealt) .c0{transform:translate(7px,2px)}
-.cfx .gcon:not(.dealt) .c1{transform:translate(-8px,12px)}
-.cfx .gpick .gp-c{transition:transform 320ms var(--bounce)}
-@media (hover:hover){
-  .cfx .gcon.dealt:hover .c0{transform:translate(-4px,1px) rotate(-13deg)}
-  .cfx .gcon.dealt:hover .c1{transform:translate(1px,1px) rotate(10deg)}
-  .cfx .gpick:hover .gp-c{transform:rotate(-4deg)}
-}
 /* On this week as a row: the swing the app's Heading to cards have, gentler than Just opened's boards'. */
 @supports (animation-timeline:view(inline)){
-  @container pg (max-width:1000px){
-    .cfx .hrail .hcard{animation:hswing linear both;animation-timeline:view(inline);animation-range:cover 0% cover 100%}
-    @media (hover:hover){.cfx .hrail .hcard:hover{translate:0 -4px}}  /* the swing holds its transform */
-  }
-  @keyframes hswing{0%{transform:translateY(5px) rotate(3deg)}30%,70%{transform:none}100%{transform:translateY(5px) rotate(-3deg)}}
+
 }
 /* Room in the rows for a leaning card's corners. */
-@container pg (max-width:1000px){.cfx .hrail{padding-top:12px;padding-bottom:14px;margin-top:12px;margin-bottom:-14px}}
+
 @container pg (max-width:700px){.cfx .cards{padding-top:14px;margin-top:32px}}

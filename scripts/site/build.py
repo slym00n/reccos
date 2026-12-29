@@ -93,15 +93,10 @@ def band(s):
 def f1(s): return live.fixed1(s)
 
 PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z" fill="#ECEBFF"/></svg>'
-PLAYN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" fill="#0B0C1E"/></svg>'
 CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="#7C7FA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 BACK = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#ECEBFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-SHARE = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="#ECEBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ASKI = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 4.6A7 7 0 1 0 17.4 11.2" stroke="%s" stroke-width="2.1" stroke-linecap="round" fill="none"/>'
         '<path d="M15.4 15.9L20 20.5" stroke="%s" stroke-width="2.1" stroke-linecap="round"/><path d="M18.6 1.6c.38 2.08.92 2.62 3 3-2.08.38-2.62.92-3 3-.38-2.08-.92-2.62-3-3 2.08-.38 2.62-.92 3-3z" fill="%s"/></svg>')
-CHL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-CHR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#ECEBFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#ECEBFF" stroke-width="2.2" stroke-linecap="round"/></svg>'
 SBAR = ('<div class="sbar"><span>9:41</span><span class="ic">'
@@ -111,9 +106,6 @@ SBAR = ('<div class="sbar"><span>9:41</span><span class="ic">'
         '</span></div>')
 # The tick is a creator's once they've claimed their page (the app: profiles.claimed_at), never on one we put together.
 VER = lambda h: mk('lm-verified', 'vt', 'color:#5B8CFF') if D['creators'].get(h, {}).get('claimed') else ''
-CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#C4C6E3" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="#C4C6E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-PLAYC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#C4C6E3" stroke-width="2"/><path d="M10.2 8.4v7.2l5.6-3.6z" fill="#C4C6E3"/></svg>'
-NB = '\u2011'
 MUTE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ECEBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="#ECEBFF"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'
 OUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ECEBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
 
@@ -129,7 +121,6 @@ D = None
 CREW, CREATORS, TICKETS, STRIP, FACTS = [], [], [], [], {}
 TOTAL_OPEN = 0
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
-MEL = ZoneInfo('Australia/Melbourne')
 
 def fl_short(label):
     """'35.9k on TikTok' as the templates want it ('35.9k'); they add 'on TikTok' themselves."""
@@ -293,28 +284,6 @@ def discover():
             '<div class="cards" data-io>%s</div>'
             '</section>') % cards
 
-# Just opened's mark (the app's DoorSign, 28 Dec): the sign on a shop's door. It turns from shut to open as the heading
-# comes into view (site.css), and simply hangs open with Reduce Motion or no script.
-# Drawn here without the marks' cut-out masks: Safari keeps the mask it made while the sign was nearly edge on, and then cut
-# the board's right end off for good. The eyes are painted in the page's own colour instead.
-_BOARD = ('<ellipse cx="150" cy="37" rx="19" ry="17"/><path d="M46 128 Q96 72 150 40 Q206 74 256 124" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>'
-          '<path d="M34 112 Q150 104 266 110 Q280 111 281 125 Q284 182 279 240 Q278 254 263 255 Q150 262 36 257 Q22 256 21 242 Q16 180 20 126 Q21 113 34 112 Z"/>')
-_SHUT = '<path d="M79.7 177.5 Q108.9 211.5 138 177.5M162 177.5 Q191.1 211.5 220.3 177.5" fill="none" stroke="var(--n950)" stroke-width="18.6" stroke-linecap="round"/>'
-_OPEN = ''.join('<clipPath id="sgc%d"><ellipse cx="%s" cy="184" rx="38.6" ry="50.9"/></clipPath><ellipse cx="%s" cy="184" rx="31.4" ry="43.7" fill="var(--n950)"/><g clip-path="url(#sgc%d)">'
-                '<rect x="%s" y="166.5" width="87.5" height="35" rx="14.6" transform="translate(%s 184) skewX(-10) translate(-%s -184)"/></g>' % (i, x, x, i, x - 14.6, x, x) for i, x in enumerate((108.9, 191.1)))
-_side = lambda c, eyes: '<span class="%s"><svg viewBox="0 0 300 300" fill="currentColor" focusable="false">%s%s</svg></span>' % (c, _BOARD, eyes)
-SIGN = '<span class="sign" aria-hidden="true">%s%s</span>' % (_side('sg-a', _SHUT), _side('sg-b', _OPEN))
-
-def just_opened():
-    obs = ''.join(V2.board(i, *t) for i, t in enumerate(TICKETS))
-    if not TICKETS: return ''
-    if TOTAL_OPEN > len(TICKETS):
-        obs += '<a class="ob all" href="/join/" aria-label="See all %d openings in the app"><div class="ob-b">%s<span class="d tab">%d</span><span class="ob-a">See all%s</span></div></a>' % (TOTAL_OPEN, V2.cut(len(TICKETS), 140, 'var(--n800)'), TOTAL_OPEN, V2.ONWARD)
-    nav = ('<div class="rn-g"><button class="rn prev" type="button" aria-label="Scroll back" disabled>%s</button>'
-           '<button class="rn next" type="button" aria-label="Scroll on">%s</button></div>') % (CHL, CHR)
-    return ('<div class="jo"><div class="jo-h rv"><div><div class="sh">%s<h3 class="h3">Just opened</h3></div></div>%s</div>'
-            '<div class="rail" data-loop>%s</div>%s</div>') % (SIGN, nav, obs, V2.heading_block())
-
 def mine():
     import math
     hearts = ''.join('<i style="--dx:%dpx;--dy:%dpx;--rt:%ddeg">%s</i>' % (round(math.cos(math.radians(a)) * d), round(math.sin(math.radians(a)) * d), r, mk('rx-loved'))
@@ -403,11 +372,6 @@ def body(site=False):
     return ('%s<div class="defs" aria-hidden="true"><svg width="0" height="0">%s</svg></div>'
             '<div class="pg">%s<main>%s%s%s%s%s</main></div>%s</div>') % (
         start, DEFS, header(), hero() + V2.ask_block(), discover(), mine(), questions(), closing(), overlays())
-
-def canvas_page(w, h, title):
-    """A board for the design canvas (its runtime runs the Component)."""
-    return ('<!doctype html>\n<html lang="en-AU">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>%s</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n<style>\n%s\n</style>\n</helmet>\n%s\n</x-dc>\n'
-            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\n%s\n</script>\n</body>\n</html>\n') % (e(title), css(), body(), w, h, JS)
 
 TITLE = 'reccos: Melbourne’s food creators’ reviews, in one place'
 DESC = 'reccos puts Melbourne’s TikTok food reviews in one place. Ask for what you feel like, or follow the foodies you trust. Free on iPhone.'
