@@ -124,7 +124,7 @@
   /* Overlays are Frost (design system, Liquid glass; Simon, 27 Nov): on the web, a thick dark blur under a 72% navy fill
      and the soft wide shadow, no stroke. The page steps back behind them (95.5%, dimmed 28%) instead of going dark. */
   dialog { background: rgba(24,26,56,.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); color: var(--ink); border: 0; border-radius: 24px; width: min(360px, calc(100vw - 40px)); padding: 24px; box-shadow: 0 16px 48px rgba(0,0,0,.34); }
-  html { scrollbar-gutter: stable; }
+  html { scrollbar-gutter: stable; } @media (max-width: 640px) { html { scrollbar-gutter: auto; } } /* a sheet goes edge to edge */
   html.back { overflow: hidden; }
   #app { transition: transform .32s cubic-bezier(.25,.9,.3,1); }
   @media (prefers-reduced-motion: no-preference) { html.back #app { transform: scale(.955); transition-duration: .42s; } }
@@ -573,20 +573,33 @@
   .lede { margin: 0; font-size: 21px; line-height: 1.45; color: var(--muted); text-wrap: balance; } .lede b { color: var(--ink); font-weight: 500; } .cnt { display: inline-block; font-variant-numeric: tabular-nums; }
   .wrap.wide { position: relative; isolation: isolate; } body { overflow-x: clip; }
   .bar.site { transition: background-color .3s; } .bar.site.clear { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } .bar.site.clear::after { opacity: 0; } .bar.site::after { transition: opacity .3s; }
-  .bg { position: absolute; z-index: -1; top: 0; left: calc(50% - 50vw); width: 100vw; height: min(420px, 28.5vw); display: grid; grid-template-columns: repeat(7, 1fr); align-content: start; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(#000 35%, transparent); mask: linear-gradient(#000 35%, transparent); animation: fadeIn .8s .2s both; }
-  .bg.short { height: min(290px, 28.5vw); } @media (max-width: 999px) { .bg { grid-template-columns: repeat(5, 1fr); height: 40vw; } .bg span:nth-child(n+11) { display: none; } .bg.short { height: 250px; } }
+  .bg { position: absolute; z-index: -1; top: 0; left: calc(50% - 50vw); width: 100vw; height: min(420px, 25.4vw); display: grid; grid-template-columns: repeat(7, 1fr); align-content: start; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); animation: fadeIn .8s .2s both; }
+  .bg.short { height: min(300px, 25.4vw); } @media (max-width: 999px) { .bg { grid-template-columns: repeat(5, 1fr); height: 35.5vw; } .bg span:nth-child(n+6) { display: none; } .bg.short { height: min(260px, 35.5vw); } }
   /* In the map's card the photo's frame is a grid, not a box to pin to. */
-  #place.dock .pp > img, #place.dock .ppv { grid-area: 1 / 1; } #place.dock .ppv { position: static; min-height: 0; } #place .cr[hidden] { display: none; } .ppv { object-position: 50% 22%; }
-  /* Room for the caption and the face when their clip plays: the videos stand up, the photo's frame lies down. */
-  #place:not(.dock) .pp.clip { height: min(300px, 38vh); }
-  .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,12,30,.88) 0, rgba(11,12,30,.82) max(56%, 700px), rgba(11,12,30,.34) 100%); }
-  @media (max-width: 999px) { .bg::after { background: linear-gradient(90deg, rgba(11,12,30,.88) 0, rgba(11,12,30,.82) 74%, rgba(11,12,30,.5) 100%); } }
-  .bg span { position: relative; aspect-ratio: 1; overflow: hidden; } .bg img { filter: blur(1.5px); transform: scale(1.04); } .bg img, .dish video, .ppv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .dish video, .ppv { opacity: 0; transition: opacity .3s; } .dish video.up, .ppv.up { opacity: 1; }
+  #place.dock .pp > img { grid-area: 1 / 1; }
+  /* Glass, not navy (Simon, 30 Dec): the map or the page glows through the card, and its own buttons are soft on it. */
+  dialog#place { background: rgba(24,26,56,.56); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); } dialog#place.dock { background: rgba(29,32,64,.55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { dialog#place, dialog#place.dock { background: rgba(24,26,56,.96); } }
+  /* With a video of theirs the card is built round it, whole: 9:16, never cropped, what to know beside it, the ways on under both. */
+  dialog#place.vid[open] { display: grid; grid-template-columns: min(168px, 43vw) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto auto; gap: 0 16px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
+  #place.vid .pp { position: relative; grid-column: 1; grid-row: 1 / span 4; align-self: start; width: 100%; height: auto; min-height: 0; aspect-ratio: 9 / 16; margin: 0; border-radius: 18px; contain: none; display: block; } #place.vid .pp img, #place.vid .ppv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #place.vid .bd { display: contents; } #place.vid .bd > * { grid-column: 2; } #place.vid .bd > .links, #place.vid .bd > .act { grid-column: 1 / -1; }
+  #place.vid .nm { grid-row: 1; display: grid; justify-items: start; grid-template-rows: 40px auto; align-items: center; gap: 10px; } #place.vid .nm h3 { text-wrap: pretty; overflow-wrap: break-word; } #place.vid .go { grid-row: 2; } #place.vid .order { grid-row: 3; }
+  #place.vid .links { grid-row: 5; margin-top: 16px; } #place.vid .act { grid-row: 6; margin-top: 16px; }
+  /* On the map there's more width than height: the mark sits by the name, and the ways on stay beside the video. */
+  dialog#place.vid.dock[open] { padding: 12px; gap: 0 18px; } #place.vid.dock .pp { grid-row: 1 / span 6; border-radius: 14px; } #place.vid.dock .nm { display: flex; padding: 6px 48px 0 0; } #place.vid.dock .bd > .links, #place.vid.dock .bd > .act { grid-column: 2; } #place.vid.dock .links { margin: 10px 0 0; align-self: end; } #place.vid.dock .act { margin: 14px 0 0; }
+  #place.vid.dock > .cx { top: 12px; right: 12px; }
+  @container (max-width: 439px) { dialog#place.vid.dock[open] { grid-template-columns: 104px minmax(0, 1fr); gap: 0 14px; } #place.vid.dock .pp { grid-row: 1 / span 4; width: 100%; height: auto; } #place.vid.dock .nm { align-self: start; padding-top: 0; min-height: 40px; } #place.vid.dock .bd > .links, #place.vid.dock .bd > .act { grid-column: 1 / -1; } #place.vid.dock .links { margin: 8px -12px -4px; padding: 4px 12px; } #place.vid.dock .act { margin-top: 12px; } }
+  @container (min-width: 440px) and (max-height: 460px) { dialog#place.vid.dock[open] { grid-template-columns: 118px minmax(0, 1fr); } }
+  #place.vid > .cx { top: 20px; right: 20px; box-shadow: none; background: rgba(236,235,255,.1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,12,30,.7) 0, rgba(11,12,30,.66) max(56%, 700px), rgba(11,12,30,.22) 100%); } .bg ~ .top :is(.lede, .made) { color: rgba(236,235,255,.84); }
+  @media (max-width: 999px) { .bg::after { background: linear-gradient(90deg, rgba(11,12,30,.74) 0, rgba(11,12,30,.7) 74%, rgba(11,12,30,.4) 100%); } }
+  .bg span { position: relative; aspect-ratio: 9 / 16; overflow: hidden; } .bg video { filter: blur(4px); transform: scale(1.06); } .bg video, .dish video, .ppv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .dish video, .ppv { opacity: 0; transition: opacity .3s; } .dish video.up, .ppv.up { opacity: 1; }
   .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 24px; align-items: center; padding-top: 28px; } .top-n { container-type: inline-size; min-width: 0; } .top-a { display: flex; align-items: center; gap: 20px; }
   .top .av { position: relative; overflow: visible; width: 116px; height: 116px; border-radius: 30px; font-size: 44px; } .top .av img { border-radius: inherit; } .top .tick { position: absolute; right: -8px; bottom: -8px; display: grid; }
   .top .lockup { margin: 0; font-size: min(66px, calc(100cqi / var(--em))); white-space: nowrap; }
   .top .lede { margin-top: 10px; }
-  .top .soc { gap: 8px; margin: 0; min-width: 0; } .top .soc a { height: 44px; padding: 0 18px 0 15px; gap: 9px; border-radius: 22px; background: rgba(42,46,85,.72); font-size: 15px; font-weight: 500; transition: background-color .22s; } .top .soc a::before { content: none; } .top .soc a:active { opacity: .7; }
+  .top .soc { gap: 8px; margin: 0; min-width: 0; } .top .soc a { height: 44px; padding: 0 18px 0 15px; gap: 9px; border-radius: 22px; background: rgba(29,32,64,.55); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); font-size: 15px; font-weight: 500; transition: background-color .22s; } .top .soc a::before { content: none; } .top .soc a:active { opacity: .7; }
   .top .made { margin-top: 8px; }
   .guides { margin-top: 32px; } .gu-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; } .gu-h h2, .side-h { margin: 0; font-size: 30px; line-height: 1.12; letter-spacing: -.025em; font-weight: 700; display: block; }
   .gu-n { display: flex; gap: 8px; } .gu-n[hidden] { display: none; } .gu-n button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--n800); display: grid; place-items: center; cursor: pointer; transition: opacity .2s, background-color .2s; } .gu-n button:first-child svg { transform: scaleX(-1); } .gu-n button[aria-disabled="true"] { opacity: .35; cursor: default; } .gu-n button:not([aria-disabled="true"]):hover { background: var(--n700); }
@@ -617,7 +630,7 @@
     .side-h { margin-top: 40px; }
   }
   @media (max-width: 640px) {
-    .wrap.wide { padding: 72px 20px 0; } .bar > div { padding: 0 20px; } .top { grid-template-columns: auto minmax(0, 1fr); gap: 12px 12px; padding-top: 6px; } .top-n { grid-column: 1 / -1; grid-row: 2; } .top-a { flex-wrap: wrap; gap: 4px 14px; } .bg { height: 340px; } .bg.short { height: 230px; } .bg { grid-template-columns: repeat(3, 1fr); } .bg span:nth-child(n+10) { display: none; } .bg::after { background: linear-gradient(rgba(11,12,30,.56), rgba(11,12,30,.72) 45%); }
+    .wrap.wide { padding: 72px 20px 0; } .bar > div { padding: 0 20px; } .top { grid-template-columns: auto minmax(0, 1fr); gap: 12px 12px; padding-top: 6px; } .top-n { grid-column: 1 / -1; grid-row: 2; } .top-a { flex-wrap: wrap; gap: 4px 14px; } .bg, .bg.short { height: 71vw; grid-template-columns: repeat(3, 40vw); justify-content: center; } .bg.short { height: min(71vw, 240px); } .bg span:nth-child(n+4) { display: none; } .bg::after { background: linear-gradient(rgba(11,12,30,.56), rgba(11,12,30,.72) 45%); }
     .top .av { width: 52px; height: 52px; border-radius: 15px; font-size: 24px; } .top .lockup { font-size: min(54px, calc(100cqi / var(--em))); } .top .lede { margin-top: 8px; font-size: 16px; line-height: 22px; } .top .made { margin-top: 4px; }
     .guides { margin-top: 24px; } .gu-h { min-height: 0; } .gu-n { display: none; } .guides .gu-r.gu-r { -webkit-mask: none; mask: none; } .gu-h h2, .side-h { font-size: 24px; } .gu-r { gap: 10px; margin: 0 -20px; padding: 14px 20px; scroll-padding: 0 20px; } .gc { width: 226px; gap: 12px; padding: 8px; border-radius: 20px; } .gc-p { width: 62px; height: 62px; border-radius: 12px; } .gc-t b { font-size: 17px; }
     .qr.up { display: none; } .yours { justify-items: center; }
@@ -657,8 +670,8 @@ const tierOf = (v) => (v.price_tier === 3 && v.splurge ? 4 : v.price_tier);
 // blink, o and s.
 const WM_L = 'M52 46.66L52 40L0 40L0 260L52 260C52 223.33 52 186.67 52 150C52 136.69 54.34 123.09 59.9 110.94C65.2 99.35 75.01 86.74 88.83 86.03C90.63 85.94 92.43 86.06 94.19 86.39C96.57 86.83 98.87 87.65 101.03 88.76C104.03 90.29 106.74 92.35 109.13 94.71C112.94 98.44 115.98 102.9 118.46 107.6C123.55 89.77 131.93 72.89 143.74 58.55C128.3 43.95 108.14 35.08 86.69 36.08C81.32 36.33 75.99 37.19 70.82 38.62C64.23 40.44 57.88 43.17 52 46.66ZM283.25 226.63L246.39 189.77C244.07 194.69 241.19 199.38 237.54 203.43C235.05 206.19 232.2 208.65 228.98 210.52C226.66 211.87 224.14 212.9 221.5 213.47C219.67 213.87 217.8 214.05 215.92 213.99C201.39 213.54 191.25 199.96 185.96 187.81C184.85 185.26 183.89 182.65 183.06 180L303.45 180C312.25 139.24 302.75 91.3 272.86 61C266.19 54.24 258.52 48.44 250.04 44.15C243.5 40.84 236.5 38.43 229.28 37.13C223.47 36.09 217.54 35.76 211.65 36.17C206.85 36.51 202.08 37.34 197.44 38.62C168.05 46.74 146.79 71.76 135.98 99.37C120 140.22 124.32 191.19 150.31 227.07C157 236.31 165.18 244.53 174.68 250.87C181.04 255.11 187.98 258.49 195.29 260.75C200.78 262.45 206.47 263.51 212.21 263.86C216.8 264.15 221.43 263.99 225.99 263.38C249.67 260.24 269.53 245.69 283.25 226.63ZM253.95 138L179.3 138C179.77 133.8 180.5 129.62 181.51 125.51C182.27 122.43 183.18 119.4 184.27 116.43C185.07 114.25 185.96 112.1 186.95 110.01C192.34 98.68 202.11 86.58 215.69 86.02C217.64 85.94 219.6 86.11 221.5 86.53C224.22 87.12 226.81 88.2 229.2 89.61C232.67 91.66 235.7 94.39 238.31 97.45C241.91 101.67 244.75 106.51 247 111.56C250.73 119.91 252.93 128.93 253.95 138Z';
 const WM_R = 'M947.62 149.3C947.59 142.32 947.05 135.35 946 128.45C940.77 94.07 921.89 58.93 889.5 43.39C885.25 41.35 880.81 39.69 876.26 38.47C870.01 36.8 863.54 35.95 857.07 36C850.59 36.05 844.13 37 837.9 38.77C833.36 40.06 828.94 41.79 824.72 43.89C792.5 59.92 773.94 95.32 769.04 129.82C768.06 136.73 767.59 143.72 767.62 150.7C767.66 157.68 768.2 164.65 769.25 171.55C774.47 205.93 793.35 241.07 825.75 256.61C830 258.65 834.43 260.31 838.98 261.53C845.23 263.2 851.7 264.05 858.17 264C864.65 263.95 871.11 263 877.34 261.23C881.88 259.94 886.3 258.21 890.53 256.11C922.74 240.08 941.3 204.68 946.2 170.18C947.18 163.27 947.65 156.28 947.62 149.3ZM895.62 150.39C895.6 154.95 895.3 159.51 894.7 164.02C894.21 167.67 893.53 171.29 892.64 174.85C891.93 177.69 891.09 180.49 890.1 183.24C889.27 185.53 888.34 187.79 887.29 189.99C881.75 201.64 871.5 214.14 857.39 214C843.37 213.85 833.27 201.31 827.81 189.68C826.77 187.47 825.85 185.2 825.03 182.9C824 180.03 823.14 177.09 822.43 174.13C821.56 170.55 820.91 166.91 820.45 163.26C819.88 158.73 819.61 154.17 819.62 149.61C819.64 145.05 819.94 140.49 820.55 135.98C821.03 132.33 821.71 128.71 822.6 125.15C823.31 122.31 824.16 119.51 825.15 116.76C825.98 114.47 826.91 112.21 827.95 110.01C833.49 98.36 843.74 85.86 857.86 86C871.88 86.15 881.98 98.69 887.44 110.32C888.47 112.53 889.4 114.8 890.22 117.1C891.24 119.97 892.1 122.91 892.82 125.87C893.68 129.45 894.34 133.09 894.8 136.74C895.37 141.27 895.64 145.83 895.62 150.39ZM1008.74 194.5L960.65 194.5C960.68 202.37 962.17 210.18 965.05 217.51C967.46 223.63 970.8 229.36 974.88 234.52C978.23 238.76 982.07 242.6 986.27 246C1015.71 269.77 1060.61 269.97 1090.32 246.56C1094.92 242.94 1099.1 238.79 1102.7 234.17C1106.91 228.76 1110.33 222.73 1112.71 216.3C1114.8 210.67 1116.09 204.75 1116.5 198.76C1116.85 193.79 1116.59 188.79 1115.74 183.88C1110.84 155.66 1087.83 135 1060.84 127.87C1057 126.86 1053.09 126.11 1049.15 125.63C1046.62 125.33 1044.07 125.13 1041.52 125.05C1038.38 124.94 1035.55 125.01 1032.44 124.49C1022.52 122.85 1012.19 116.73 1009.34 106.51C1006.47 96.18 1012.8 86.9 1021.68 82.12C1032.17 76.48 1045.85 76.58 1056.23 82.45C1063.81 86.75 1069.5 94.46 1068.54 103.5L1116.65 103.5C1116.63 96.12 1115.24 88.81 1112.56 81.93C1110.28 76.08 1107.11 70.6 1103.24 65.66C1097.34 58.12 1089.88 51.88 1081.59 47.15C1054.89 31.91 1020.01 32.3 993.74 48.31C985.74 53.19 978.6 59.51 973.01 67.04C969.37 71.95 966.4 77.37 964.29 83.11C962.34 88.46 961.13 94.09 960.77 99.77C960.47 104.46 960.74 109.19 961.57 113.81C966.54 141.64 989.96 161.41 1016.47 168.21C1021.23 169.44 1026.1 170.26 1031.01 170.67C1032.91 170.84 1034.82 170.94 1036.74 170.98C1039.1 171.03 1041.43 171.03 1043.78 171.38C1051.99 172.59 1059.95 176.83 1064.66 183.8C1066.07 185.88 1067.16 188.18 1067.84 190.61C1068.36 192.47 1068.64 194.41 1068.65 196.34C1068.73 207.52 1060.4 216.38 1050.3 220C1039.21 223.97 1025.82 222.03 1016.92 214.08C1014.02 211.49 1011.66 208.27 1010.22 204.65C1008.95 201.43 1008.43 197.95 1008.74 194.5Z';
-// The lids are cut wider than the eyes, or a hairline of the eye shows down the open side; r, e, o and s go on top.
-const wmEye = (cx, id) => `<clipPath id="${id}"><ellipse cx="${cx}" cy="150" rx="125" ry="167"/></clipPath><ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#${id})"><rect class="op" fill="#0B0C1E" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/><rect class="sh" fill="#0B0C1E" x="${cx - 34}" y="143" width="344" height="22" rx="11" transform="translate(${cx} 154) skewX(-10) translate(${-cx} -154)"/></g>`;
+// The eyes are cut right through (a mask, not navy paint), so whatever is behind the logo shows in them (Simon, 30 Dec).
+const wmEye = (cx, id) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="${cx - 130}" y="-10" width="260" height="320"><rect x="${cx - 130}" y="-10" width="260" height="320" fill="#fff"/><rect class="op" fill="#000" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/><rect class="sh" fill="#000" x="${cx - 34}" y="143" width="344" height="22" rx="11" transform="translate(${cx} 154) skewX(-10) translate(${-cx} -154)"/></mask><ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="#ECEBFF" mask="url(#${id})"/>`;
 const wordmark = () => { const u = 'wm' + (++uid); return `<svg class="wm" viewBox="0 -2 1116.65 304" role="img" aria-label="reccos"><g class="we">${wmEye(428.6, u + 'a')}${wmEye(653.6, u + 'b')}</g><path class="wl" fill="#ECEBFF" fill-rule="evenodd" d="${WM_L}"/><path class="wr" fill="#ECEBFF" fill-rule="evenodd" d="${WM_R}"/></svg>`; };
 async function q(path) { const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) throw new Error(await r.text()); return r.json(); }
 // Someone who changed their username keeps the old one for 30 days, and its links go on to the new one (24 Dec, username_now).
@@ -816,7 +829,7 @@ function placeHtml(v, r, first, page) {
     r && r.clip ? `<a class="lk" href="${esc(r.clip.href)}" target="_blank" rel="noopener" aria-label="${esc(first)}’s full video on TikTok">${social('tt', 16, 'var(--muted)')}Full video</a>` : '',
     v.phone ? `<a class="lk" href="tel:${esc(v.phone)}" aria-label="Call ${esc(v.name)}, ${esc(fmtPhone(v.phone))}">${icon('phone', 17, 'var(--muted)')}Call</a>` : '',
   ].join('');
-  const photo = photoOf(v);
+  const still = !page && r && r.clip && r.clip.still, photo = still || photoOf(v);
   const ph = photo ? `<img src="${photo}" alt="" data-cat="${v.category}">` : `<div class="big">${mark(v.category, c[3], 160)}</div>`;
   // The credit chip only where the photo's licence asks for it (as the app's place page): a venue's own photo needs no
   // "Photo: <its name>" right over its name.
@@ -828,11 +841,12 @@ function placeHtml(v, r, first, page) {
     : r
     ? `<div class="glass sc" role="img" aria-label="${esc(first)}: ${RX[r.reaction][0]}, ${fmt(r.score)}">${mark(r.reaction, RX[r.reaction][1], 14)}${fmt(r.score)}<span class="by">${esc(first)}</span></div>`
     : `<div class="glass sc" role="img" aria-label="On ${esc(first)}’s Keen list">${mark('want', 'var(--ink)', 15)}<span class="by">${esc(first)}’s keen</span></div>`;
+  const shutter = `<button class="glass cx" aria-label="Close">${icon('close', 20, 'var(--ink)')}</button>`;
   const whenText = when ? `${icon('clock', 17, 'var(--faint)')}<span>${esc(when.lead)}${when.rest ? `<span class="q"> ${esc(when.rest)}</span>` : ''}</span>` : '';
   return `${page ? '' : '<div class="grab" aria-hidden="true"></div>'}<div class="pp" ${ground(v)}>${ph}
       ${chip}
-      ${photo && credit && credit.credit && credit.credit_required ? `<div class="glass cr">Photo: ${esc(credit.credit)}</div>` : ''}
-      ${page ? '' : `<button class="glass cx" aria-label="Close">${icon('close', 20, 'var(--ink)')}</button>`}</div>
+      ${photo && !still && credit && credit.credit && credit.credit_required ? `<div class="glass cr">Photo: ${esc(credit.credit)}</div>` : ''}
+      ${page || still ? '' : shutter}</div>${still ? shutter : ''}
     <div class="bd">
       <div class="nm">${mark(v.category, c[3], 34)}<div style="min-width:0"><h3 id="pl-name">${esc(v.name)}</h3>
         ${meta ? `<div class="mt">${meta}${r && r.scored !== false && r.score != null ? `<span class="ds"> · <span class="${r.reaction}">${fmt(r.score)}</span></span>` : ''}</div>` : ''}</div></div>
@@ -857,7 +871,7 @@ function wireWeek(root) {
 function placeCard(v, r, first, opener, dock) {
   const dlg = document.getElementById('place'), kb = document.documentElement.classList.contains('kb');
   // From one place to the next on the map: the same card, with the new one in it.
-  const swap = dlg.open; clearTimeout(dlg.bye); dlg.classList.remove('shut'); dlg.classList.toggle('dock', !!dock);
+  const swap = dlg.open; clearTimeout(dlg.bye); dlg.classList.remove('shut'); dlg.classList.toggle('dock', !!dock); dlg.classList.toggle('vid', !!(r && r.clip));
   const home = dock ? dock.box : document.body; if (dlg.parentNode !== home) home.append(dlg);
   dlg.innerHTML = placeHtml(v, r, first);
   softImages(dlg);
@@ -871,8 +885,8 @@ function placeCard(v, r, first, opener, dock) {
   playMark(dlg, v, 420);
   if (r && r.clip && !saving()) {
     const w = document.createElement('video'); Object.assign(w, { muted: true, loop: true, playsInline: true, src: r.clip.loop }); w.setAttribute('aria-hidden', 'true'); w.className = 'ppv';
-    w.addEventListener('playing', () => { w.classList.add('up'); const cr = dlg.querySelector('.pp .cr'); if (cr) cr.hidden = true; }, { once: true }); // the photo's credit goes with the photo
-    dlg.querySelector('.pp').classList.add('clip'); dlg.querySelector('.pp > :first-child').after(w); const go = w.play(); if (go) go.catch(() => {});
+    w.addEventListener('playing', () => w.classList.add('up'), { once: true });
+    dlg.querySelector('.pp > :first-child').after(w); const go = w.play(); if (go) go.catch(() => {});
     dlg.addEventListener('close', () => { w.pause(); w.removeAttribute('src'); }, { once: true });
   }
 }
@@ -1044,21 +1058,18 @@ const theEnd = (line, href) => `<section class="fin"><div class="fin-t"><span cl
     <div class="yours" role="img" aria-label="Your top 5 restaurants, still to be filled in"><div class="yc"><b class="hh">Your top 5</b><span class="ss2">restaurants in Melbourne</span><ol>${YOURS.map((t, i) => `<li><span class="r">${i + 1}</span><span class="n">${t}</span><span class="s">?</span></li>`).join('')}</ol><span class="wm2">${mark('restaurants', 'rgba(11,12,30,.13)', 170)}</span></div></div></section>
     <footer class="foot"><a href="/support/">Help</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a></footer>`;
 const saving = () => RM.matches || (navigator.connection && navigator.connection.saveData);
-// The backdrop: a wall of what they had, two rows of seven plates on a wide window and three across on a phone. Every couple of seconds one plate gives
-// way to another, never the same one twice running, while it's on screen. Reduce Motion or data saving: it holds still.
+// The backdrop: their newest videos, upright and in one row, at half speed so it drifts rather than plays (Simon, 30 Dec). They load once
+// the page has, each starts at its own moment, and all rest while they're off screen or a card is over them. Reduce Motion or data saving: stills.
 function backdrop(app) {
   const bg = app.querySelector('.bg'); if (!bg || saving() || !('IntersectionObserver' in window)) return;
-  const next = JSON.parse(bg.dataset.more || '[]'); if (!next.length) return;
-  let on = false, last = -1, busy = false;
-  new IntersectionObserver(([e]) => { on = e.isIntersecting; }, { threshold: .2 }).observe(bg);
-  setInterval(() => {
-    if (!on || busy || document.hidden || document.documentElement.classList.contains('back')) return;
-    const all = [...bg.children].filter((x) => x.offsetWidth); let i; do i = Math.floor(Math.random() * all.length); while (i === last && all.length > 1);
-    const was = all[i].lastChild, im = new Image(); im.alt = ''; busy = true;
-    im.onload = () => { all[i].append(im); im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing: 'ease-in-out' }).finished.catch(() => {}).then(() => { was.remove(); busy = false; }); next.push(was.src); last = i; };
-    im.onerror = () => { busy = false; };
-    im.src = next.shift();
-  }, 2400);
+  let on = false;
+  const go = () => bg.querySelectorAll('video').forEach((v, i) => {
+    if (!on || document.hidden || document.documentElement.classList.contains('back') || !v.parentNode.offsetWidth) return v.pause();
+    if (!v.src) { v.muted = true; v.addEventListener('loadedmetadata', () => { v.playbackRate = .5; v.currentTime = (i * .7) % Math.max(1, v.duration - .5); }); v.src = v.dataset.src; v.defaultPlaybackRate = .5; }
+    v.playbackRate = .5; const played = v.play(); if (played) played.catch(() => {});
+  });
+  const start = () => { new IntersectionObserver(([e]) => { on = e.isIntersecting; go(); }, { threshold: .1 }).observe(bg); document.addEventListener('visibilitychange', go); addEventListener('resize', go); new MutationObserver(go).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); };
+  setTimeout(start, 600);
 }
 // Rest the mouse on a row and its photo plays their video of it. One at a time, and gone when you move on.
 function rowPlay(list) {
@@ -1309,7 +1320,7 @@ function mapBook(app, { first, now, thumb, from, find, reveal }) {
   }
   const side0 = () => { if (!atlas.up) { atlas.up = true; atlas.open(...now()); } };
   const side = () => { undock(); if (atlas.up && wide.matches) return atlas.open(...now()); if (wide.matches && book.classList.contains('mapped')) side0(); };
-  setTimeout(side, 900); wide.addEventListener('change', side); // after the arrival, so neither waits for the other
+  setTimeout(() => { if (!atlas.up) side(); }, 900); wide.addEventListener('change', side); // after the arrival, so neither waits for the other
   const at = (e) => { const x = e.target.closest('.row, .crow, .tile'), el = x && (x.dataset.v ? x : x.querySelector('[data-v]')); atlas.point(el ? Number(el.dataset.v) : null); };
   list.addEventListener('mouseover', at); list.addEventListener('mouseleave', () => atlas.point(null));
   list.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) at(e); }); list.addEventListener('focusout', () => atlas.point(null));
@@ -1447,12 +1458,13 @@ async function main() {
   const creatorRow = (r) => { const v = r.venue, k = clip.get(v.id), ph = dishPic(v), play = '<span class="play"><svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg></span>';
     const photo = `<div class="dish"${k && k.at ? ` data-loop="${loopOf(k)}"` : ''} style="background:${ph.ground}">${ph.html}${k && k.at ? play : ''}</div>`;
     return `<div class="crow">${photo}<div class="grow" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="name">${esc(v.name)}</div>${r.dish ? `<div class="had">${esc(r.dish)}</div>` : ''}<div class="sub">${[esc(v.cuisine || ''), esc(v.suburb || ''), ago(when(r))].filter(Boolean).join(' · ')}</div></div>${r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
+  const stillOf = (k) => `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}`;
   const loopOf = (k) => `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/loop.mp4?v=${k.at}`;
-  // The same photos as the first rows of the list, so the wall costs next to nothing to load; other kinds of place only top it up.
-  const plates = p.is_creator ? [...new Set([...by[cat].slice(0, 20), ...reccos.slice(0, 60)].map((x) => had.get(x.venue_id) || photoOf(x.venue)).filter(Boolean))].slice(0, 20) : [];
-  const behind = plates.length >= 14 ? `<div class="bg${guides.length ? '' : ' short'}" aria-hidden="true" data-more="${esc(JSON.stringify(plates.slice(14)))}">${plates.slice(0, 14).map((u, i) => `<span><img src="${esc(u)}" alt=""${i > 8 ? ' loading="lazy"' : ''}></span>`).join('')}</div>` : '';
   // A place's card plays their video of it where its photo would be, so watching doesn't mean leaving; the full one is a link there.
-  reccos.forEach((x) => { const k = clip.get(x.venue_id); if (k && k.at && p.tiktok) x.clip = { loop: loopOf(k), href: `https://www.tiktok.com/@${p.tiktok}/video/${k.id}` }; });
+  reccos.forEach((x) => { const k = clip.get(x.venue_id); if (k && k.at && p.tiktok) x.clip = { loop: loopOf(k), still: stillOf(k), href: `https://www.tiktok.com/@${p.tiktok}/video/${k.id}` }; });
+  // Behind their name: their newest videos in one row, upright as they were filmed, at half speed.
+  const reel = p.is_creator ? reccos.filter((x) => x.clip).sort((a, b) => when(b) - when(a)).slice(0, 7).map((x) => x.clip) : [];
+  const behind = reel.length > 2 ? `<div class="bg${guides.length ? '' : ' short'}" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => reel[i % reel.length]).map((k) => `<span><video muted loop playsinline preload="none" tabindex="-1" poster="${esc(k.still)}" data-src="${esc(k.loop)}"></video></span>`).join('')}</div>` : '';
   const four = pins.map((t) => reccos.find((r) => r.venue_id === t.venue_id)).filter(Boolean).slice(0, 4);
   // The drawing pin, turned about its point, which stays in the photo; the cc eyes cut out of it.
   const eyeAt = (x, i, k) => `<clipPath id="dp${k}${i}"><ellipse cx="${x}" cy="17.5" rx="5.8" ry="8.06"/></clipPath><ellipse cx="${x}" cy="17.5" rx="4.46" ry="6.2" fill="#0B0C1E"/><g clip-path="url(#dp${k}${i})"><rect x="${x - 1.8}" y="15.02" width="10.27" height="4.96" rx="1.88" fill="#F5303F" transform="translate(${x} 17.5) skewX(-10) translate(${-x} -17.5)"/></g>`;
