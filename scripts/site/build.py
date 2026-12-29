@@ -286,7 +286,7 @@ def discover():
     return ('<section class="act w" id="discover">'
             '<div class="ahead rv"><div class="lock" role="img" aria-label="discover reccos"><span class="lw" aria-hidden="true">discover</span><wbr>%s</div>'
             '<h2 class="h2">Follow the foodies you trust.</h2>'
-            '<p class="lede">Every place they’ve reviewed, and what they\u00a0had.</p></div>'
+            '</div>'
             '<div class="cards" data-io>%s</div>'
             '%s%s</section>') % (wm(label=''), cards, V2.guides_block(), just_opened())
 
@@ -322,7 +322,7 @@ def mine():
     return ('<section class="act w mine" id="mine">'
             '<div class="ahead rv"><div class="lock" role="img" aria-label="my reccos"><span class="lw" aria-hidden="true">my</span><wbr>%s</div>'
             '<h2 class="h2">Your places, in your order.</h2>'
-            '<p class="lede">Everywhere you’ve been, scored by\u00a0you.</p></div>'
+            '</div>'
             '<div class="pin"><div class="bars" role="group" aria-label="Steps">%s</div><div class="chs">%s</div>'
             '<div class="pinside" data-loop>%s</div></div>%s%s</section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3), label='The recco stack over Tori no Keiji’s page: How was it? Loved it. A quick head-to-head with Ikkoryu Fukuoka Ramen. Then Tori no Keiji lands at number 1 of Simon’s 6 restaurants, at 9.6.'), payoff(), V2.whereto_block())
 

@@ -155,12 +155,13 @@ svg.mk{display:block;flex:none;overflow:visible}
 .rc:not(.js) .tg~.tg,.rm .tg~.tg{display:none}
 
 /* ---------- phone frame + 390pt screens, zoomed (re-laid out, so text stays sharp) ---------- */
-.phone{--z:.7231;--b:9px;position:relative;width:calc(390px*var(--z) + var(--b)*2);height:calc(844px*var(--z) + var(--b)*2);padding:var(--b);border-radius:calc(56px*var(--z) + var(--b));background:linear-gradient(150deg,#323765 0%,#1D2040 22%,#14162E 60%,#262A52 100%);box-shadow:0 34px 80px rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.45);flex:none}
-.phone::before,.phone::after{content:'';position:absolute;width:3px;border-radius:2px;background:#2A2E55}
-.phone::before{left:-3px;top:22%;height:7%;box-shadow:0 calc(844px*var(--z)*.1) 0 #2A2E55}
-.phone::after{right:-3px;top:28%;height:11%}
+/* A plain handset, lit from the top left: a 2px metal edge, black glass, then the screen. Not an iPhone: Apple's marketing
+   guidelines rule out drawn iPhones, and a generic one shows no camera cut-out, volume or mute buttons. */
+.phone{--z:.7231;--b:9px;--ro:calc(56px*var(--z) + var(--b));position:relative;width:calc(390px*var(--z) + var(--b)*2);height:calc(844px*var(--z) + var(--b)*2);padding:var(--b);border-radius:var(--ro);background:linear-gradient(148deg,#D9DAF0 0%,#8488B4 7%,#3B4070 20%,#1D2040 42%,#14162E 62%,#2A2E55 82%,#7C7FA6 96%,#A6A8C8 100%);box-shadow:0 2px 3px rgba(0,0,0,.5),0 24px 48px rgba(0,0,0,.5),0 60px 110px rgba(0,0,0,.55);flex:none}
+.phone::before{content:'';position:absolute;inset:2px;border-radius:calc(var(--ro) - 2px);background:#04050D;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 1.5px 2px 2px -.5px rgba(236,235,255,.22),inset -1px -1px 2px rgba(236,235,255,.07)}
 .clip{position:relative;width:calc(390px*var(--z));height:calc(844px*var(--z));border-radius:calc(56px*var(--z));overflow:hidden;background:var(--n950);isolation:isolate}
-.clip::after{content:'';position:absolute;left:50%;top:calc(11px*var(--z));width:calc(124px*var(--z));height:calc(36px*var(--z));margin-left:calc(-62px*var(--z));border-radius:999px;background:#000;z-index:9}
+/* the light across the glass: faint, at the top left only, and never over a tap */
+.clip::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 60% at 0 0,rgba(236,235,255,.085),rgba(236,235,255,0) 70%);box-shadow:inset 0 0 0 1px rgba(236,235,255,.05);pointer-events:none;z-index:9}
 .scr{position:absolute;left:0;top:0;width:390px;height:844px;zoom:var(--z);overflow:hidden;background:var(--n950);font-size:17px;line-height:22px}
 .sbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 44px;font-size:17px;font-weight:700;letter-spacing:-.3px}
 .sbar svg{display:block}
@@ -1186,6 +1187,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 /* The face beside the heading on desktop (Simon's canvas edit, 11 Dec); over it at tablet and phone widths. */
 .wt-hd{display:flex;align-items:center;gap:20px}
 .wt-hd .wt-face{flex:none}
+/* A glance left is shorter than the app's, or all that's left of the eye is a sliver. */
 /* Where to?'s face (CrowdEyes): a navy-800 circle; each pair pops in, chatters, looks, pops out on the app's 8s loop.
    With Reduce Motion they rest: all in, at their own tilt, looking ahead. */
 .crowd{position:relative;display:block;width:72px;height:72px;border-radius:50%;background:#1D2040;overflow:hidden}
@@ -1198,12 +1200,12 @@ svg.mk{display:block;flex:none;overflow:visible}
 .crowd .cp0{animation:crT0 8s var(--bounce) infinite,crO0 8s var(--bounce) infinite}.crowd .cp0 .cl{animation:crL0 8s cubic-bezier(.42,0,.58,1) infinite}
 @keyframes crT1{0%{transform:translate(-3px,3px) rotate(7deg) scale(0.2)} 12%{transform:translate(-3px,3px) rotate(7deg) scale(0.2)} 16%{transform:translate(-1.5px,1.5px) rotate(15deg) scale(1.2)} 20%{transform:translate(0px,0px) rotate(3deg) scale(1)} 23%{transform:translate(0px,0px) rotate(7deg) scale(1)} 37%{transform:translate(0px,0px) rotate(7deg) scale(1)} 40%{transform:translate(0px,-3px) rotate(12deg) scale(1)} 43%{transform:translate(0px,0px) rotate(7deg) scale(1)} 50%{transform:translate(0px,0px) rotate(7deg) scale(1)} 52%{transform:translate(0px,-2.25px) rotate(2deg) scale(1)} 55%{transform:translate(0px,0px) rotate(7deg) scale(1)} 63%{transform:translate(0px,0px) rotate(7deg) scale(1)} 67%{transform:translate(0px,-3.75px) rotate(7deg) scale(1)} 71%{transform:translate(0px,0px) rotate(7deg) scale(1)} 85%{transform:translate(0px,0px) rotate(7deg) scale(1)} 89%{transform:translate(0px,0px) rotate(7deg) scale(0.2)} 100%{transform:translate(0px,0px) rotate(7deg) scale(0.2)}}
 @keyframes crO1{0%{opacity:0} 12%{opacity:0} 16%{opacity:1} 85%{opacity:1} 89%{opacity:0} 100%{opacity:0}}
-@keyframes crL1{0%{transform:translate(0px,0px)} 32%{transform:translate(0px,0px)} 35%{transform:translate(-65px,0px)} 42%{transform:translate(-65px,0px)} 47%{transform:translate(-50px,35px)} 55%{transform:translate(-50px,35px)} 58%{transform:translate(0px,-0px)} 61%{transform:translate(0px,0px)} 64%{transform:translate(60px,-30px)} 80%{transform:translate(60px,-30px)} 84%{transform:translate(0px,0px)} 100%{transform:translate(0px,0px)}}
+@keyframes crL1{0%{transform:translate(0px,0px)} 32%{transform:translate(0px,0px)} 35%{transform:translate(-34px,0px)} 42%{transform:translate(-34px,0px)} 47%{transform:translate(-30px,30px)} 55%{transform:translate(-30px,30px)} 58%{transform:translate(0px,-0px)} 61%{transform:translate(0px,0px)} 64%{transform:translate(60px,-30px)} 80%{transform:translate(60px,-30px)} 84%{transform:translate(0px,0px)} 100%{transform:translate(0px,0px)}}
 .crowd .cp1{left:37.5px;top:16.5px;width:24px;height:16.851px;transform:rotate(7deg)}
 .crowd .cp1{animation:crT1 8s var(--bounce) infinite,crO1 8s var(--bounce) infinite}.crowd .cp1 .cl{animation:crL1 8s cubic-bezier(.42,0,.58,1) infinite}
 @keyframes crT2{0%{transform:translate(0px,-3px) rotate(-4deg) scale(0.2)} 19%{transform:translate(0px,-3px) rotate(-4deg) scale(0.2)} 23%{transform:translate(0px,-1.5px) rotate(-12deg) scale(1.22)} 27%{transform:translate(0px,0px) rotate(1deg) scale(1)} 30%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 46%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 49%{transform:translate(0px,-3px) rotate(-9deg) scale(1)} 52%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 54%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 57%{transform:translate(0px,-2.25px) rotate(1deg) scale(1)} 60%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 63%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 67%{transform:translate(0px,-3.75px) rotate(-4deg) scale(1)} 71%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 82%{transform:translate(0px,0px) rotate(-4deg) scale(1)} 86%{transform:translate(0px,0px) rotate(-4deg) scale(0.2)} 100%{transform:translate(0px,0px) rotate(-4deg) scale(0.2)}}
 @keyframes crO2{0%{opacity:0} 19%{opacity:0} 23%{opacity:1} 82%{opacity:1} 86%{opacity:0} 100%{opacity:0}}
-@keyframes crL2{0%{transform:translate(0px,0px)} 33%{transform:translate(0px,0px)} 37%{transform:translate(-55px,-35px)} 44%{transform:translate(-55px,-35px)} 48%{transform:translate(50px,-35px)} 55%{transform:translate(50px,-35px)} 58%{transform:translate(0px,0px)} 61%{transform:translate(0px,0px)} 64%{transform:translate(60px,-30px)} 80%{transform:translate(60px,-30px)} 84%{transform:translate(0px,0px)} 100%{transform:translate(0px,0px)}}
+@keyframes crL2{0%{transform:translate(0px,0px)} 33%{transform:translate(0px,0px)} 37%{transform:translate(-32px,-28px)} 44%{transform:translate(-32px,-28px)} 48%{transform:translate(50px,-35px)} 55%{transform:translate(50px,-35px)} 58%{transform:translate(0px,0px)} 61%{transform:translate(0px,0px)} 64%{transform:translate(60px,-30px)} 80%{transform:translate(60px,-30px)} 84%{transform:translate(0px,0px)} 100%{transform:translate(0px,0px)}}
 .crowd .cp2{left:19.5px;top:37.5px;width:28.5px;height:20.011px;transform:rotate(-4deg)}
 .crowd .cp2{animation:crT2 8s var(--bounce) infinite,crO2 8s var(--bounce) infinite}.crowd .cp2 .cl{animation:crL2 8s cubic-bezier(.42,0,.58,1) infinite}
 .wss{position:absolute;inset:0}
@@ -1579,11 +1581,12 @@ svg.mk{display:block;flex:none;overflow:visible}
 .doc-g{margin-top:64px;display:grid;grid-template-columns:248px minmax(0,700px);gap:80px;align-items:start}
 
 /* Contents: a column that stays beside the text on wide screens, a fold-out on small ones */
-.toc{position:sticky;top:104px;max-height:calc(100vh - 128px);overflow:auto;overscroll-behavior:contain;padding-bottom:16px;scrollbar-width:none}
+.toc{position:sticky;top:104px;margin:0 -14px;padding:0 14px;  /* room for the current section's pill, which the scroll box would cut */
+  max-height:calc(100vh - 128px);overflow:auto;overscroll-behavior:contain;padding-bottom:16px;scrollbar-width:none}
 .toc::-webkit-scrollbar{display:none}
 .toc-k{font-size:13px;line-height:18px;font-weight:500;color:var(--slate);margin-bottom:10px}
 .toc ol,.toc-s ol{list-style:none;margin:0;padding:0}
-.toc li a,.toc-s li a{display:flex;gap:10px;padding:6px 0 6px 14px;margin-left:-14px;font-size:15px;line-height:20px;color:var(--mut);border-radius:10px;transition:color 220ms var(--snap),background 220ms var(--snap)}
+.toc li a,.toc-s li a{display:flex;gap:10px;padding:6px 14px;margin:0 -14px;font-size:15px;line-height:20px;color:var(--mut);border-radius:10px;transition:color 220ms var(--snap),background 220ms var(--snap)}
 .toc li a .n,.toc-s li a .n{min-width:20px;color:var(--slate);font-variant-numeric:tabular-nums}
 .toc li a:hover{color:var(--ink)}
 .toc li a.on{color:var(--ink);background:var(--n900)}
@@ -1599,7 +1602,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .toc-s summary i svg{width:20px;height:20px}
 .toc-s[open] summary i{transform:rotate(-90deg)}
 .toc-s ol{padding:4px 16px 12px}
-.toc-s li a{margin-left:0;padding-left:0}
+.toc-s li a{margin:0;padding-left:0;padding-right:0}
 
 /* The text */
 .doc-a{min-width:0}

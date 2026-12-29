@@ -11,11 +11,12 @@
 .doc-g{margin-top:64px;display:grid;grid-template-columns:248px minmax(0,700px);gap:80px;align-items:start}
 
 /* Contents: a column that stays beside the text on wide screens, a fold-out on small ones */
-.toc{position:sticky;top:104px;max-height:calc(100vh - 128px);overflow:auto;overscroll-behavior:contain;padding-bottom:16px;scrollbar-width:none}
+.toc{position:sticky;top:104px;margin:0 -14px;padding:0 14px;  /* room for the current section's pill, which the scroll box would cut */
+  max-height:calc(100vh - 128px);overflow:auto;overscroll-behavior:contain;padding-bottom:16px;scrollbar-width:none}
 .toc::-webkit-scrollbar{display:none}
 .toc-k{font-size:13px;line-height:18px;font-weight:500;color:var(--slate);margin-bottom:10px}
 .toc ol,.toc-s ol{list-style:none;margin:0;padding:0}
-.toc li a,.toc-s li a{display:flex;gap:10px;padding:6px 0 6px 14px;margin-left:-14px;font-size:15px;line-height:20px;color:var(--mut);border-radius:10px;transition:color 220ms var(--snap),background 220ms var(--snap)}
+.toc li a,.toc-s li a{display:flex;gap:10px;padding:6px 14px;margin:0 -14px;font-size:15px;line-height:20px;color:var(--mut);border-radius:10px;transition:color 220ms var(--snap),background 220ms var(--snap)}
 .toc li a .n,.toc-s li a .n{min-width:20px;color:var(--slate);font-variant-numeric:tabular-nums}
 .toc li a:hover{color:var(--ink)}
 .toc li a.on{color:var(--ink);background:var(--n900)}
@@ -31,7 +32,7 @@
 .toc-s summary i svg{width:20px;height:20px}
 .toc-s[open] summary i{transform:rotate(-90deg)}
 .toc-s ol{padding:4px 16px 12px}
-.toc-s li a{margin-left:0;padding-left:0}
+.toc-s li a{margin:0;padding-left:0;padding-right:0}
 
 /* The text */
 .doc-a{min-width:0}
