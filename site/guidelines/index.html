@@ -37,7 +37,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 
 /* ---------- header ---------- */
 .hd{position:sticky;top:0;z-index:30;height:72px}
-.hd::before{content:'';position:absolute;inset:0 0 -28px;background:var(--glass);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);opacity:0;transition:opacity 380ms var(--glide)}
+.hd::before{content:'';position:absolute;inset:0 0 -28px;background:rgba(11,12,30,.82);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:0;transition:opacity 380ms var(--glide)}
 .rc.scrolled .hd::before{opacity:1}
 .hd .w{position:relative;height:100%;display:flex;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;height:44px;flex:none}
@@ -1593,6 +1593,160 @@ svg.mk{display:block;flex:none;overflow:visible}
 .scr.wait,.scr.wait *,.scr.wait *::before,.scr.wait *::after{animation-play-state:paused!important}
 .sw.still .bars button.now i::after{animation:none;transform:none}
 @container pg (max-width:350px){.sw .pinside .phone{--z:.6}.srail{gap:14px}}  /* the smallest phones: narrower, or nothing peeks */
+
+/* ---------- one story (29 Dec 2026): the page invites, the app does the rest ---------- */
+/* Hero, Just ask, three foodies, My reccos, two asides, then the group chat answered beside the ticket. */
+.pin{min-height:0;align-items:center}
+.chs{position:static;align-self:center;height:auto;padding:0}
+.nav{margin:0 12px 0 auto;transition:transform 380ms var(--glide)}
+/* while the header's pill is away, the links take its place at the margin (its 144px, the gap and their own padding): the
+   pill goes first and comes back last, so the two never cross */
+@container pg (min-width:820px){.hd:has(.gta.away) .nav{transition-delay:220ms}.hd .gta:not(.away){transition:transform 320ms var(--bounce),box-shadow 320ms var(--glide),opacity 300ms var(--glide) 240ms,visibility 0s 240ms}}
+
+
+.rm .nav{transition:none}
+.chs .ch.now .tl i{animation:fillv var(--dur,5600ms) linear both}
+.chs .ch.done .tl i,.pin.still .chs .ch.now .tl i{animation:none;transform:none}
+@container pg (min-width:1001px){.cards .cc:nth-child(n+4){display:none}}
+@container pg (min-width:701px) and (max-width:1000px){.cards .cc:nth-child(n+5){display:none}}
+.faq-g{margin-top:0;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:72px}
+.faq-c>.h3{margin-bottom:10px}
+.crq{display:flex;flex-direction:column;align-items:flex-start;padding:36px;border-radius:24px;background:var(--n900);scroll-margin-top:120px}
+.crq .eyebrow svg{width:18px;height:18px;color:var(--blue)}
+.crq .h3{margin-top:14px;text-wrap:balance}
+.crq p{margin-top:8px;font-size:18px;line-height:27px;color:var(--mut)}
+.crq .light{margin-top:24px}
+.finale{margin-top:168px}
+.finale .pay{margin:0;padding:0;background:none;border-radius:0;overflow:visible}
+.finale .pay::before{content:none}
+.finale .end-go{margin-top:36px;align-items:flex-start;text-align:left;gap:32px;justify-content:flex-start}
+.finale .end-qr{margin-top:0}
+.finale .tix{flex:none}
+/* a torn stub is cut off at the window's edge, not the column's, which sliced the ticket's corner and glow */
+.finale .end{overflow:visible}.finale{overflow-x:clip}
+/* no room for the two side by side: the QR goes under the ticket */
+@container pg (max-width:1207px){.finale .end-go{flex-direction:column;gap:28px}}
+@container pg (min-width:1001px) and (max-width:1207px){.finale .pay{grid-template-columns:minmax(0,1fr) minmax(0,400px)}.finale .pay-h{font-size:5.6cqi}}
+@container pg (max-width:700px){
+  .faq-g{grid-template-columns:minmax(0,1fr);row-gap:48px}
+  .crq{padding:28px 24px}
+  .finale{margin-top:112px}
+  /* the words, the chat that proves them, then the ticket */
+  .finale .pay{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .finale .pay-t{display:contents}
+  .finale .thread{order:1;margin-top:36px}
+  .finale .end-go{order:2;align-items:center;margin-top:40px}
+}
+/* My reccos on a wide window: heading and steps on the left, the phone on the right, all on one screen */
+@container pg (min-width:1001px){
+  section.mine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;align-content:center;row-gap:56px}
+  .mine .ahead{grid-column:1;grid-row:1;align-self:end}
+  .mine .pin{display:contents}
+  .mine .chs{grid-column:1;grid-row:2;align-self:start;gap:32px}
+  .mine .tl{top:-13px;bottom:-13px}  /* the rail's three parts keep their 6px breaks at this gap */
+  .mine .ch>.se,.mine .ch>.ct{opacity:.62}.mine .ch.now>.se,.mine .ch.now>.ct{opacity:1}  /* they're buttons, and read as text once it's played */
+  .mine .pinside{position:static;grid-column:2;grid-row:1/3;justify-self:center;align-self:center}
+}
+
+/* ---------- on the grid, and alive (29 Dec 2026) ---------- */
+/* Wide windows: the foodies' three columns are the page's grid. Every phone stands on a margin (the hero's and My reccos' on
+   the right, Just ask's on the left), and Just ask's words start on the second column. */
+.pgv{margin:22px 20px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pgv span{position:relative;height:196px;border-radius:16px;overflow:hidden;background:var(--n800)}
+.pgv img{width:100%;height:100%;object-fit:cover}
+.pgv b{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 9px;font-size:12px;line-height:16px;font-weight:500;background:linear-gradient(transparent,rgba(0,0,0,.72));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container pg (min-width:1001px){
+  .askw .ask{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .askw .ask .phone{grid-column:1;justify-self:start}
+  .askw .ask-t{grid-column:2/4;justify-self:stretch;max-width:none;gap:0}
+  .askw .h2{font-size:clamp(52px,6.2cqi,86px);line-height:.98;letter-spacing:-.038em}
+  .askw .lede{margin-top:20px}
+  .askw .ask-t .prompt{align-self:stretch;margin-top:36px;min-height:76px;padding:0 28px 0 24px;gap:16px;border-radius:26px;font-size:26px;line-height:34px;letter-spacing:-.2px}
+  .askw .prompt svg{width:28px;height:28px}
+  .mine .pinside{justify-self:end}
+  .js .mine .pinside .phone{cursor:pointer}
+  .finale .pay{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px}
+  .ft-l{text-align:left}
+}
+@container pg (min-width:1001px) and (max-width:1207px){.finale .pay{gap:40px}.askw .ask-t .prompt{font-size:22px}.askw .ask .phone{--z:.65}}  /* narrower than its column, or the words sit against it */
+.prompt .pt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color 220ms var(--glide)}
+.prompt.idle .pt{color:var(--mut)}
+.prompt.typing .pt::after{content:'';display:inline-block;width:2px;height:1.05em;margin-left:3px;vertical-align:-.16em;background:var(--red)}
+.prompt.sent .pt{animation:psend 300ms var(--snap) both}
+@keyframes psend{to{opacity:0;transform:translateX(-14px)}}
+/* turned in 3D, Chrome stops rounding what moves inside a rounded box (the keyboard showed past the corners); a clip path holds */
+.phone>.clip{clip-path:inset(0 round calc(var(--ro) - var(--b)))}
+
+/* ---------- the header asks creators, the box answers back, and the red is drawn (29 Dec 2026, 11:14pm) ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* One link in the header, a quiet pill beside Get the app. While that's away the pill stands at the margin. */
+.nav{padding:0;margin:0 -14px 0 auto}
+.nav a{display:flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;background:var(--n800);color:var(--ink);font-weight:500;transition:background 220ms var(--snap),transform 320ms var(--bounce)}
+.nav a::after{content:none}
+.nav a:hover{background:var(--n700)}
+.nav a:active{transform:scale(.96);transition-duration:110ms}
+.nav a svg{width:18px;height:18px;color:var(--blue);flex:none}
+@container pg (min-width:820px){.hd:has(.gta.away) .nav{transform:translateX(calc(var(--gw,144px) + 10px))}}
+@container pg (max-width:819px){
+  /* no room for both: it holds Get the app's place while that's away */
+  .nav{display:flex;position:absolute;right:20px;top:50%;margin:-22px 0 0;opacity:0;visibility:hidden;transform:none;transition:opacity 260ms var(--glide),visibility 0s 260ms}
+  .hd:has(.gta.away) .nav{opacity:1;visibility:visible;transition:opacity 380ms var(--glide) 200ms,visibility 0s 200ms}
+  .nav a{font-size:14px;padding:0 15px 0 12px;gap:7px;white-space:nowrap}
+}
+.rc #creators{scroll-margin-top:clamp(120px,28vh,280px)}
+/* The invite page's highlighter, behind the word, swiped on from the left */
+.inked{display:inline-block;white-space:nowrap;margin:0;padding:0;background:none;color:var(--red)}
+.lede .inked{color:var(--redt)}
+.inked::before{content:none!important}
+.inked .sw{position:absolute;z-index:-1;left:-.07em;bottom:.03em;width:calc(100% + .12em);height:.58em;overflow:visible;pointer-events:none;clip-path:inset(-10% 104% -10% -4%);transition:clip-path 420ms cubic-bezier(.3,.6,.4,1) 500ms}
+.inked .s1{fill:#F5303F;opacity:.36}.inked .s2{fill:#FF5A66;opacity:.2}
+.lede .inked .sw{left:-5px;width:calc(100% + 8px);bottom:.1em;height:.66em}.lede .inked .s1{opacity:.3}.lede .inked .s2{opacity:.14}
+.in .sw,.on .sw,.rm .sw,.rc:not(.js) .sw{clip-path:inset(-10% -4% -10% -4%)}
+.rm .inked .sw{transition:none}
+/* The box: it looks typeable, so the cursor says so until it's been caught out */
+.prompt{position:relative;color:inherit;cursor:text;transition:background 220ms var(--snap)}
+.prompt:hover{background:#23274b}
+.prompt.cheeky{cursor:pointer}
+.prompt .pe{display:none;flex:none;width:28px}
+.askw .prompt .pe svg{display:block;width:100%;height:20px;color:var(--ink)}
+.prompt.cheeky>svg{display:none}.prompt.cheeky .pe{display:block;animation:pepop 380ms var(--bounce) backwards}
+@keyframes pepop{from{opacity:0;transform:scale(.4)}}
+.prompt .pt{flex:1}
+.prompt .pgo{flex:none;display:none;align-items:center;gap:8px;height:48px;margin-right:-14px;padding:0 16px 0 20px;border-radius:999px;background:var(--red);color:var(--n950);font-size:17px;line-height:22px;letter-spacing:-.2px}
+.prompt .pgo b{font-weight:700}
+.askw .prompt .pgo svg{width:20px;height:20px}
+.prompt.said .pgo{display:flex;animation:pepop 420ms var(--bounce) backwards}
+.rm .prompt .pe,.rm .prompt .pgo{animation:none}
+@container pg (max-width:1000px){.askw .ask-t .prompt{display:flex;align-self:stretch;min-height:60px;padding:0 20px 0 16px;border-radius:22px;font-size:18px;line-height:24px}
+  .askw .ask-t{justify-self:stretch;max-width:none}.prompt .pgo{height:44px;margin-right:-12px}}
+@container pg (max-width:1000px){.prompt .pgo{width:44px;padding:0;justify-content:center}.prompt .pgo b{display:none}}
+@container pg (max-width:700px){.askw .ask-t .prompt{font-size:16.5px;padding-right:18px;gap:11px;letter-spacing:-.1px}
+  .prompt .pe{width:24px}.prompt .pgo{margin-right:-10px}}
+@container pg (max-width:350px){.askw .ask-t .prompt{font-size:15px}.prompt.cheeky .pe{display:none}.nav a{padding:0 13px}.nav a svg{display:none}}
+/* For creators: a question it can answer */
+.crq-s{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-self:stretch;min-height:132px}
+.crq .crq-s .h3{margin-top:14px;max-width:100%;overflow-wrap:anywhere}
+.crq-a{width:40px;height:40px;margin-top:14px;border-radius:28%;object-fit:cover}
+.crq .crq-s .crq-a+.h3{margin-top:12px}
+.crq-s.pop{animation:crin 320ms var(--glide)}.crq-s.pop .crq-a{animation:pepop 460ms var(--bounce) backwards}
+.rm .crq-s,.rm .crq-s .crq-a{animation:none!important}
+@keyframes crin{from{opacity:0;transform:translateY(6px)}}
+.crq-f{display:flex;align-self:stretch;gap:10px;margin-top:22px}
+.crq-f label{flex:1;min-width:0;display:flex;align-items:center;gap:2px;height:56px;padding:0 18px;border-radius:16px;background:var(--n800);cursor:text}
+.crq-f label:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.crq-f i{font-style:normal;font-size:18px;color:var(--mut)}
+.crq-f input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:18px;line-height:24px}
+.crq-f input::placeholder{color:var(--fnt);opacity:1}
+.rc .crq .crq-f .light{margin:0;padding:0 24px;height:56px;flex:none;white-space:nowrap;background:var(--ink);border:0;font-family:inherit;font-weight:700;cursor:pointer}
+.rc .crq-f input:focus,.rc .crq-f input:focus-visible{outline:0;box-shadow:none}
+.rc .crq .crq-f [hidden]{display:none}
+.js .crq-no{display:none}.rc:not(.js) .crq-f{display:none}
+@container pg (max-width:420px){.crq-f{gap:8px}.crq-f label{padding:0 14px}.rc .crq .crq-f .light{padding:0 18px}}
+.crq-f input{text-overflow:ellipsis}
+/* beside the Q&A on a tablet the card is too narrow for a handle and a button on one line: the button goes under */
+.crq{container:crq/inline-size}
+@container crq (max-width:250px){.crq-s{min-height:164px}.crq-f{flex-direction:column}.crq-f label{flex:none;width:100%}.rc .crq .crq-f .light{width:100%}}
+.rc .nav a:focus-visible{border-radius:999px}
 
 /* ---------- document pages: Terms, Privacy, Guidelines, Help (the app's legal reader, at reading width) ---------- */
 .hd-sp{flex:1}

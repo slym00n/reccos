@@ -402,9 +402,9 @@ def ask_block():
     return ('<section class="w askw" id="ask"><div class="ask">'
             '<div class="ask-t rv"><h2 class="h2">Just ask.</h2>'
             '<p class="lede">Type it like you’d text a\u00a0friend.</p>'
-            '<div class="prompt">%s<span>%s</span></div>'
+            '<a class="prompt" href="%s" aria-label="Ask reccos, in the app">%s<span class="pe" aria-hidden="true">%s</span><span class="pt" aria-hidden="true">%s</span><span class="pgo" aria-hidden="true"><b>Get the app</b>%s</span></a><span class="vh" role="status"></span>'
             '</div>'
-            '%s</div></section>') % (B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), q, B.phone(screen, label=(
+            '%s</div></section>') % (B.JOIN, B.ASKI % ('#C4C6E3', '#C4C6E3', '#C4C6E3'), B.mk('rx-fine-s'), q, B.ARROW.replace('#ECEBFF', 'currentColor'), B.phone(screen, label=(
         'reccos answering “%s”: %s is the one, with %s too, each with a foodie’s video; then the places on a map, '
         'and a follow-up on what to order.') % (a['query'], P['v']['name'], ' and '.join(r['v']['name'] for r in rail[1:3]))))
 
@@ -637,9 +637,14 @@ def stack_screens():
     else:
         gap = 9.6 - lo
         LOCALS = '<div class="lloc">Locals %s · %s</div>' % (B.f1(lo), 'You’re in step with the locals.' if abs(gap) < 0.3 else 'You’re keener than the locals.' if gap > 0 else 'You’re tougher than the locals.')
+    # Under the buttons, the foodies' videos from there, as the app's place page has them; plain bars where there are none.
+    went = [(h, B.D['video'].get('%s:%s' % (B.D['creators'][h]['id'], 35))) for h, _ in B.live.been(B.D, 35)]
+    went = [(h, v) for h, v in went if v][:4]
+    reel = ('<div class="pgv">%s</div>' % ''.join('<span><img src="%s" alt="" loading="lazy" decoding="async"><b>@%s</b></span>' % (img(B.live.still(v)), E(h)) for h, v in went)
+            if len(went) > 1 else '<div class="pgl"><i></i><i></i><i></i></div>')
     page = ('<div class="pgb"><div class="pgph"><img src="%s" alt=""></div><div class="pgt">%s<span><b>Tori no Keiji</b><i>Ramen · CBD · %s</i></span></div>'
             '<div class="pgbtn"><span class="wy">%sKeen?</span><span class="r">Been? Give it a recco</span></div>'
-            '<div class="pgl"><i></i><i></i><i></i></div></div>') % (tori, B.mk('lm-restaurants', '', 'color:var(--herb)'), B.price(1), B.mk('lm-want', '', 'color:#ECEBFF'))
+            '%s</div>') % (tori, B.mk('lm-restaurants', '', 'color:var(--herb)'), B.price(1), B.mk('lm-want', '', 'color:#ECEBFF'), reel)
     card = ('<div class="pc"><span class="mw">%s</span><span class="tx"><b>Tori no Keiji</b><i>CBD · %s</i></span>@CHIP@<span class="cx">%s</span></div>') % (
         B.mk('lm-restaurants', '', 'color:var(--herb)'), B.price(1), B.CLOSE)
     hearts = ''.join('<i style="--dx:%dpx;--dy:%dpx;--rt:%ddeg">%s</i>' % (round(math.cos(math.radians(a)) * d), round(math.sin(math.radians(a)) * d), r, B.mk('rx-loved'))

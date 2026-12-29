@@ -206,16 +206,20 @@ FAQ = [
     ('Is reccos free?', 'Yes. reccos is free to download and free to use.'),
     ('Is it only Melbourne?', 'For now, yes. reccos is starting with Melbourne and the people who review its food.'),
     ('Is there an Android app?', 'Not yet. reccos is iPhone only for now.'),
-    ('How do scores work?', 'You say how it was, and a few quick head\u2011to\u2011heads place it on your list. That gives it a score out of 10. We don’t score food creators’ reviews.'),
-    ('I make food videos. How do I claim my\u00a0page?', 'Email <a href="mailto:hi@getreccos.com">hi@getreccos.com</a> and, if your page is ready, we’ll send you a private link to claim it. We never post for you.'),
 ]
 
 def header():
     return ('<header class="hd"><div class="w">'
             '<a class="brand" href="#top" aria-label="reccos, back to the top">%s</a>'
-            '<nav class="nav" aria-label="On this page"><a href="#ask">Ask</a><a href="#discover">Discover reccos</a><a href="#mine">My reccos</a><span class="nav-sep" aria-hidden="true"></span><a href="#creators">For creators</a><a href="#faq">Q&amp;A</a></nav>'
+            '<nav class="nav" aria-label="For creators"><a href="#creators" data-creators>%sMake food TikToks?</a></nav>'
             '<a class="gta" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
-            '</div></header>') % (wm(label='reccos'), JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
+            '</div></header>') % (wm(label='reccos'), mk('lm-verified'), JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
+
+# The highlighter from the invite page (site/join/index.html, SWIPE and PASS): one thick swipe behind the word with rough
+# ends, and a second, lighter pass over it. Fainter here, since the word on it is red too (Simon, 29 Dec).
+SWIPE = ('<svg class="sw" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+         '<path class="s1" d="M4 7.6 C24 6.8 48 5.2 70 3.9 C80 3.3 89 2.8 97 2.4 L100 5.4 L97.4 8.6 L99.6 12.4 C88 13.2 74 14.2 60 15.1 C40 16.5 22 17.7 2 18.6 L0 15.2 L2.6 11.8 L0.8 9.4 Z"/>'
+         '<path class="s2" d="M8 12.6 C34 11.4 64 9.4 95 7.8 L95.8 10.4 C64 12.2 34 14.4 8.6 15.6 Z"/></svg>')
 
 def crew_label():
     hs = ['@' + c[0] for c in CREW]
@@ -243,7 +247,7 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1" aria-label="Stop scrolling for somewhere to eat.">Stop scrolling for somewhere <span class="rw" data-words="near you.|open late.|cheap.|new.">to eat.</span></h1>'
-            '<p class="lede">reccos puts Melbourne’s TikTok food reviews <span class="hl hl-s">in\u00a0one\u00a0place</span>.</p>'
+            '<p class="lede">reccos puts Melbourne’s TikTok food reviews <span class="hl inked">in\u00a0one\u00a0place' + SWIPE + '</span>.</p>'
             '<div class="get" id="get">'
             # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
             # badge can't be used before reccos is on the App Store), with one honest line on how it installs today.
@@ -284,11 +288,10 @@ def discover():
                   '<div class="cc-in"><div class="cc-h"><img src="%s" alt=""><div class="t"><div class="hn">@%s %s</div><div class="fl">%d places · %s on TikTok</div></div>%s</div>'
                   '<div class="cc-p" aria-hidden="true">%s</div></div></a>') % (h, ACC[a], i, tilt, h, n, fl, e(', '.join(p for p, _ in new)), avatar(h), h, VER(h), n, fl, CHEV, pics)
     return ('<section class="act w" id="discover">'
-            '<div class="ahead rv"><div class="lock" role="img" aria-label="discover reccos"><span class="lw" aria-hidden="true">discover</span><wbr>%s</div>'
-            '<h2 class="h2">Follow the foodies you trust.</h2>'
+            '<div class="ahead rv"><h2 class="h2">Follow the foodies you trust.</h2>'
             '</div>'
             '<div class="cards" data-io>%s</div>'
-            '%s%s</section>') % (wm(label=''), cards, V2.guides_block(), just_opened())
+            '</section>') % cards
 
 # Just opened's mark (the app's DoorSign, 28 Dec): the sign on a shop's door. It turns from shut to open as the heading
 # comes into view (site.css), and simply hangs open with Reduce Motion or no script.
@@ -332,18 +335,21 @@ def mine():
             '<h2 class="h2">Your places, in your order.</h2>'
             '</div>'
             '<div class="pin"><div class="bars" role="group" aria-label="Steps">%s</div><div class="chs">%s</div>'
-            '<div class="pinside" data-loop>%s</div></div>%s%s</section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3), label='The recco stack over Tori no Keiji’s page: How was it? Loved it. A quick head-to-head with Ikkoryu Fukuoka Ramen. Then Tori no Keiji lands at number 1 of Simon’s 6 restaurants, at 9.6.'), payoff(), V2.whereto_block())
+            '<div class="pinside" data-loop>%s</div></div></section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3), label='The recco stack over Tori no Keiji’s page: How was it? Loved it. A quick head-to-head with Ikkoryu Fukuoka Ramen. Then Tori no Keiji lands at number 1 of Simon’s 6 restaurants, at 9.6.'))
 
-def payoff():
+def closing():
+    """The end: the hero's unanswered group chat, answered, and the one thing to do about it."""
     av = lambda c, t: '<span class="av" style="background:%s;color:%s">%s</span>' % (TINT[c], ACC[c], t)
     share = ''.join('<li><span class="r">%d</span><span class="n">%s</span><span class="s">%s</span></li>' % (i + 1, e(n), f1(s)) for i, (n, _, _, s, _) in enumerate(SAM[:5]))
     # The thread plays as a text thread does, the same beats as the hero's chat (anyone? 600ms after the question):
     # Simon types and sends his link, someone hearts it while the eye is still on it, then Julie and Shayla type and
     # answer, one at a time, so nothing lands in two places at once (site.js thread()).
-    return ('<div class="pay" data-io>'
+    return ('<section class="finale w" data-io><div class="pay">'
             '<div class="pay-t"><span class="pay-k">So next time the group chat asks,</span>'
-            '<span class="pay-h">check my <span class="hl">reccos</span>.</span>'
-            '<p class="lede">One link. No app needed to\u00a0look.</p></div>'
+            '<span class="pay-h">check my <span class="hl inked">reccos' + SWIPE + '</span>.</span>'
+            '<p class="lede">Make your own list, then share one\u00a0link.</p>'
+            '<div class="end end-go"><a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
+            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos on\u00a0your\u00a0iPhone</b></div></div></div></div>'
             '<div class="thread" role="img" aria-label="The group chat again. Simon sends a link to simon’s reccos and says check my reccos. Julie: ok Tori no Keiji it is. Shayla: booked for 7:30.">'
             '<div class="msg q on" data-t="0"><span class="av ghost"></span><div class="mcol"><span class="who"><b>Julie</b> · 6:42 pm</span><span class="bub t1">where should we eat tonight?</span></div></div>'
             '<div class="msg q on" data-t="600">%s<span class="bub t2">anyone?</span></div>'
@@ -355,42 +361,23 @@ def payoff():
             '<div class="msg q" data-t="3800">%s<div class="mcol"><span class="who"><b>Julie</b></span><span class="bub t1">ok Tori no Keiji it is</span></div></div>'
             '<div class="typing" data-t="4300" data-u="5000"><span class="dots"><i></i><i></i><i></i></span></div>'
             '<div class="msg q" data-t="5000">%s<div class="mcol"><span class="who"><b>Shayla</b></span><span class="bub t1">booked for 7:30</span></div></div>'
-            '</div></div>') % (av(0, 'J'), share, mk('lm-restaurants', 'wm2'), mk('rx-loved'), av(0, 'J'), av(1, 'S'))
+            '</div></div></section>'
+            '<footer class="ft"><div class="w"><span class="ft-l"><a href="support/">Help</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (
+                JOIN, ARROW, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), av(0, 'J'), share, mk('lm-restaurants', 'wm2'), mk('rx-loved'), av(0, 'J'), av(1, 'S'))
 
-def creators():
-    sts = ''
-    n = len(STRIP)
-    for rep in range(2):
-        for k, (h, still, place) in enumerate(STRIP):
-            sts += ('<div class="st" style="--bd:-%.1fs"%s><div class="st-f"><img src="%s" alt=""><span class="stc"><img src="%s" alt="">@%s</span></div><span class="stk">%s</span></div>') % (
-                (k + rep * n) * 0.96, ' aria-hidden="true"' if rep else '', blob(still), avatar(h), h, e(place))
-    who = []
-    for h, _, _ in STRIP:
-        if h not in who: who.append(h)
-    label = 'Videos from %s and @%s, each with the place it’s of' % (', '.join('@' + h for h in who[:-1]), who[-1])
-    return ('<section class="w" id="creators"><div class="crt rv">'
-            '<div class="crt-t"><span class="eyebrow">%sFor creators</span>'
-            '<h2 class="h2">Review Melbourne’s food? Your reccos might be ready.</h2>'
-            '<p>Every place you’ve filmed, on one page to share with your\u00a0followers.</p>'
-            '<div class="cta2"><a class="light" href="mailto:hi@getreccos.com">Get in touch</a></div></div>'
-            '<div class="strip" data-loop role="img" aria-label="%s"><div class="strip-in" style="--md:%ds">%s</div></div>'
-            '</div></section>') % (mk('lm-verified'), label, round(n * 2), sts)
-
-def faq():
-    cols = ['', '']
-    half = (len(FAQ) + 1) // 2
-    for i, (q, a) in enumerate(FAQ):
-        cols[0 if i < half else 1] += ('<div class="qa"><button type="button" aria-expanded="false"><span>%s</span><span class="x" aria-hidden="true"></span></button>'
-                        '<div class="ans"><div><p>%s</p></div></div></div>') % (e(q), a)
-    return ('<section class="faq w" id="faq"><h2 class="h2 rv">Q&amp;A</h2><div class="faq-g"><div class="faq-c">%s</div><div class="faq-c">%s</div></div><a class="faq-m" href="support/#how">More in Help%s</a></section>') % (*cols, V2.ONWARD)
-
-def closing():
-    return ('<section class="end w rv"><div><div class="lock" role="img" aria-label="make your own reccos"><span class="lw" aria-hidden="true">make your own</span><wbr>%s</div>'
-            '<p>Recco where you eat and drink, then share one link.</p></div>'
-            '<div class="end-go"><a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
-            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos on\u00a0your\u00a0iPhone</b></div></div></div>'
-            '</section>'
-            '<footer class="ft"><div class="w"><span class="ft-l"><a href="support/">Help</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), JOIN, ARROW, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
+def questions():
+    """The two asides, side by side: what people ask before they get an app, and a door for the people whose reviews these are."""
+    qs = ''.join('<div class="qa"><button type="button" aria-expanded="false"><span>%s</span><span class="x" aria-hidden="true"></span></button>'
+                 '<div class="ans"><div><p>%s</p></div></div></div>' % (e(q), a) for q, a in FAQ)
+    # The creators' card answers its own question: every foodie's page is public already, so the list rides along and the
+    # check happens on the page (nothing typed is sent anywhere). Theirs opens at /handle, which has its own "Is this you?".
+    who = {h: [c['reviews'], avatar(h)] for h, c in D['creators'].items() if c['reviews']}
+    return ('<section class="faq w" id="faq"><div class="faq-g"><div class="faq-c"><h2 class="h3">Q&amp;A</h2>%s<a class="faq-m" href="support/#how">More in Help%s</a></div>'
+            '<div class="crq" id="creators"><span class="eyebrow">%sFor creators</span><div class="crq-s" aria-live="polite"><h2 class="h3">You might already be on\u00a0reccos.</h2><p>Pop your TikTok handle in and\u00a0see.</p></div>'
+            '<form class="crq-f" novalidate><label><i aria-hidden="true">@</i><input type="text" name="handle" placeholder="yourhandle" aria-label="Your TikTok handle" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="80"></label>'
+            '<button class="light" type="submit">Check</button><a class="light" hidden href="mailto:hi@getreccos.com">Say hi</a></form>'
+            '<a class="light crq-no" href="mailto:hi@getreccos.com">Get in touch</a>'
+            '<script type="application/json" class="crq-d">%s</script></div></div></section>') % (qs, V2.ONWARD, mk('lm-verified'), json.dumps(who, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c'))
 
 def overlays():
     eyes = ''
@@ -415,8 +402,8 @@ def body(site=False):
     # back out. Without JavaScript the page simply shows everything at rest.
     start = '<div class="rc"><script>document.currentScript.parentNode.classList.add("js")</script>' if site else '<div class="rc" ref="{{ rootRef }}">'
     return ('%s<div class="defs" aria-hidden="true"><svg width="0" height="0">%s</svg></div>'
-            '<div class="pg">%s<main>%s%s%s%s%s%s</main></div>%s</div>') % (
-        start, DEFS, header(), hero() + V2.ask_block(), discover(), mine(), creators(), faq(), closing(), overlays())
+            '<div class="pg">%s<main>%s%s%s%s%s</main></div>%s</div>') % (
+        start, DEFS, header(), hero() + V2.ask_block(), discover(), mine(), questions(), closing(), overlays())
 
 def canvas_page(w, h, title):
     """A board for the design canvas (its runtime runs the Component)."""
