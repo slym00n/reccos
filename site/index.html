@@ -2391,8 +2391,9 @@ Object.assign(Component.prototype, {
       const bridge = (H - 2 * NOTCH - HOLES * HOLE) / (HOLES + 1), r = SLIT, n = 'A' + NOTCH + ',' + NOTCH + ' 0 0 0 ', q = 'A' + r + ',' + r + ' 0 0 0 ';
       br = [];
       for (let i = 0; i <= HOLES; i++) { const y = NOTCH + i * (bridge + HOLE); br.push({ y0: y, y1: y + bridge, y: y + bridge / 2 }); }
+      // The body's bridges run a hair under the stub, or the page shows through where the two edges meet.
       let b = 'M' + R + ',0L' + (X - NOTCH) + ',0' + n + X + ',' + NOTCH, s = '';
-      br.forEach((p, i) => { b += 'L' + X + ',' + f(p.y1); if (i < HOLES) b += q + f(X - r) + ',' + f(p.y1 + r) + 'V' + f(p.y1 + HOLE - r) + q + X + ',' + f(p.y1 + HOLE); });
+      br.forEach((p, i) => { b += 'H' + f(X + 0.7) + 'V' + f(p.y1) + 'H' + X; if (i < HOLES) b += q + f(X - r) + ',' + f(p.y1 + r) + 'V' + f(p.y1 + HOLE - r) + q + X + ',' + f(p.y1 + HOLE); });
       b += n + (X - NOTCH) + ',' + H + 'L' + R + ',' + H + 'A18,18 0 0 1 0,' + (H - R) + 'L0,' + R + 'A18,18 0 0 1 ' + R + ',0Z';
       s = 'M' + (X + NOTCH) + ',0L' + (W - R) + ',0A18,18 0 0 1 ' + W + ',' + R + 'L' + W + ',' + (H - R) + 'A18,18 0 0 1 ' + (W - R) + ',' + H + 'L' + (X + NOTCH) + ',' + H + n + X + ',' + (H - NOTCH);
       for (let i = HOLES; i >= 0; i--) { s += 'L' + X + ',' + f(br[i].y0); if (i > 0) s += q + f(X + r) + ',' + f(br[i].y0 - r) + 'V' + f(br[i].y0 - HOLE + r) + q + X + ',' + f(br[i].y0 - HOLE); }
