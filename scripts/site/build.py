@@ -379,8 +379,8 @@ def faq():
 def closing():
     return ('<section class="end w rv"><div><div class="lock" role="img" aria-label="make your own reccos"><span class="lw" aria-hidden="true">make your own</span><wbr>%s</div>'
             '<p>Recco where you eat and drink, then share one link.</p></div>'
-            '<a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
-            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos on\u00a0your\u00a0iPhone</b></div></div>'
+            '<div class="end-go"><a class="tix" href="%s" data-loop aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go">%s</span></span></span></a>'
+            '<div class="qr end-qr" data-loop><div class="qr-code">%s<span class="qr-mid">%s%s</span></div><div class="qr-t"><b>Scan to get reccos on\u00a0your\u00a0iPhone</b></div></div></div>'
             '</section>'
             '<footer class="ft"><div class="w"><span class="ft-l"><a href="support/">Help</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="guidelines/">Guidelines</a></span></div></footer>') % (wm(label=''), JOIN, ARROW, qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
 
