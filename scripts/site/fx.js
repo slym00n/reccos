@@ -145,8 +145,8 @@ Object.assign(Component.prototype, {
     };
     let open = false;
     // It goes the moment it's off: the stub falls while the next page loads, so the fall never makes anyone wait.
-    const go = () => { if (open) return; open = true; window.location.href = a.href; this.later(() => { open = false; zero(); paint(); a.classList.remove('held'); }, 2600); };
-    const drop = () => { s.ph = 'drop'; s.age = 0; go(); };
+    const go = () => { if (open) return; open = true; window.location.href = a.href; this.later(() => { open = false; zero(); paint(); a.classList.remove('held', 'torn'); }, 2600); };
+    const drop = () => { s.ph = 'drop'; s.age = 0; a.classList.add('torn'); go(); };
     let last = 0;
     const tick = (now) => {
       if (!this._el) return;
@@ -189,12 +189,14 @@ Object.assign(Component.prototype, {
     const hold = () => { a.classList.add('held'); if (mouse) a.classList.add('flat'); };
     const busy = () => ['held', 'free', 'auto', 'drop', 'gone'].includes(s.ph);
 
-    // It shows it tears: the stub lifts under a mouse, and once each time the ticket hops.
+    // It shows it tears: the stub lifts under a mouse, and once each time the ticket hops. Not on a phone, where two moves
+    // at once looked jerky: there the ticket hops whole.
     const peek = () => { if (!busy()) { s.ph = 'peek'; run(); } };
     const rest = () => { if (s.ph === 'peek') { s.ph = 'back'; run(); } };
     this.on(a, 'pointerenter', (e) => { if (e.pointerType === 'mouse') peek(); });
     this.on(a, 'pointerleave', () => { a.classList.remove('flat'); rest(); });
-    const hop = () => this.later(() => { peek(); this.later(() => { if (!a.matches(':hover')) rest(); }, 420); }, 3000);
+    const touch = window.matchMedia('(hover: none)').matches;
+    const hop = () => touch || this.later(() => { peek(); this.later(() => { if (!a.matches(':hover')) rest(); }, 420); }, 3000);
     this.on(a, 'animationstart', (e) => { if (e.target === a && /^tixBounce/.test(e.animationName)) this.later(hop, 1); });
     this.on(a, 'animationiteration', (e) => { if (e.target === a && /^tixBounce/.test(e.animationName)) hop(); });
 
@@ -242,6 +244,6 @@ Object.assign(Component.prototype, {
       s.ph = 'auto'; run();
     });
     // Back from the invite page: a whole ticket again.
-    this.on(window, 'pageshow', (e) => { if (e.persisted) { cancelAnimationFrame(s.raf); open = false; zero(); a.classList.remove('held'); paint(); } });
+    this.on(window, 'pageshow', (e) => { if (e.persisted) { cancelAnimationFrame(s.raf); open = false; zero(); a.classList.remove('held', 'torn'); paint(); } });
   },
 });
