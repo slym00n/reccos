@@ -226,6 +226,7 @@ class Component extends DCLogic {
           e.tx = dx / d * k * 26; e.ty = dy / d * k * 40;
         });
         wake();
+        clearTimeout(back); back = setTimeout(rest, 1400);  // the mouse stops: back to the logo as drawn
       }, { passive: true });
       this.on(document.documentElement, 'pointerleave', rest);
     } else {

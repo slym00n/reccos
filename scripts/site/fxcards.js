@@ -14,9 +14,9 @@ Object.assign(Component.prototype, {
   // TiltedCard, for the phones: on a wide window each one turns a little to face the mouse while its section is under it, and
   // springs back when the mouse leaves. It reads as a thing on the page, not a picture.
   turn() {
-    let fine = false;
-    try { fine = window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:1001px)').matches; } catch (e) {}
-    if (!fine) return;
+    let mq = null;
+    try { mq = window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:1001px)'); } catch (e) {}
+    if (!mq) return;
     this.$$('.hero, .askw, .mine').forEach((sec) => {
       const p = sec.querySelector('.sort > .phone, .ask > .phone, .pinside .phone');
       if (!p) return;
@@ -28,12 +28,13 @@ Object.assign(Component.prototype, {
         s.vy += ((s.ty - s.y) * k - s.vy * d) * dt; s.y += s.vy * dt;
         const still = Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) + Math.abs(s.vx) + Math.abs(s.vy) < 0.004;
         if (still && !s.tx && !s.ty) { s.raf = 0; p.style.transform = ''; return; }
-        p.style.transform = 'perspective(1300px) rotateX(' + (-s.y * 5).toFixed(2) + 'deg) rotateY(' + (s.x * 8).toFixed(2) + 'deg)';
+        p.style.transform = 'perspective(1300px) rotateX(' + (-s.y * 3).toFixed(2) + 'deg) rotateY(' + (s.x * 5).toFixed(2) + 'deg)';
         s.raf = still ? 0 : requestAnimationFrame(tick);
       };
       const wake = () => { if (!s.raf) { s.t = performance.now(); s.raf = requestAnimationFrame(tick); } };
       this._offs.push(() => cancelAnimationFrame(s.raf));
       this.on(sec, 'pointermove', (e) => {
+        if (!mq.matches) { if (s.tx || s.ty) { s.tx = 0; s.ty = 0; wake(); } return; }  // made narrow: the layout places the phone
         const b = p.parentElement.getBoundingClientRect(), w = p.offsetWidth;
         const cx = b.left + p.offsetLeft - (p.offsetParent === p.parentElement ? 0 : p.parentElement.offsetLeft) + w / 2, cy = b.top + b.height / 2;
         s.tx = Math.max(-1, Math.min(1, (e.clientX - cx) / 620)); s.ty = Math.max(-1, Math.min(1, (e.clientY - cy) / 420));
