@@ -223,7 +223,7 @@
   @media (prefers-reduced-motion: reduce) { #place .wkw, #place .wkw.open, #place .fact .chev, #place .lk, #place .cx { transition: none; } #place .lk:active, #place .cx:active { transform: none; } }
   /* The shared place link (8 Dec): the card is the page, on navy-900, with who's reccoed it and the two ways in. */
   header.ph { max-width: 440px; margin: 0 auto; flex-wrap: nowrap; justify-content: flex-start; gap: 14px; }
-  header.ph .lockup { font-size: 30px; } a.lockup { padding: 7px 0; margin: -7px 0; }  /* a 44px tap */
+  header.ph .lockup { font-size: 30px; } a.lockup { padding: 7px 0; margin: -7px 0; color: inherit; text-decoration: none; }  /* a 44px tap */
   .sent { margin: 0; padding-top: 4px; }
   #place.page .pp { height: 180px; }
   #place.page .ctas { display: flex; gap: 10px; margin-top: 16px; }
@@ -1211,7 +1211,7 @@ async function main() {
   const ones = p.is_creator ? [] : CATS.map(([k]) => by[k][0]).filter(Boolean);
   let cat = (CATS.find(([k]) => (reccos.length ? by[k].length : wants.some((w) => w.venue.category === k))) || CATS[0])[0];
   const their = p.is_creator ? [] : stampsOf(reccos, weeks), had3 = their.length, some3 = `${had3} ${had3 === 1 ? 'stamp' : 'stamps'}`, top3 = their.slice(0, 4).map(stampSpot).join('');
-  const head = `<header><div class="lockup" style="font-size:${lockSize}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</div>
+  const head = `<header><a class="lockup" href="/" aria-label="${esc(first.toLowerCase())}’s reccos. Go to the reccos home page" style="font-size:${lockSize}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</a>
     <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></header>
     <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}</div>
     <div><div class="handle">@${esc(p.username)} ${p.claimed_at ? mark('verified', 'var(--verified)', 15) : ''}</div>
