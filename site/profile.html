@@ -388,10 +388,10 @@
   dialog#place.dock[open] { display: grid; grid-template-columns: 190px minmax(0, 1fr); animation: dockIn .42s var(--glide) both; }
   dialog#place.dock[open] > * { animation: none; } dialog#place.dock.shut { animation: dockOut .22s ease both; }
   @keyframes dockIn { from { opacity: 0; transform: translateY(28px); } } @keyframes dockOut { to { opacity: 0; transform: translateY(20px); } }
-  #place.dock .grab { display: none; } #place.dock .pp { position: static; height: auto; min-height: 188px; margin: 10px 0 10px 10px; border-radius: 14px; display: grid; place-items: center; contain: size; }
+  #place.dock .grab { display: none; } #place.dock .pp { position: static; height: auto; min-height: 188px; margin: 12px 0 12px 12px; border-radius: 14px; display: grid; place-items: center; contain: size; }
   #place.dock .pp img { min-height: 0; } #place.dock .pp .big { position: static; width: 56%; } #place.dock .pp .big svg { width: 100%; height: auto; }
-  #place.dock .sc { top: 18px; left: 18px; max-width: 174px; } #place.dock .cr { left: 18px; right: auto; top: auto; bottom: 18px; height: 20px; max-width: 174px; align-self: end; } #place.dock .cx { top: 12px; right: 12px; box-shadow: none; background: rgba(236,235,255,.1); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  #place.dock .bd { padding: 16px 18px 16px; min-width: 0; } #place.dock .nm { padding-right: 44px; } #place.dock .nm h3 { font-size: 20px; line-height: 25px; }
+  #place.dock .sc { top: 20px; left: 20px; max-width: 162px; } #place.dock .cr { left: 20px; right: auto; top: auto; bottom: 20px; height: 20px; max-width: 162px; align-self: end; } #place.dock .cx { top: 12px; right: 12px; box-shadow: none; background: rgba(236,235,255,.1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #place.dock .bd { padding: 16px 12px 12px 18px; min-width: 0; } #place.dock .nm { padding-right: 44px; } #place.dock .nm h3 { font-size: 20px; line-height: 25px; }
   #place.dock .links { margin-top: 10px; } #place.dock .act { margin-top: 14px; height: 44px; }
   .ds { display: none; }
   @container (max-width: 439px) {
@@ -589,8 +589,12 @@
   /* On the map there's more width than height: the mark sits by the name, and the ways on stay beside the video. */
   dialog#place.vid.dock[open] { padding: 12px; gap: 0 18px; } #place.vid.dock .pp { grid-row: 1 / span 6; border-radius: 14px; } #place.vid.dock .nm { display: flex; padding: 6px 48px 0 0; } #place.vid.dock .bd > .links, #place.vid.dock .bd > .act { grid-column: 2; } #place.vid.dock .links { margin: 10px 0 0; align-self: end; } #place.vid.dock .act { margin: 14px 0 0; }
   #place.vid.dock > .cx { top: 12px; right: 12px; }
-  @container (max-width: 439px) { dialog#place.vid.dock[open] { grid-template-columns: 104px minmax(0, 1fr); gap: 0 14px; } #place.vid.dock .pp { grid-row: 1 / span 4; width: 100%; height: auto; } #place.vid.dock .nm { align-self: start; padding-top: 0; min-height: 40px; } #place.vid.dock .bd > .links, #place.vid.dock .bd > .act { grid-column: 1 / -1; } #place.vid.dock .links { margin: 8px -12px -4px; padding: 4px 12px; } #place.vid.dock .act { margin-top: 12px; } }
+  @container (max-width: 439px) { dialog#place.vid.dock[open] { grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: repeat(3, max-content) 1fr repeat(2, max-content); gap: 0 14px; } #place.vid.dock .pp { grid-row: 1 / span 4; width: 100%; height: auto; } #place.vid.dock .nm { align-self: start; padding-top: 0; min-height: 40px; } #place.vid.dock .bd > .links, #place.vid.dock .bd > .act { grid-column: 1 / -1; } #place.vid.dock .links { margin: 8px -12px -4px; padding: 4px 12px; } #place.vid.dock .act { margin-top: 12px; } }
   @container (min-width: 440px) and (max-height: 460px) { dialog#place.vid.dock[open] { grid-template-columns: 118px minmax(0, 1fr); } }
+  /* A short map: a smaller clip, so the words have the width; on the shortest, the dish is left to its row in the list. */
+  @container (max-width: 439px) and (max-height: 460px) { dialog#place.vid.dock[open] { grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; } } @container (max-width: 439px) and (max-height: 380px) { #place.vid.dock .order { display: none; } }
+  /* The week beside a video starts at the column's edge, so a day's two sittings take a line each. */
+  #place.vid:not(.dock) .wk { padding-left: 0; grid-template-columns: 40px 1fr; } @container (max-width: 439px) { #place.vid.dock .wk { padding-left: 0; grid-template-columns: 40px 1fr; } }
   #place.vid > .cx { top: 20px; right: 20px; box-shadow: none; background: rgba(236,235,255,.1); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,12,30,.7) 0, rgba(11,12,30,.66) max(56%, 700px), rgba(11,12,30,.22) 100%); } .bg ~ .top :is(.lede, .made) { color: rgba(236,235,255,.84); }
   @media (max-width: 999px) { .bg::after { background: linear-gradient(90deg, rgba(11,12,30,.74) 0, rgba(11,12,30,.7) 74%, rgba(11,12,30,.4) 100%); } }
@@ -634,7 +638,7 @@
     .top .av { width: 52px; height: 52px; border-radius: 15px; font-size: 24px; } .top .lockup { font-size: min(54px, calc(100cqi / var(--em))); } .top .lede { margin-top: 8px; font-size: 16px; line-height: 22px; } .top .made { margin-top: 4px; }
     .guides { margin-top: 24px; } .gu-h { min-height: 0; } .gu-n { display: none; } .guides .gu-r.gu-r { -webkit-mask: none; mask: none; } .gu-h h2, .side-h { font-size: 24px; } .gu-r { gap: 10px; margin: 0 -20px; padding: 14px 20px; scroll-padding: 0 20px; } .gc { width: 226px; gap: 12px; padding: 8px; border-radius: 20px; } .gc-p { width: 62px; height: 62px; border-radius: 12px; } .gc-t b { font-size: 17px; }
     .qr.up { display: none; } .yours { justify-items: center; }
-    .side-h { margin: 20px 0 -10px; } .fin-h { font-size: clamp(44px, 14.6vw, 60px); } .fin .end { justify-content: center; margin-top: 36px; } .fin { gap: 56px; } .yc { width: min(100%, 330px); } .yc .hh { font-size: 38px; } .yc li { font-size: 15.5px; } .foot { margin-top: 88px; text-align: center; }
+    .side-h { margin: 20px 0 -10px; } .fin-h { font-size: clamp(44px, 14.6vw, 60px); } .fin .end { justify-content: center; margin-top: 36px; } @media (max-width: 350px) { .side-h { font-size: 23px; letter-spacing: -.03em; } } .fin { gap: 56px; } .yc { width: min(100%, 330px); } .yc .hh { font-size: 38px; } .yc li { font-size: 15.5px; } .foot { margin-top: 88px; text-align: center; }
     .tix { width: 100%; max-width: 320px; rotate: -1.5deg; animation: tixBounceS 4.2s linear 1.2s infinite both; } .tix-go { animation: tixArrowS 4.2s linear 1.2s infinite both; }
   }
   @media (prefers-reduced-motion: no-preference) {
