@@ -224,7 +224,7 @@ def page(B, key, L, depth='../'):
             '<link rel="icon" href="%sfavicon.svg" type="image/svg+xml">\n<link rel="icon" href="%sfavicon-32.png" sizes="32x32" type="image/png">\n'
             '<link rel="apple-touch-icon" href="%sapple-touch-icon.png">\n'
             '<style>\nhtml,body{margin:0;padding:0;background:#0B0C1E}\n%s\n%s\n</style>\n</head>\n<body>\n%s\n<script>\n%s\n</script>\n</body>\n</html>\n'
-            ) % (e(title), e(desc), depth, depth, depth, B.css(), rd('docs.css'), body, rd('docs.js'))
+            ) % (e(title), e(desc), depth, depth, depth, B.css(), rd('docs.css'), body, rd('eyes.js') + '\n' + rd('docs.js'))
 
 
 def build_all(B, root, out=None, get=None):

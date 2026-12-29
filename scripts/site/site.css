@@ -23,7 +23,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 
 /* ---------- header ---------- */
 .hd{position:sticky;top:0;z-index:30;height:72px}
-.hd::before{content:'';position:absolute;inset:0 0 -28px;background:rgba(11,12,30,.82);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:0;transition:opacity 380ms var(--glide)}
+.hd::before{content:'';position:absolute;inset:0 0 -28px;background:rgba(11,12,30,.92);-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:0;transition:opacity 380ms var(--glide)}
 .rc.scrolled .hd::before{opacity:1}
 .hd .w{position:relative;height:100%;display:flex;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;height:44px;flex:none}
@@ -398,7 +398,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 .ss{position:absolute;inset:0}
 .ss .scr{opacity:0;transform:translateY(10px) scale(.985);transition:opacity 140ms linear,transform 380ms var(--glide)}
 .ss .scr.on{opacity:1;transform:none;transition:opacity 340ms var(--glide) 110ms,transform 420ms var(--glide) 110ms}
-.bars{display:none}
 
 /* screen 1: how was it? */
 .hw{padding:0 20px}
@@ -705,14 +704,6 @@ svg.mk{display:block;flex:none;overflow:visible}
   .ch.now{opacity:1;pointer-events:auto}
   .ch .se{display:none}
   .ch .ct{align-items:center;text-align:center;max-width:none}
-  .bars{display:flex;gap:6px;width:100%;max-width:300px}
-  .bars button{position:relative;flex:1;height:24px;display:flex;align-items:center}
-  .bars button::before{content:'';position:absolute;left:0;right:0;top:-10px;bottom:-10px}  /* a 44pt touch on a 24pt row */
-  .bars button i{display:block;width:100%;height:3px;border-radius:2px;background:var(--n700);overflow:hidden}
-  .bars button i::after{content:'';display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
-  .bars button.done i::after{transform:none}
-  .bars button.now i::after{animation:fillbar var(--dur,5200ms) linear both}
-  .rm .bars button.now i::after{transform:none}  /* Reduce Motion: no filling, so the step you're on reads full */
   .pay{grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:32px;padding:44px 40px}
   .pay-h{font-size:clamp(46px,7cqi,64px);white-space:normal}
   .crt{grid-template-columns:minmax(0,1fr);padding:48px 0 40px;gap:36px}
@@ -1475,7 +1466,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 .rc:not(.js) .wt3 .whose .wq{opacity:0}.rc:not(.js) .wt3 .whose .wa{opacity:1}
 @container pg (max-width:1000px){
   .rc:not(.js) .ch:last-child{opacity:1}
-  .rc:not(.js) .bars button i::after{transform:none}
 }
 
 
@@ -1567,7 +1557,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 /* site.js steps() lays the row out (.sw) and puts it back for wide windows, where the steps follow the scroll. */
 .pin.sw{display:flex;flex-direction:column;align-items:center;gap:2px}
 .sw .chs{display:none}
-.sw .bars{order:1}.sw .bars button{height:44px}  /* a full tap, the line still thin in its middle */
 .sw .pinside{order:0;align-self:center;width:100cqi;flex:none}  /* centred, so the phones either side peek evenly */
 .srail{position:relative;display:flex;align-items:flex-start;gap:18px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:6px calc(50cqi - var(--pw,283px)/2) 4px}
 .srail::-webkit-scrollbar{display:none}
@@ -1577,7 +1566,6 @@ svg.mk{display:block;flex:none;overflow:visible}
 .srail .ss .scr{opacity:1;transform:none;transition:none}
 /* a step you haven't reached waits at its first frame */
 .scr.wait,.scr.wait *,.scr.wait *::before,.scr.wait *::after{animation-play-state:paused!important}
-.sw.still .bars button.now i::after{animation:none;transform:none}
 @container pg (max-width:350px){.sw .pinside .phone{--z:.6}.srail{gap:14px}}  /* the smallest phones: narrower, or nothing peeks */
 
 /* ---------- one story (29 Dec 2026): the page invites, the app does the rest ---------- */

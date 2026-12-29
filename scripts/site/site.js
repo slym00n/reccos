@@ -202,48 +202,7 @@ class Component extends DCLogic {
     });
   }
 
-  // The wordmark's eyes look, as the app's marks do: towards the mouse, or on a phone the way you're scrolling, then back.
-  glance() {
-    if (this.rm || this.cv) return;
-    const eyes = this.$$('svg.wm.live').map((s) => ({ s, x: 0, y: 0, tx: 0, ty: 0, cuts: Array.from(s.querySelectorAll('.open')).map((r) => ({ r, at: r.getAttribute('transform') })) }));
-    let raf = 0, back = 0, lastY = window.scrollY;
-    const tick = () => {
-      raf = 0;
-      let on = false;
-      eyes.forEach((e) => {
-        e.x += (e.tx - e.x) * 0.16; e.y += (e.ty - e.y) * 0.16;
-        if (Math.abs(e.tx - e.x) + Math.abs(e.ty - e.y) > 0.4) on = true; else { e.x = e.tx; e.y = e.ty; }
-        e.cuts.forEach((c) => c.r.setAttribute('transform', 'translate(' + e.x.toFixed(1) + ' ' + e.y.toFixed(1) + ') ' + c.at));
-      });
-      if (on) raf = requestAnimationFrame(tick);
-    };
-    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    const rest = () => { eyes.forEach((e) => { e.tx = 0; e.ty = 0; }); wake(); };
-    let fine = false;
-    try { fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) {}
-    if (fine) {
-      this.on(window, 'pointermove', (p) => {
-        eyes.forEach((e) => {
-          const b = e.s.getBoundingClientRect();
-          if (b.bottom < 0 || b.top > window.innerHeight) return;
-          const dx = p.clientX - (b.left + b.width * 0.48), dy = p.clientY - (b.top + b.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
-          e.tx = dx / d * k * 26; e.ty = dy / d * k * 40;
-        });
-        wake();
-        clearTimeout(back); back = setTimeout(rest, 1400);  // the mouse stops: back to the logo as drawn
-      }, { passive: true });
-      this.on(document.documentElement, 'pointerleave', rest);
-    } else {
-      this.on(window, 'scroll', () => {
-        const y = window.scrollY, go = y - lastY;
-        lastY = y;
-        if (Math.abs(go) < 2) return;
-        eyes.forEach((e) => { e.ty = go > 0 ? 40 : -40; });
-        wake();
-        clearTimeout(back); back = setTimeout(rest, 260);
-      }, { passive: true });
-    }
-  }
+  glance() { if (!this.rm && !this.cv) lookAround(() => this.$$('svg.wm.live'), '.open'); }
 
   // First visit only: the app's launch (eyes, then the letters slide out from behind them).
   launch() {
@@ -714,7 +673,7 @@ class Component extends DCLogic {
   steps() {
     const sec = this.$('.mine');
     if (!sec) return;
-    const chs = this.$$('.ch', sec), scrs = this.$$('.ss .scr', sec), bars = this.$$('.bars button', sec);
+    const chs = this.$$('.ch', sec), scrs = this.$$('.ss .scr', sec);
     const pin = sec.querySelector('.pin'), side = sec.querySelector('.pinside'), list = sec.querySelector('.chs');
     const DUR = 5600;
     sec.style.setProperty('--dur', DUR + 'ms');
@@ -724,9 +683,6 @@ class Component extends DCLogic {
       if (k === cur) return;
       cur = k;
       chs.forEach((c, i) => { c.classList.toggle('now', i === k); c.classList.toggle('done', i < k); c.setAttribute('aria-current', i === k ? 'step' : 'false'); });
-      bars.forEach((b) => b.classList.remove('now'));
-      void sec.offsetWidth;
-      bars.forEach((b, i) => { b.classList.toggle('now', i === k); b.classList.toggle('done', i < k); });
       if (row) { if (vis) play(scrs[k]); return; }
       scrs.forEach((s, i) => { s.classList.toggle('on', i === k); s.classList.remove('play'); });
       const s = scrs[k];
@@ -800,7 +756,6 @@ class Component extends DCLogic {
     fit();
     const jump = (i) => { if (!row) { still(); cur = -1; go(i); } };  // the row takes its own taps
     chs.forEach((c, i) => this.on(c, 'click', () => jump(i)));
-    bars.forEach((b, i) => this.on(b, 'click', () => { if (row) { still(); slide(i); } else { go(i); tick(); } }));
     // People tap phones: this one goes on to the next step (the steps beside it are the buttons).
     this.on(side, 'click', () => jump((cur + 1) % chs.length));
     lay();

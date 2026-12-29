@@ -1,4 +1,4 @@
-// Document pages: the header's glass and reading bar, Contents that follows the text, the wordmark's blink.
+// Document pages: the header's glass and reading bar, Contents that follows the text, the wordmark's blink and its look around (eyes.js).
 (function () {
   const root = document.querySelector('.rc');
   if (!root) return;
@@ -58,6 +58,7 @@
     t.classList.remove('jumped'); void t.offsetWidth; t.classList.add('jumped');
   });
 
+  lookAround(() => root.querySelectorAll('.brand .wm'), '.open');
   // The wordmark blinks now and then, as in the app.
   const wm = root.querySelector('.brand .wm');
   if (wm && !rm) {

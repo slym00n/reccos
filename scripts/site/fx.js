@@ -91,6 +91,10 @@ Object.assign(Component.prototype, {
     const body = document.createElement('span'), stub = document.createElement('span'), fib = document.createElementNS(NS, 'svg');
     body.className = 'tt-p'; stub.className = 'tt-p tt-s'; fib.setAttribute('class', 'tt-f'); fib.setAttribute('aria-hidden', 'true');
     const twin = src.cloneNode(true);
+    // Each half has a glow of its own, under both, that goes where its half goes: it shows through the punched notches and tears,
+    // where one glow round the whole ticket left them black.
+    const gb = document.createElement('span'), gs = document.createElement('span');
+    gb.className = gs.className = 'tt-g'; a.appendChild(gb); a.appendChild(gs);
     a.appendChild(body); body.appendChild(src); a.appendChild(fib); a.appendChild(stub); stub.appendChild(twin);
     a.classList.add('tt');
     a.setAttribute('draggable', 'false');
@@ -110,6 +114,7 @@ Object.assign(Component.prototype, {
       s += n + (X + NOTCH) + ',0Z';
       src.style.clipPath = "path('" + b + "')";
       twin.style.clipPath = "path('" + s + "')";
+      gb.style.width = X + 'px'; gs.style.left = X + 'px'; gs.style.width = S + 'px';
       fib.textContent = '';
       br.forEach((p) => { p.el = document.createElementNS(NS, 'path'); fib.appendChild(p.el); });
     };
@@ -125,7 +130,8 @@ Object.assign(Component.prototype, {
       stub.style.transformOrigin = X + 'px ' + s.hy + 'px';
       stub.style.transform = 'translate(' + f(s.x) + 'px,' + f(s.y) + 'px) rotate(' + f(s.th * s.sign * 180 / Math.PI) + 'deg)';
       stub.style.opacity = s.fade;
-      body.style.transform = 'translateX(' + f(s.bx) + 'px)';
+      gs.style.transformOrigin = '0px ' + s.hy + 'px'; gs.style.transform = stub.style.transform; gs.style.opacity = s.fade;
+      gb.style.transform = body.style.transform = 'translateX(' + f(s.bx) + 'px)';
       const c = Math.cos(s.th * s.sign), n = Math.sin(s.th * s.sign);
       br.forEach((p, i) => {
         const dy = p.y - s.hy, tx = X - dy * n + s.x, ty = s.hy + dy * c + s.y, g = Math.hypot(tx - X - s.bx, ty - p.y);

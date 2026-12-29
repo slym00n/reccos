@@ -22,7 +22,7 @@ LET = json.loads(rd('wm.json'))['letters']
 DEFS = rd('defs.svgfrag')
 CSS = rd('site.css')
 FX = rd('fx.css') + rd('fxcards.css')  # the landing page's effects only (docs.py takes CSS for the four pages)
-JS = rd('site.js') + '\n' + rd('fx.js') + '\n' + rd('fxcards.js')
+JS = rd('eyes.js') + '\n' + rd('site.js') + '\n' + rd('fx.js') + '\n' + rd('fxcards.js')
 # The three files share one object, so a function named twice silently replaces the first (28 Dec: the cards' deal() took
 # the phone hero's, and its dishes vanished). The build stops instead.
 _fns = re.findall(r'^  (?:async )?([\w$]+)\([^)\n]*\) \{', JS, re.M)
@@ -329,13 +329,12 @@ def mine():
     ch = ''.join(('<button class="ch" type="button"><span class="tl" aria-hidden="true"><i></i></span><span class="se" aria-hidden="true">'
                   '<svg class="a" viewBox="-224.5 -154 449 308"><ellipse cx="-112.5" cy="0" rx="108" ry="150" fill="currentColor"/><ellipse cx="112.5" cy="0" rx="108" ry="150" fill="currentColor"/></svg>'
                   '%s%s</span><span class="ct"><span class="h3">%s</span><span class="p">%s</span></span></button>') % (mk('rx-fine', 'n'), mk('rx-loved', 'd'), t, d) for t, d in chs)
-    bars = ''.join('<button type="button" aria-label="Step %d: %s"><i></i></button>' % (i + 1, t) for i, (t, _) in enumerate(chs))
     return ('<section class="act w mine" id="mine">'
             '<div class="ahead rv"><div class="lock" role="img" aria-label="my reccos"><span class="lw" aria-hidden="true">my</span><wbr>%s</div>'
             '<h2 class="h2">Your places, in your order.</h2>'
             '</div>'
-            '<div class="pin"><div class="bars" role="group" aria-label="Steps">%s</div><div class="chs">%s</div>'
-            '<div class="pinside" data-loop>%s</div></div></section>') % (wm(label=''), bars, ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3), label='The recco stack over Tori no Keiji’s page: How was it? Loved it. A quick head-to-head with Ikkoryu Fukuoka Ramen. Then Tori no Keiji lands at number 1 of Simon’s 6 restaurants, at 9.6.'))
+            '<div class="pin"><div class="chs">%s</div>'
+            '<div class="pinside" data-loop>%s</div></div></section>') % (wm(label=''), ch, phone('<div class="ss">%s%s%s</div>' % (s1, s2, s3), label='The recco stack over Tori no Keiji’s page: How was it? Loved it. A quick head-to-head with Ikkoryu Fukuoka Ramen. Then Tori no Keiji lands at number 1 of Simon’s 6 restaurants, at 9.6.'))
 
 def closing():
     """The end: the hero's unanswered group chat, answered, and the one thing to do about it."""
