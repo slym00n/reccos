@@ -292,7 +292,15 @@ def discover():
 
 # Just opened's mark (the app's DoorSign, 28 Dec): the sign on a shop's door. It turns from shut to open as the heading
 # comes into view (site.css), and simply hangs open with Reduce Motion or no script.
-SIGN = '<span class="sign" aria-hidden="true">%s%s</span>' % (mk('lm-opened-shut', 'sg-a'), mk('lm-opened', 'sg-b'))
+# Drawn here without the marks' cut-out masks: Safari keeps the mask it made while the sign was nearly edge on, and then cut
+# the board's right end off for good. The eyes are painted in the page's own colour instead.
+_BOARD = ('<ellipse cx="150" cy="37" rx="19" ry="17"/><path d="M46 128 Q96 72 150 40 Q206 74 256 124" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>'
+          '<path d="M34 112 Q150 104 266 110 Q280 111 281 125 Q284 182 279 240 Q278 254 263 255 Q150 262 36 257 Q22 256 21 242 Q16 180 20 126 Q21 113 34 112 Z"/>')
+_SHUT = '<path d="M79.7 177.5 Q108.9 211.5 138 177.5M162 177.5 Q191.1 211.5 220.3 177.5" fill="none" stroke="var(--n950)" stroke-width="18.6" stroke-linecap="round"/>'
+_OPEN = ''.join('<clipPath id="sgc%d"><ellipse cx="%s" cy="184" rx="38.6" ry="50.9"/></clipPath><ellipse cx="%s" cy="184" rx="31.4" ry="43.7" fill="var(--n950)"/><g clip-path="url(#sgc%d)">'
+                '<rect x="%s" y="166.5" width="87.5" height="35" rx="14.6" transform="translate(%s 184) skewX(-10) translate(-%s -184)"/></g>' % (i, x, x, i, x - 14.6, x, x) for i, x in enumerate((108.9, 191.1)))
+_side = lambda c, eyes: '<span class="%s"><svg viewBox="0 0 300 300" fill="currentColor" focusable="false">%s%s</svg></span>' % (c, _BOARD, eyes)
+SIGN = '<span class="sign" aria-hidden="true">%s%s</span>' % (_side('sg-a', _SHUT), _side('sg-b', _OPEN))
 
 def just_opened():
     obs = ''.join(V2.board(i, *t) for i, t in enumerate(TICKETS))

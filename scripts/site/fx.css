@@ -14,7 +14,8 @@
 .roll .od-c i{transform:translateY(calc(var(--n)*-20px));transition:transform 900ms var(--glide) calc(var(--c)*70ms)}
 .tix.tt{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .tt .tix-in{-webkit-mask:none;mask:none;border-radius:0}
-.tt-p{display:block;position:relative}
+.tt-p{display:block;position:relative;will-change:transform}
+.tix.torn::before{opacity:0}  /* no glow left around a stub that has gone */
 .tt-s{position:absolute;inset:0;pointer-events:none}
 .tt-f{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .tt-f path{fill:none;stroke:var(--red);stroke-linecap:round;opacity:0}

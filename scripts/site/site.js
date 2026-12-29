@@ -549,15 +549,17 @@ class Component extends DCLogic {
     if (this.cv) { const again = () => { go(); this.later(again, 5200); }; this.later(again, 5200); }
   }
 
-  // My reccos: three steps beside a pinned phone. Wide windows follow the scroll; narrow ones, and the canvas,
-  // play it as a story that moves on by itself.
+  // My reccos: three steps beside a pinned phone. Wide windows follow the scroll. Narrow ones lay the three out as a row of
+  // phones to swipe, which plays through once by itself until it's touched. The canvas plays it as a story in one phone.
   steps() {
     const sec = this.$('.mine');
     if (!sec) return;
     const chs = this.$$('.ch', sec), scrs = this.$$('.ss .scr', sec), bars = this.$$('.bars button', sec);
+    const pin = sec.querySelector('.pin'), side = sec.querySelector('.pinside'), list = sec.querySelector('.chs');
     const DUR = 5600;
     sec.style.setProperty('--dur', DUR + 'ms');
-    let cur = -1, timer = 0, vis = this.cv;
+    let cur = -1, timer = 0, vis = this.cv, row = null, slides = [], hand = false, down = false;
+    const play = (s) => { if (!s.classList.contains('wait')) return; s.classList.remove('wait'); s.querySelectorAll('.cu').forEach((n) => this.count(n)); };
     const go = (k) => {
       if (k === cur) return;
       cur = k;
@@ -565,6 +567,7 @@ class Component extends DCLogic {
       bars.forEach((b) => b.classList.remove('now'));
       void sec.offsetWidth;
       bars.forEach((b, i) => { b.classList.toggle('now', i === k); b.classList.toggle('done', i < k); });
+      if (row) { if (vis) play(scrs[k]); return; }
       scrs.forEach((s, i) => { s.classList.toggle('on', i === k); s.classList.remove('play'); });
       const s = scrs[k];
       if (s && !this.rm) { void s.offsetWidth; s.classList.add('play'); }
@@ -572,13 +575,64 @@ class Component extends DCLogic {
     };
     const wide = () => { const pg = this.$('.pg'); return !!pg && pg.clientWidth > 1000; };
     const auto = () => this.cv || !wide();
+    const still = () => { hand = true; if (timer) clearTimeout(timer); timer = 0; pin.classList.add('still'); };
+    const slide = (i, how) => row.scrollTo({ left: slides[i].offsetLeft - (row.clientWidth - slides[i].offsetWidth) / 2, behavior: this.rm ? 'auto' : how || 'smooth' });
     const tick = () => {
       if (timer) clearTimeout(timer);
       timer = 0;
-      if (!auto() || this.rm) return;
-      timer = this.later(() => { if (vis) go((cur + 1) % chs.length); tick(); }, DUR);
+      if (!auto() || this.rm || hand) return;
+      timer = this.later(() => {
+        if (!row) { if (vis) go((cur + 1) % chs.length); tick(); return; }
+        if (!vis) return;
+        if (cur >= chs.length - 1) still(); else slide(cur + 1);  // the scroll moves the step on, and sets the next tick
+      }, DUR);
     };
-    const pin = sec.querySelector('.pin'), side = sec.querySelector('.pinside');
+    // The row: each step's screen in a phone of its own, its words under it. The first phone is the real one; the others are
+    // its frame again. All of it goes back in place when the window is wide.
+    const lay = () => {
+      const on = !this.cv && !wide();
+      if (on === !!row) { if (row) row.style.setProperty('--pw', slides[0].firstChild.offsetWidth + 'px'); return; }
+      const ph = side.querySelector('.phone'), ss = ph.querySelector('.ss');
+      cur = -1;
+      if (on) {
+        row = document.createElement('div'); row.className = 'srail';
+        slides = scrs.map((s, i) => {
+          const d = document.createElement('div'); d.className = 'sl';
+          let f = ph;
+          if (i) {
+            f = ph.cloneNode(false); f.removeAttribute('role'); f.removeAttribute('aria-label'); f.setAttribute('aria-hidden', 'true');
+            const c = ph.querySelector('.clip').cloneNode(false), h = ss.cloneNode(false);
+            h.appendChild(s); c.appendChild(h); f.appendChild(c);
+          }
+          s.classList.add('on'); s.classList.toggle('play', !this.rm); s.classList.toggle('wait', !this.rm);
+          d.appendChild(f); d.appendChild(chs[i]); row.appendChild(d);
+          return d;
+        });
+        side.appendChild(row); pin.classList.add('sw'); pin.classList.toggle('still', !!this.rm);
+        row.style.setProperty('--pw', ph.offsetWidth + 'px');
+        let q = 0;
+        row.addEventListener('touchstart', () => { down = true; }, { passive: true });
+        ['touchend', 'touchcancel'].forEach((t) => row.addEventListener(t, () => { down = false; }, { passive: true }));
+        row.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) still(); }, { passive: true });
+        row.addEventListener('scroll', () => {
+          if (down && !hand) still();
+          if (!q) q = requestAnimationFrame(() => {
+            q = 0;
+            if (!row) return;
+            const mid = row.scrollLeft + row.clientWidth / 2;
+            let k = 0, best = Infinity;
+            slides.forEach((d, i) => { const g = Math.abs(d.offsetLeft + d.offsetWidth / 2 - mid); if (g < best) { best = g; k = i; } });
+            if (k !== cur) { go(k); tick(); }
+          });
+        }, { passive: true });
+        row.addEventListener('click', (e) => { const k = slides.indexOf(e.target.closest('.sl')); if (k >= 0 && k !== cur) { still(); slide(k); } });
+        row.scrollLeft = 0;
+      } else {
+        scrs.forEach((s) => { s.classList.remove('wait', 'play', 'on'); ss.appendChild(s); });
+        side.appendChild(ph); chs.forEach((c) => list.appendChild(c));
+        row.remove(); row = null; slides = []; hand = false; pin.classList.remove('sw', 'still');
+      }
+    };
     // Wide and scrolling: the steps and phone stay pinned, and progress through the pin's track picks the step.
     // On a short laptop screen the pinned phone shrinks to fit under the header (at most the design's 0.8).
     const fit = () => {
@@ -587,7 +641,6 @@ class Component extends DCLogic {
     };
     fit();
     const run = () => Math.max(1, pin.offsetHeight - (side ? side.offsetHeight : 0));
-    const list = sec.querySelector('.chs');
     const fills = chs.map((c) => c.querySelector('.tl'));
     const byScroll = () => {
       if (list) list.classList.toggle('auto', auto());
@@ -598,12 +651,14 @@ class Component extends DCLogic {
       fills.forEach((f, i) => { if (f) f.style.setProperty('--f', Math.max(0, Math.min(1, p * chs.length - i)).toFixed(3)); });
     };
     const jump = (i) => {
+      if (row) return;  // the row takes its own taps
       if (auto() || !pin) { go(i); tick(); return; }
       const y = window.scrollY + pin.getBoundingClientRect().top - 110 + ((i + 0.5) / chs.length) * run();
       window.scrollTo({ top: Math.max(0, y), behavior: this.rm ? 'auto' : 'smooth' });
     };
     chs.forEach((c, i) => this.on(c, 'click', () => jump(i)));
-    bars.forEach((b, i) => this.on(b, 'click', () => { go(i); tick(); }));
+    bars.forEach((b, i) => this.on(b, 'click', () => { if (row) { still(); slide(i); } else { go(i); tick(); } }));
+    lay();
     go(0);
     let raf = 0;
     this.on(window, 'scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; byScroll(); }); }, { passive: true });
@@ -611,12 +666,14 @@ class Component extends DCLogic {
     const seen = this.io((es) => es.forEach((en) => {
       const was = vis;
       vis = en.isIntersecting || this.cv;
-      if (vis && !was && auto()) { cur = -1; go(0); tick(); }
+      if (!vis || was || !auto()) return;
+      if (row) { play(scrs[cur]); const k = cur; if (!hand) { cur = -1; go(k); } tick(); }  // on from where it was
+      else { cur = -1; go(0); tick(); }
     }), { threshold: 0.3 });
     if (seen && pin) seen.observe(pin); else vis = true;
     tick();
     let rt = 0;
-    this.on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => { fit(); tick(); byScroll(); }, 200); });
+    this.on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => { const was = !!row, k = Math.max(0, cur); fit(); lay(); if (row) { if (!was) go(0); else slide(k, 'auto'); } tick(); byScroll(); }, 200); });
   }
 
   // The payoff thread picks up where the hero's chat left off.
