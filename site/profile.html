@@ -1466,9 +1466,10 @@ async function main() {
   const loopOf = (k) => `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/loop.mp4?v=${k.at}`;
   // A place's card plays their video of it where its photo would be, so watching doesn't mean leaving; the full one is a link there.
   reccos.forEach((x) => { const k = clip.get(x.venue_id); if (k && k.at && p.tiktok) x.clip = { loop: loopOf(k), still: stillOf(k), href: `https://www.tiktok.com/@${p.tiktok}/video/${k.id}` }; });
-  // Behind their name: their newest videos in one row, upright as they were filmed, at half speed.
-  const reel = p.is_creator ? reccos.filter((x) => x.clip).sort((a, b) => when(b) - when(a)).slice(0, 7).map((x) => x.clip) : [];
-  const behind = reel.length > 2 ? `<div class="bg${guides.length ? '' : ' short'}" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => reel[i % reel.length]).map((k) => `<span><video muted loop playsinline preload="none" tabindex="-1" poster="${esc(k.still)}" data-src="${esc(k.loop)}"></video></span>`).join('')}</div>` : '';
+  // Behind their name: their newest videos in one row, upright as they were filmed, at half speed. Seven different ones, picked by
+  // video and not by place: one round-up can cover twenty places, and filled the whole row with itself (Simon, 30 Dec).
+  const reel = [...new Map(videos.filter((x) => x.preview_at).map((x) => [x.video_id, { id: x.video_id, at: Math.floor(Date.parse(x.preview_at) / 1000) }])).values()].slice(0, 7);
+  const behind = reel.length === 7 ? `<div class="bg${guides.length ? '' : ' short'}" aria-hidden="true">${reel.map((k) => `<span><video muted loop playsinline preload="none" tabindex="-1" poster="${esc(stillOf(k))}" data-src="${esc(loopOf(k))}"></video></span>`).join('')}</div>` : '';
   const four = pins.map((t) => reccos.find((r) => r.venue_id === t.venue_id)).filter(Boolean).slice(0, 4);
   // The drawing pin, turned about its point, which stays in the photo; the cc eyes cut out of it.
   const eyeAt = (x, i, k) => `<clipPath id="dp${k}${i}"><ellipse cx="${x}" cy="17.5" rx="5.8" ry="8.06"/></clipPath><ellipse cx="${x}" cy="17.5" rx="4.46" ry="6.2" fill="#0B0C1E"/><g clip-path="url(#dp${k}${i})"><rect x="${x - 1.8}" y="15.02" width="10.27" height="4.96" rx="1.88" fill="#F5303F" transform="translate(${x} 17.5) skewX(-10) translate(${-x} -17.5)"/></g>`;
