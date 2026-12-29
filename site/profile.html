@@ -118,17 +118,13 @@
   .tile .ph { aspect-ratio: 1.3; border-radius: 18px; overflow: hidden; position: relative; }
   .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tile .big { position: absolute; right: -6%; bottom: -8%; width: 48%; }
-  .closing { margin-top: 56px; background: var(--n900); border-radius: 22px; padding: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-  .closing .marks { display: flex; gap: 14px; } .closing .marks svg { height: 34px; width: auto; }
-  .closing .end { align-items: flex-end; } @media (max-width: 640px) { .closing .end { align-items: flex-start; } }
-  .closing h3 { font-size: 32px; letter-spacing: -.5px; margin: 0 0 6px; font-weight: 700; }
   .note { color: var(--muted); font-size: 15px; line-height: 20px; }
   .empty { color: var(--muted); padding: 28px 4px; }
   .center { min-height: 70vh; display: grid; place-items: center; text-align: center; }
   /* Overlays are Frost (design system, Liquid glass; Simon, 27 Nov): on the web, a thick dark blur under a 72% navy fill
      and the soft wide shadow, no stroke. The page steps back behind them (95.5%, dimmed 28%) instead of going dark. */
   dialog { background: rgba(24,26,56,.72); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); color: var(--ink); border: 0; border-radius: 24px; width: min(360px, calc(100vw - 40px)); padding: 24px; box-shadow: 0 16px 48px rgba(0,0,0,.34); }
-  html { scrollbar-gutter: stable; }
+  html { scrollbar-gutter: stable; } @media (max-width: 640px) { html { scrollbar-gutter: auto; } } /* a sheet goes edge to edge */
   html.back { overflow: hidden; }
   #app { transition: transform .32s cubic-bezier(.25,.9,.3,1); }
   @media (prefers-reduced-motion: no-preference) { html.back #app { transform: scale(.955); transition-duration: .42s; } }
@@ -329,14 +325,14 @@
      there's room, and behind a Map button where there isn't. ——— */
   /* The header stays (Simon, 22 Dec: Get the app is always in reach). As the big one scrolls away its button stops here,
      and the name comes in small beside it. */
-  :root { --bar: 62px; }
+  :root { --bar: 72px; }
   .bar { position: fixed; z-index: 10; left: 0; right: 0; top: 0; height: var(--bar); background: var(--n950); box-shadow: 0 -60px 0 60px var(--n950); clip-path: inset(-60px -60px -12px); visibility: hidden; transform-origin: 50% 50vh; }
   .bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: linear-gradient(var(--n950), rgba(11,12,30,0)); pointer-events: none; }
   .bar.on { visibility: visible; }
   .bar > div { max-width: 1240px; height: 100%; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .bar .lockup { font: inherit; font-weight: 100; font-size: 24px; line-height: 1; letter-spacing: -.4px; color: var(--ink); background: none; border: 0; padding: 10px 0; min-height: 44px; min-width: 0; align-items: center; cursor: pointer; white-space: nowrap; }
   .bar .lockup svg { margin: 0; } .bar .lockup:focus-visible, .bar .pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 12px; } .bar .pill:focus-visible { border-radius: 999px; }
-  .bar.bare .lockup > span { display: none; } .bar .pill, header .pill { position: relative; z-index: 1; }
+  .bar .pill, header .pill { position: relative; z-index: 1; }
   html { scroll-padding-top: calc(var(--bar) + 12px); }
   @media (prefers-reduced-motion: no-preference) { .bar { transition: transform .42s cubic-bezier(.25,.9,.3,1); } html.back .bar { transform: scale(.955); } .bar.on .lockup { animation: rise .32s var(--glide) both; } }
   @media (prefers-reduced-motion: no-preference) and (max-width: 640px) { .bar.on .lockup { animation-delay: .14s; } } /* once the button has gone by */
@@ -392,10 +388,10 @@
   dialog#place.dock[open] { display: grid; grid-template-columns: 190px minmax(0, 1fr); animation: dockIn .42s var(--glide) both; }
   dialog#place.dock[open] > * { animation: none; } dialog#place.dock.shut { animation: dockOut .22s ease both; }
   @keyframes dockIn { from { opacity: 0; transform: translateY(28px); } } @keyframes dockOut { to { opacity: 0; transform: translateY(20px); } }
-  #place.dock .grab { display: none; } #place.dock .pp { position: static; height: auto; min-height: 188px; margin: 10px 0 10px 10px; border-radius: 14px; display: grid; place-items: center; contain: size; }
+  #place.dock .grab { display: none; } #place.dock .pp { position: static; height: auto; min-height: 188px; margin: 12px 0 12px 12px; border-radius: 14px; display: grid; place-items: center; contain: size; }
   #place.dock .pp img { min-height: 0; } #place.dock .pp .big { position: static; width: 56%; } #place.dock .pp .big svg { width: 100%; height: auto; }
-  #place.dock .sc { top: 18px; left: 18px; max-width: 174px; } #place.dock .cr { left: 18px; right: auto; top: auto; bottom: 18px; height: 20px; max-width: 174px; align-self: end; } #place.dock .cx { top: 12px; right: 12px; box-shadow: none; background: rgba(236,235,255,.1); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  #place.dock .bd { padding: 16px 18px 16px; min-width: 0; } #place.dock .nm { padding-right: 44px; } #place.dock .nm h3 { font-size: 20px; line-height: 25px; }
+  #place.dock .sc { top: 20px; left: 20px; max-width: 162px; } #place.dock .cr { left: 20px; right: auto; top: auto; bottom: 20px; height: 20px; max-width: 162px; align-self: end; } #place.dock .cx { top: 12px; right: 12px; box-shadow: none; background: rgba(236,235,255,.1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #place.dock .bd { padding: 16px 12px 12px 18px; min-width: 0; } #place.dock .nm { padding-right: 44px; } #place.dock .nm h3 { font-size: 20px; line-height: 25px; }
   #place.dock .links { margin-top: 10px; } #place.dock .act { margin-top: 14px; height: 44px; }
   .ds { display: none; }
   @container (max-width: 439px) {
@@ -482,7 +478,7 @@
   /* ——— A Guide (22 Dec): a foodie's short set of places, or one reccos put together from several of theirs. The app's
      Guide page: its cover, what it's called and whose it is, Save Guide, then its places with their map. ——— */
   .home { display: block; font-size: 34px; } .home .wm { display: block; height: 1.12em; width: auto; }
-  .sentg { margin: 18px 0 -4px; }
+  .sentg { margin: 18px 0 -4px; } .wrap > .book.guide:first-child .gh { margin-top: 24px; }
   .gh { display: flex; align-items: flex-end; gap: 16px; margin-top: 20px; }
   .gcov { position: relative; flex: none; width: 100px; height: 178px; border-radius: 14px; overflow: hidden; background: var(--n900); display: grid; place-items: center; }
   .gcov.vid { transition: transform .22s cubic-bezier(.2,.9,.3,1); } .gcov.vid:active { transform: scale(.96); }
@@ -512,19 +508,144 @@
   .gcard { flex: none; display: flex; align-items: stretch; min-width: 172px; max-width: 240px; height: 68px; border-radius: 14px; overflow: hidden; background: var(--n800); transition: transform .22s cubic-bezier(.2,.9,.3,1); } .gcard:active { transform: scale(.96); }
   .gcard .th { flex: none; width: 40px; overflow: hidden; display: grid; place-items: center; } .gcard .th img { width: 100%; height: 100%; object-fit: cover; display: block; } .gcard .th .big { width: 26px; } .gcard .th .big span { height: auto !important; } .gcard .th .big svg { width: 26px !important; height: auto !important; }
   .gcard .tx { flex: 1; min-width: 0; padding: 0 10px; display: grid; align-content: center; } .gcard .tx > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; line-height: 16px; } .gcard .tx b { color: var(--ink); font-size: 15px; line-height: 19px; font-weight: 500; letter-spacing: -.2px; }
-  /* On a foodie's page: their Guides, in the app's band. */
-  .gband { background: #10122A; margin: 24px -20px 0; padding: 14px 20px 8px; } .gbh { display: flex; align-items: center; gap: 8px; min-height: 22px; } .gbh h2 { flex: 1; min-width: 0; margin: 0; font-size: 17px; line-height: 22px; letter-spacing: -.2px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gbh span { color: var(--muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; } .gbh button { font: inherit; font-size: 15px; font-weight: 500; color: var(--redt); background: none; border: 0; line-height: 20px; padding: 12px 0; margin: -12px 0 -12px 8px; cursor: pointer; } .gbh button:active { opacity: .6; } .gbh button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
-  .gcard[hidden], .gbh [hidden] { display: none; } .gband .grail { padding-top: 10px; }
-  @media (min-width: 641px) { .gband { margin: 32px 0 0; border-radius: 22px; padding: 18px 20px 14px; } } @media (min-width: 1000px) { .gband { padding-bottom: 20px; } }
-  .enter .gband { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gband { animation-name: fadeIn; } }
   .book.guide { margin-top: 0; } .book.guide .ctl { margin-top: 12px; padding-bottom: 6px; }
   @media (max-width: 999px) { .guide.mapping :is(.gend, .gmore) { display: none; } .row.gr { padding-left: 0; padding-right: 0; } .grail { scroll-snap-type: x mandatory; scroll-padding: 0 20px; } .gcard { scroll-snap-align: start; } } @media (max-width: 350px) { .home { font-size: 25px; } }
   @media (min-width: 641px) { .gcov { width: 128px; height: 228px; } .gh { gap: 24px; } .gt h1 { font-size: 40px; line-height: 44px; letter-spacing: -.8px; } }
-  @media (min-width: 1000px) { .book.mapped.guide { margin-top: 28px; } .book.mapped.guide .ctl { display: none; } .guide .gh { margin-top: 0; } .guide .list { margin-top: 14px; } .grail { flex-wrap: wrap; margin: 0; padding: 12px 0 0; overflow: visible; } /* nothing to swipe, and a card's focus ring shows whole */
-    .gband .grail { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } .gband .gcard { max-width: none; } }
+  @media (min-width: 1000px) { .book.mapped.guide { margin-top: 24px; } .book.mapped.guide .ctl { display: none; } .guide .gh { margin-top: 0; } .guide .list { margin-top: 14px; } .grail { flex-wrap: wrap; margin: 0; padding: 12px 0 0; overflow: visible; } /* nothing to swipe, and a card's focus ring shows whole */ }
   .enter .gh { animation: rise .42s .12s var(--glide) both; } .enter .gsave { animation: rise .42s .2s var(--glide) both; } @media (prefers-reduced-motion: reduce) { .enter .gh, .enter .gsave { animation-name: fadeIn; } .gcov, .gcard { transition: none; } .gcov.vid:active, .gcard:active { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .sw.sw::before { transition: none; } dialog#place.dock[open], dialog#place.dock.shut { animation-name: fadeIn; animation-duration: .2s; } dialog#place.dock.shut { animation-name: fadeOut; } }
+  /* The ticket and its tear: scripts/site/site.css and fx.css have the originals. */
+.tix{position:relative;display:block;width:300px;text-align:left;color:var(--n950)!important;rotate:-3deg;animation:tixBounce 4.2s var(--bounce) 1.2s infinite both;transition:scale 320ms var(--bounce)}
+.tix-in{display:flex;flex-direction:column;gap:6px;padding:16px 20px 18px;border-radius:18px;background:var(--red);-webkit-mask:radial-gradient(circle at left center,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at right center,transparent 9px,#000 9.5px) right/51% 100% no-repeat;mask:radial-gradient(circle at left center,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at right center,transparent 9px,#000 9.5px) right/51% 100% no-repeat;position:relative;overflow:hidden}
+.tix-in::after{content:'';position:absolute;inset:0;background-image:url('/img/grain.png');background-size:200px;opacity:.35;mix-blend-mode:overlay;pointer-events:none}
+.tix-k{font-size:12px;line-height:15px;font-weight:700;color:var(--n950)}
+.tix-r{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tix-h{font-size:27px;line-height:30px;font-weight:700;letter-spacing:-.6px}
+.tix-go{flex:none;width:42px;height:42px;border-radius:50%;background:var(--n950);display:grid;place-items:center;animation:tixArrow 4.2s var(--bounce) 1.2s infinite both}
+.tix-go svg{width:18px;height:18px}
+.tix:hover{animation:tixJelly 720ms var(--bounce) both}
+.tix:hover .tix-go{animation:none;translate:5px 0;transition:translate 320ms var(--bounce)}
+.tix:active{scale:.93;transition-duration:110ms}
+@keyframes tixBounce{0%,66%{transform:none;rotate:-3deg}72%{transform:translateY(-16px) scale(.95,1.06);rotate:-7deg}80%{transform:translateY(0) scale(1.08,.9);rotate:1deg}86%{transform:translateY(-5px) scale(.98,1.03);rotate:-4.5deg}92%{transform:translateY(0) scale(1.02,.98);rotate:-2deg}100%{transform:none;rotate:-3deg}}
+@keyframes tixBounceS{0%,70%{transform:none;animation-timing-function:cubic-bezier(.3,0,.4,1)}73%{transform:scale(1.02,.97);animation-timing-function:cubic-bezier(.2,.7,.4,1)}79%{transform:translateY(-13px) rotate(-1.5deg);animation-timing-function:cubic-bezier(.6,0,.8,.4)}85%{transform:scale(1.025,.965);animation-timing-function:cubic-bezier(.2,.7,.4,1)}90%{transform:translateY(-3px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}95%,100%{transform:none}}
+@keyframes tixArrowS{0%,73%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}80%{transform:translateX(6px);animation-timing-function:cubic-bezier(.4,0,.3,1)}92%,100%{transform:none}}
+@keyframes tixArrow{0%,70%{translate:0 0}78%{translate:-3px 0}86%{translate:7px 0}94%{translate:-1px 0}100%{translate:0 0}}
+@keyframes tixJelly{0%{transform:none;rotate:-3deg}35%{transform:scale(1.08,.93);rotate:2deg}60%{transform:scale(.97,1.04);rotate:-1deg}100%{transform:scale(1.04);rotate:0deg}}
+/* fx.js: the headline's last line, the counts that roll, and the ticket that tears (adapted from React Bits). */
+.h1 .rw{display:block;white-space:nowrap;font-kerning:none}
+.rw-l{display:inline-block;clip-path:inset(-.04em -1em -.16em -.1em)}
+.rw-l>span{display:inline-block}
+.rw-l.go>span{animation:rwOut 220ms var(--snap) calc(var(--i)*18ms) both}
+.rw-l.come>span{animation:rwIn 460ms var(--bounce) calc(var(--i)*26ms) both}
+@keyframes rwOut{to{transform:translateY(-105%);opacity:0}}
+@keyframes rwIn{from{transform:translateY(105%);opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
+.srx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.facts b{position:relative}
+.od{display:inline-flex;height:20px;vertical-align:top}
+.od-c{display:block;height:20px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 5px,#000 15px,transparent);mask:linear-gradient(transparent,#000 5px,#000 15px,transparent)}
+.od-c i,.od-c u{display:block;font-style:normal;text-decoration:none;line-height:20px}
+.roll .od-c i{transform:translateY(calc(var(--n)*-20px));transition:transform 900ms var(--glide) calc(var(--c)*70ms)}
+.tix.tt{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.tt .tix-in{-webkit-mask:none;mask:none;border-radius:0}
+.tt-p{display:block;position:relative;will-change:transform}
+.tix.tt::before{content:none}
+.tt-g{position:absolute;top:0;bottom:0;left:0;pointer-events:none;will-change:transform}
+.tt-g::before{content:'';position:absolute;inset:18px;background:rgba(245,48,63,.42);box-shadow:0 12px 30px 18px rgba(245,48,63,.42)}
+.tt-s{position:absolute;inset:0;pointer-events:none}
+.tt-f{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.tt-f path{fill:none;stroke:var(--red);stroke-linecap:round;opacity:0}
+.tt.tix:hover .tix-go{translate:none}
+.tt-s .tix-in{box-sizing:border-box;height:100%}
+.tt-s .tix-go{position:absolute;right:23px;top:50%;margin-top:-21px}  /* the middle of the 88px stub */
+.tt.tix.held{animation:none;cursor:grabbing}
+.tt.tix.flat{animation:none;rotate:0deg;transform:scale(1.04)}  /* where tixJelly leaves it */
+.tt.tix.held:active{scale:1}
+.end{overflow-x:clip}
+
+  /* ——— The home page's language (30 Dec): its header, its margins and columns, big words, their food first, and its ending. ——— */
+  .wrap.wide { max-width: 1264px; padding: 72px 44px 0; }
+  .bar.site { background: rgba(11,12,30,.92); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 -60px 0 60px var(--n950); }
+  .bar > div { max-width: 1264px; padding: 0 44px; }
+  .bar.site .lockup { font-size: 22px; gap: 6px; padding: 9px 0; text-decoration: none; } .bar.site .lockup svg { flex: none; height: 1.136em; margin: 0; } .bar.site .lockup span { line-height: 1.136; } .bar.site .lockup span[hidden] { display: none; }
+  .pill { position: relative; gap: 9px; height: 44px; padding: 0 17px 0 7px; letter-spacing: -.1px; box-shadow: 0 4px 14px rgba(245,48,63,.35); }
+  .pill .chip { position: relative; width: 28px; height: 28px; background: var(--ink); } .pill .chip > span { grid-area: 1/1; display: inline-flex; transition: opacity .16s, transform .38s var(--bounce); } .pill .hh { opacity: 0; transform: scale(.4); }
+  @media (hover: hover) { .pill:hover { box-shadow: 0 10px 26px rgba(245,48,63,.5); } .pill:hover .chip:has(.hh) .e { opacity: 0; } .pill:hover .hh { opacity: 1; transform: scale(1.12); } }
+  .lede { margin: 0; font-size: 21px; line-height: 1.45; color: var(--muted); text-wrap: balance; } .lede b { color: var(--ink); font-weight: 500; } .cnt { display: inline-block; font-variant-numeric: tabular-nums; }
+  .wrap.wide { position: relative; isolation: isolate; } body { overflow-x: clip; }
+  .bar.site { transition: background-color .3s; } .bar.site.clear { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } .bar.site.clear::after { opacity: 0; } .bar.site::after { transition: opacity .3s; }
+  .bg { position: absolute; z-index: -1; top: 0; left: calc(50% - 50vw); width: 100vw; height: min(420px, 25.4vw); display: grid; grid-template-columns: repeat(7, 1fr); align-content: start; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); animation: fadeIn .8s .2s both; }
+  .bg.short { height: min(300px, 25.4vw); } @media (max-width: 999px) { .bg { grid-template-columns: repeat(5, 1fr); height: 35.5vw; } .bg span:nth-child(n+6) { display: none; } .bg.short { height: min(260px, 35.5vw); } }
+  /* In the map's card the photo's frame is a grid, not a box to pin to. */
+  #place.dock .pp > img { grid-area: 1 / 1; }
+  /* Glass, not navy (Simon, 30 Dec): the map or the page glows through the card, and its own buttons are soft on it. */
+  dialog#place { background: rgba(24,26,56,.56); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); } dialog#place.dock { background: rgba(29,32,64,.55); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { dialog#place, dialog#place.dock { background: rgba(24,26,56,.96); } }
+  /* With a video of theirs the card is built round it, whole: 9:16, never cropped, what to know beside it, the ways on under both. */
+  dialog#place.vid[open] { display: grid; grid-template-columns: min(168px, 43vw) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto auto; gap: 0 16px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
+  #place.vid .pp { position: relative; grid-column: 1; grid-row: 1 / span 4; align-self: start; width: 100%; height: auto; min-height: 0; aspect-ratio: 9 / 16; margin: 0; border-radius: 18px; contain: none; display: block; } #place.vid .pp img, #place.vid .ppv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #place.vid .bd { display: contents; } #place.vid .bd > * { grid-column: 2; } #place.vid .bd > .links, #place.vid .bd > .act { grid-column: 1 / -1; }
+  #place.vid .nm { grid-row: 1; display: grid; justify-items: start; grid-template-rows: 40px auto; align-items: center; gap: 10px; } #place.vid .nm h3 { text-wrap: pretty; overflow-wrap: break-word; } #place.vid .go { grid-row: 2; } #place.vid .order { grid-row: 3; }
+  #place.vid .links { grid-row: 5; margin-top: 16px; } #place.vid .act { grid-row: 6; margin-top: 16px; }
+  /* On the map there's more width than height: the mark sits by the name, and the ways on stay beside the video. */
+  dialog#place.vid.dock[open] { padding: 12px; gap: 0 18px; } #place.vid.dock .pp { grid-row: 1 / span 6; border-radius: 14px; } #place.vid.dock .nm { display: flex; padding: 6px 48px 0 0; } #place.vid.dock .bd > .links, #place.vid.dock .bd > .act { grid-column: 2; } #place.vid.dock .links { margin: 10px 0 0; align-self: end; } #place.vid.dock .act { margin: 14px 0 0; }
+  #place.vid.dock > .cx { top: 12px; right: 12px; }
+  @container (max-width: 439px) { dialog#place.vid.dock[open] { grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: repeat(3, max-content) 1fr repeat(2, max-content); gap: 0 14px; } #place.vid.dock .pp { grid-row: 1 / span 4; width: 100%; height: auto; } #place.vid.dock .nm { align-self: start; padding-top: 0; min-height: 40px; } #place.vid.dock .bd > .links, #place.vid.dock .bd > .act { grid-column: 1 / -1; } #place.vid.dock .links { margin: 8px -12px -4px; padding: 4px 12px; } #place.vid.dock .act { margin-top: 12px; } }
+  @container (min-width: 440px) and (max-height: 460px) { dialog#place.vid.dock[open] { grid-template-columns: 118px minmax(0, 1fr); } }
+  /* A short map: a smaller clip, so the words have the width; on the shortest, the dish is left to its row in the list. */
+  @container (max-width: 439px) and (max-height: 460px) { dialog#place.vid.dock[open] { grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; } } @container (max-width: 439px) and (max-height: 380px) { #place.vid.dock .order { display: none; } }
+  /* The week beside a video starts at the column's edge, so a day's two sittings take a line each. */
+  #place.vid:not(.dock) .wk { padding-left: 0; grid-template-columns: 40px 1fr; } @container (max-width: 439px) { #place.vid.dock .wk { padding-left: 0; grid-template-columns: 40px 1fr; } }
+  #place.vid > .cx { top: 20px; right: 20px; box-shadow: none; background: rgba(236,235,255,.1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,12,30,.7) 0, rgba(11,12,30,.66) max(56%, 700px), rgba(11,12,30,.22) 100%); } .bg ~ .top :is(.lede, .made) { color: rgba(236,235,255,.84); }
+  @media (max-width: 999px) { .bg::after { background: linear-gradient(90deg, rgba(11,12,30,.74) 0, rgba(11,12,30,.7) 74%, rgba(11,12,30,.4) 100%); } }
+  .bg span { position: relative; aspect-ratio: 9 / 16; overflow: hidden; } .bg video { filter: blur(4px); transform: scale(1.06); } .bg video, .dish video, .ppv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .dish video, .ppv { opacity: 0; transition: opacity .3s; } .dish video.up, .ppv.up { opacity: 1; }
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 24px; align-items: center; padding-top: 28px; } .top-n { container-type: inline-size; min-width: 0; } .top-a { display: flex; align-items: center; gap: 20px; }
+  .top .av { position: relative; overflow: visible; width: 116px; height: 116px; border-radius: 30px; font-size: 44px; } .top .av img { border-radius: inherit; } .top .tick { position: absolute; right: -8px; bottom: -8px; display: grid; }
+  .top .lockup { margin: 0; font-size: min(66px, calc(100cqi / var(--em))); white-space: nowrap; }
+  .top .lede { margin-top: 10px; }
+  .top .soc { gap: 8px; margin: 0; min-width: 0; } .top .soc a { height: 44px; padding: 0 18px 0 15px; gap: 9px; border-radius: 22px; background: rgba(29,32,64,.55); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); font-size: 15px; font-weight: 500; transition: background-color .22s; } .top .soc a::before { content: none; } .top .soc a:active { opacity: .7; }
+  .top .made { margin-top: 8px; }
+  .guides { margin-top: 32px; } .gu-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; } .gu-h h2, .side-h { margin: 0; font-size: 30px; line-height: 1.12; letter-spacing: -.025em; font-weight: 700; display: block; }
+  .gu-n { display: flex; gap: 8px; } .gu-n[hidden] { display: none; } .gu-n button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--n800); display: grid; place-items: center; cursor: pointer; transition: opacity .2s, background-color .2s; } .gu-n button:first-child svg { transform: scaleX(-1); } .gu-n button[aria-disabled="true"] { opacity: .35; cursor: default; } .gu-n button:not([aria-disabled="true"]):hover { background: var(--n700); }
+  .gu-r { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 44px; margin: 0 -44px; padding: 14px 44px 14px; scrollbar-width: none; } .gu-r::-webkit-scrollbar { display: none; }
+  .guides.r .gu-r { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 72px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 72px), transparent); } .guides.l .gu-r { -webkit-mask: linear-gradient(90deg, transparent, #000 72px); mask: linear-gradient(90deg, transparent, #000 72px); } .guides.l.r .gu-r { -webkit-mask: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent); mask: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent); }
+  .gc { flex: none; width: 252px; display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 22px; background: var(--n900); scroll-snap-align: start; transition: background-color .2s; }
+  .gc-p { flex: none; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; background: var(--n800); display: grid; } .gc-p img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
+  .gc-t { min-width: 0; } .gc-t > * { display: block; font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gc-t b { font-size: 18px; line-height: 23px; font-weight: 500; letter-spacing: -.2px; color: var(--ink); }
+  @media (hover: hover) { .gc:hover, .top .soc a:hover { background: var(--n800); } .top .soc a:hover { background: var(--n700); } }
+  .side-h { margin-bottom: 14px; }
+  .crow .dish { width: 64px; height: 84px; } .crow .grow { min-height: 84px; } .crow .name { font-size: 18px; line-height: 23px; }
+  .map { border-radius: 28px; }
+  .fin { margin-top: 144px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
+  .fin-k { display: block; font-size: 21px; line-height: 28px; font-weight: 500; color: var(--muted); } .fin-h { display: block; margin: 8px 0 0; font-size: 86px; line-height: .98; letter-spacing: -.038em; font-weight: 700; } .fin .lede { margin-top: 24px; }
+  body { overflow-x: clip; } .fin .end { overflow-x: visible; display: flex; align-items: center; gap: 32px; margin-top: 40px; } .fin .tix { flex: none; }
+  .inked { position: relative; z-index: 0; display: inline-block; white-space: nowrap; color: var(--red); }
+  .swp { position: absolute; z-index: -1; left: -.07em; bottom: .03em; width: calc(100% + .12em); height: .58em; overflow: visible; pointer-events: none; clip-path: inset(-10% 104% -10% -4%); transition: clip-path .42s cubic-bezier(.3,.6,.4,1) .3s; } .swp .s1 { fill: #F5303F; opacity: .36; } .swp .s2 { fill: #FF5A66; opacity: .2; } .in .swp { clip-path: inset(-10% -4% -10% -4%); }
+  .qr { display: none; } .qr.up { display: flex; align-items: center; gap: 14px; padding: 9px 18px 9px 9px; border-radius: 22px; background: var(--n900); animation: fadeIn .3s both; } .qr b { max-width: 130px; font-size: 15px; line-height: 20px; font-weight: 500; } .qr-code { position: relative; flex: none; width: 104px; height: 104px; padding: 8px; border-radius: 15px; background: var(--ink); } .qr-code > svg { display: block; width: 88px; height: 88px; } .qr-mid { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 8px; background: var(--n950); display: grid; place-items: center; }
+  .yours { display: grid; justify-items: center; } .yc { position: relative; isolation: isolate; overflow: hidden; width: min(100%, 380px); padding: 26px 28px 28px; border-radius: 28px; background: var(--herb); color: var(--n950); rotate: 2.5deg; } .yc::after { content: ""; position: absolute; inset: 0; background: url(/img/grain.png) 0 0/200px; opacity: .5; mix-blend-mode: overlay; pointer-events: none; }
+  .yc .hh { display: block; font-size: 44px; line-height: 42px; letter-spacing: -1.6px; font-weight: 700; } .yc .ss2 { display: block; margin-top: 6px; font-size: 15px; line-height: 20px; font-weight: 500; opacity: .78; } .yc ol { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 11px; } .yc li { display: flex; gap: 12px; font-size: 17px; line-height: 22px; font-weight: 700; } .yc .r { width: 12px; opacity: .55; } .yc .n { flex: 1; } .yc .s { opacity: .55; } .yc .wm2 { position: absolute; z-index: -1; right: -34px; top: -26px; transform: rotate(-12deg); }
+  .foot { margin-top: 120px; padding: 28px 0 44px; font-size: 12px; line-height: 16px; color: var(--faint); } .foot a { display: inline-block; padding: 14px 6px; margin: -14px -6px; } .foot a:hover { color: var(--ink); }
+  .bar.site a:focus-visible, .top .soc a:focus-visible, .gc:focus-visible, .gu-n button:focus-visible, .foot a:focus-visible, .tix:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  @media (min-width: 1000px) { .book.mapped { margin-top: 32px; } }
+  @media (min-width: 1000px) and (max-width: 1199px) { .fin { gap: 40px; } .fin-h { font-size: 6.4vw; } .fin .end { flex-direction: column; align-items: flex-start; gap: 28px; } }
+  @media (max-width: 999px) {
+    
+    .fin { grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 112px; } .yours { justify-items: start; }
+    .side-h { margin-top: 40px; }
+  }
+  @media (max-width: 640px) {
+    .wrap.wide { padding: 72px 20px 0; } .bar > div { padding: 0 20px; } .top { grid-template-columns: auto minmax(0, 1fr); gap: 12px 12px; padding-top: 6px; } .top-n { grid-column: 1 / -1; grid-row: 2; } .top-a { flex-wrap: wrap; gap: 4px 14px; } .bg, .bg.short { height: 71vw; grid-template-columns: repeat(3, 40vw); justify-content: center; } .bg.short { height: min(71vw, 240px); } .bg span:nth-child(n+4) { display: none; } .bg::after { background: linear-gradient(rgba(11,12,30,.56), rgba(11,12,30,.72) 45%); }
+    .top .av { width: 52px; height: 52px; border-radius: 15px; font-size: 24px; } .top .lockup { font-size: min(54px, calc(100cqi / var(--em))); } .top .lede { margin-top: 8px; font-size: 16px; line-height: 22px; } .top .made { margin-top: 4px; }
+    .guides { margin-top: 24px; } .gu-h { min-height: 0; } .gu-n { display: none; } .guides .gu-r.gu-r { -webkit-mask: none; mask: none; } .gu-h h2, .side-h { font-size: 24px; } .gu-r { gap: 10px; margin: 0 -20px; padding: 14px 20px; scroll-padding: 0 20px; } .gc { width: 226px; gap: 12px; padding: 8px; border-radius: 20px; } .gc-p { width: 62px; height: 62px; border-radius: 12px; } .gc-t b { font-size: 17px; }
+    .qr.up { display: none; } .yours { justify-items: center; }
+    .side-h { margin: 20px 0 -10px; } .fin-h { font-size: clamp(44px, 14.6vw, 60px); } .fin .end { justify-content: center; margin-top: 36px; } @media (max-width: 350px) { .side-h { font-size: 23px; letter-spacing: -.03em; } } .fin { gap: 56px; } .yc { width: min(100%, 330px); } .yc .hh { font-size: 38px; } .yc li { font-size: 15.5px; } .foot { margin-top: 88px; text-align: center; }
+    .tix { width: 100%; max-width: 320px; rotate: -1.5deg; animation: tixBounceS 4.2s linear 1.2s infinite both; } .tix-go { animation: tixArrowS 4.2s linear 1.2s infinite both; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .enter .top .av { animation: rise .36s .1s var(--glide) both; } .enter .top .lede { animation: rise .36s .3s var(--glide) both; } .enter .top .soc { animation: rise .36s .36s var(--glide) both; } .enter .guides, .enter .side-h { animation: rise .42s .42s var(--glide) both; }
+    .pill { transition: transform .32s var(--bounce), box-shadow .32s var(--glide); } .gc:active { scale: .97; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tix.tix, .tix.tix .tix-go { animation: none; } .swp { transition: none; } }
 </style>
 </head>
 <body>
@@ -553,8 +674,8 @@ const tierOf = (v) => (v.price_tier === 3 && v.splurge ? 4 : v.price_tier);
 // blink, o and s.
 const WM_L = 'M52 46.66L52 40L0 40L0 260L52 260C52 223.33 52 186.67 52 150C52 136.69 54.34 123.09 59.9 110.94C65.2 99.35 75.01 86.74 88.83 86.03C90.63 85.94 92.43 86.06 94.19 86.39C96.57 86.83 98.87 87.65 101.03 88.76C104.03 90.29 106.74 92.35 109.13 94.71C112.94 98.44 115.98 102.9 118.46 107.6C123.55 89.77 131.93 72.89 143.74 58.55C128.3 43.95 108.14 35.08 86.69 36.08C81.32 36.33 75.99 37.19 70.82 38.62C64.23 40.44 57.88 43.17 52 46.66ZM283.25 226.63L246.39 189.77C244.07 194.69 241.19 199.38 237.54 203.43C235.05 206.19 232.2 208.65 228.98 210.52C226.66 211.87 224.14 212.9 221.5 213.47C219.67 213.87 217.8 214.05 215.92 213.99C201.39 213.54 191.25 199.96 185.96 187.81C184.85 185.26 183.89 182.65 183.06 180L303.45 180C312.25 139.24 302.75 91.3 272.86 61C266.19 54.24 258.52 48.44 250.04 44.15C243.5 40.84 236.5 38.43 229.28 37.13C223.47 36.09 217.54 35.76 211.65 36.17C206.85 36.51 202.08 37.34 197.44 38.62C168.05 46.74 146.79 71.76 135.98 99.37C120 140.22 124.32 191.19 150.31 227.07C157 236.31 165.18 244.53 174.68 250.87C181.04 255.11 187.98 258.49 195.29 260.75C200.78 262.45 206.47 263.51 212.21 263.86C216.8 264.15 221.43 263.99 225.99 263.38C249.67 260.24 269.53 245.69 283.25 226.63ZM253.95 138L179.3 138C179.77 133.8 180.5 129.62 181.51 125.51C182.27 122.43 183.18 119.4 184.27 116.43C185.07 114.25 185.96 112.1 186.95 110.01C192.34 98.68 202.11 86.58 215.69 86.02C217.64 85.94 219.6 86.11 221.5 86.53C224.22 87.12 226.81 88.2 229.2 89.61C232.67 91.66 235.7 94.39 238.31 97.45C241.91 101.67 244.75 106.51 247 111.56C250.73 119.91 252.93 128.93 253.95 138Z';
 const WM_R = 'M947.62 149.3C947.59 142.32 947.05 135.35 946 128.45C940.77 94.07 921.89 58.93 889.5 43.39C885.25 41.35 880.81 39.69 876.26 38.47C870.01 36.8 863.54 35.95 857.07 36C850.59 36.05 844.13 37 837.9 38.77C833.36 40.06 828.94 41.79 824.72 43.89C792.5 59.92 773.94 95.32 769.04 129.82C768.06 136.73 767.59 143.72 767.62 150.7C767.66 157.68 768.2 164.65 769.25 171.55C774.47 205.93 793.35 241.07 825.75 256.61C830 258.65 834.43 260.31 838.98 261.53C845.23 263.2 851.7 264.05 858.17 264C864.65 263.95 871.11 263 877.34 261.23C881.88 259.94 886.3 258.21 890.53 256.11C922.74 240.08 941.3 204.68 946.2 170.18C947.18 163.27 947.65 156.28 947.62 149.3ZM895.62 150.39C895.6 154.95 895.3 159.51 894.7 164.02C894.21 167.67 893.53 171.29 892.64 174.85C891.93 177.69 891.09 180.49 890.1 183.24C889.27 185.53 888.34 187.79 887.29 189.99C881.75 201.64 871.5 214.14 857.39 214C843.37 213.85 833.27 201.31 827.81 189.68C826.77 187.47 825.85 185.2 825.03 182.9C824 180.03 823.14 177.09 822.43 174.13C821.56 170.55 820.91 166.91 820.45 163.26C819.88 158.73 819.61 154.17 819.62 149.61C819.64 145.05 819.94 140.49 820.55 135.98C821.03 132.33 821.71 128.71 822.6 125.15C823.31 122.31 824.16 119.51 825.15 116.76C825.98 114.47 826.91 112.21 827.95 110.01C833.49 98.36 843.74 85.86 857.86 86C871.88 86.15 881.98 98.69 887.44 110.32C888.47 112.53 889.4 114.8 890.22 117.1C891.24 119.97 892.1 122.91 892.82 125.87C893.68 129.45 894.34 133.09 894.8 136.74C895.37 141.27 895.64 145.83 895.62 150.39ZM1008.74 194.5L960.65 194.5C960.68 202.37 962.17 210.18 965.05 217.51C967.46 223.63 970.8 229.36 974.88 234.52C978.23 238.76 982.07 242.6 986.27 246C1015.71 269.77 1060.61 269.97 1090.32 246.56C1094.92 242.94 1099.1 238.79 1102.7 234.17C1106.91 228.76 1110.33 222.73 1112.71 216.3C1114.8 210.67 1116.09 204.75 1116.5 198.76C1116.85 193.79 1116.59 188.79 1115.74 183.88C1110.84 155.66 1087.83 135 1060.84 127.87C1057 126.86 1053.09 126.11 1049.15 125.63C1046.62 125.33 1044.07 125.13 1041.52 125.05C1038.38 124.94 1035.55 125.01 1032.44 124.49C1022.52 122.85 1012.19 116.73 1009.34 106.51C1006.47 96.18 1012.8 86.9 1021.68 82.12C1032.17 76.48 1045.85 76.58 1056.23 82.45C1063.81 86.75 1069.5 94.46 1068.54 103.5L1116.65 103.5C1116.63 96.12 1115.24 88.81 1112.56 81.93C1110.28 76.08 1107.11 70.6 1103.24 65.66C1097.34 58.12 1089.88 51.88 1081.59 47.15C1054.89 31.91 1020.01 32.3 993.74 48.31C985.74 53.19 978.6 59.51 973.01 67.04C969.37 71.95 966.4 77.37 964.29 83.11C962.34 88.46 961.13 94.09 960.77 99.77C960.47 104.46 960.74 109.19 961.57 113.81C966.54 141.64 989.96 161.41 1016.47 168.21C1021.23 169.44 1026.1 170.26 1031.01 170.67C1032.91 170.84 1034.82 170.94 1036.74 170.98C1039.1 171.03 1041.43 171.03 1043.78 171.38C1051.99 172.59 1059.95 176.83 1064.66 183.8C1066.07 185.88 1067.16 188.18 1067.84 190.61C1068.36 192.47 1068.64 194.41 1068.65 196.34C1068.73 207.52 1060.4 216.38 1050.3 220C1039.21 223.97 1025.82 222.03 1016.92 214.08C1014.02 211.49 1011.66 208.27 1010.22 204.65C1008.95 201.43 1008.43 197.95 1008.74 194.5Z';
-// The lids are cut wider than the eyes, or a hairline of the eye shows down the open side; r, e, o and s go on top.
-const wmEye = (cx, id) => `<clipPath id="${id}"><ellipse cx="${cx}" cy="150" rx="125" ry="167"/></clipPath><ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="#ECEBFF"/><g clip-path="url(#${id})"><rect class="op" fill="#0B0C1E" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/><rect class="sh" fill="#0B0C1E" x="${cx - 34}" y="143" width="344" height="22" rx="11" transform="translate(${cx} 154) skewX(-10) translate(${-cx} -154)"/></g>`;
+// The eyes are cut right through (a mask, not navy paint), so whatever is behind the logo shows in them (Simon, 30 Dec).
+const wmEye = (cx, id) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="${cx - 130}" y="-10" width="260" height="320"><rect x="${cx - 130}" y="-10" width="260" height="320" fill="#fff"/><rect class="op" fill="#000" x="${cx - 44}" y="70" width="344" height="160" rx="60" transform="translate(${cx} 150) skewX(-10) translate(${-cx} -150)"/><rect class="sh" fill="#000" x="${cx - 34}" y="143" width="344" height="22" rx="11" transform="translate(${cx} 154) skewX(-10) translate(${-cx} -154)"/></mask><ellipse cx="${cx}" cy="150" rx="108" ry="150" fill="#ECEBFF" mask="url(#${id})"/>`;
 const wordmark = () => { const u = 'wm' + (++uid); return `<svg class="wm" viewBox="0 -2 1116.65 304" role="img" aria-label="reccos"><g class="we">${wmEye(428.6, u + 'a')}${wmEye(653.6, u + 'b')}</g><path class="wl" fill="#ECEBFF" fill-rule="evenodd" d="${WM_L}"/><path class="wr" fill="#ECEBFF" fill-rule="evenodd" d="${WM_R}"/></svg>`; };
 async function q(path) { const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) throw new Error(await r.text()); return r.json(); }
 // Someone who changed their username keeps the old one for 30 days, and its links go on to the new one (24 Dec, username_now).
@@ -709,9 +830,10 @@ function placeHtml(v, r, first, page) {
     book ? `<a class="lk" href="${esc(full(book))}" target="_blank" rel="noopener" aria-label="Book a table at ${esc(v.name)}">${icon('cal', 17, 'var(--muted)')}Book</a>` : '',
     v.instagram ? `<a class="lk" href="https://www.instagram.com/${esc(v.instagram)}/" target="_blank" rel="noopener" aria-label="Instagram, @${esc(v.instagram)}">${social('ig', 17, 'var(--muted)')}Instagram</a>` : '',
     web ? `<a class="lk" href="${esc(full(web))}" target="_blank" rel="noopener" aria-label="${esc(v.name)}’s website">${icon('globe', 17, 'var(--muted)')}Website</a>` : '',
+    r && r.clip ? `<a class="lk" href="${esc(r.clip.href)}" target="_blank" rel="noopener" aria-label="${esc(first)}’s full video on TikTok">${social('tt', 16, 'var(--muted)')}Full video</a>` : '',
     v.phone ? `<a class="lk" href="tel:${esc(v.phone)}" aria-label="Call ${esc(v.name)}, ${esc(fmtPhone(v.phone))}">${icon('phone', 17, 'var(--muted)')}Call</a>` : '',
   ].join('');
-  const photo = photoOf(v);
+  const still = !page && r && r.clip && r.clip.still, photo = still || photoOf(v);
   const ph = photo ? `<img src="${photo}" alt="" data-cat="${v.category}">` : `<div class="big">${mark(v.category, c[3], 160)}</div>`;
   // The credit chip only where the photo's licence asks for it (as the app's place page): a venue's own photo needs no
   // "Photo: <its name>" right over its name.
@@ -723,11 +845,12 @@ function placeHtml(v, r, first, page) {
     : r
     ? `<div class="glass sc" role="img" aria-label="${esc(first)}: ${RX[r.reaction][0]}, ${fmt(r.score)}">${mark(r.reaction, RX[r.reaction][1], 14)}${fmt(r.score)}<span class="by">${esc(first)}</span></div>`
     : `<div class="glass sc" role="img" aria-label="On ${esc(first)}’s Keen list">${mark('want', 'var(--ink)', 15)}<span class="by">${esc(first)}’s keen</span></div>`;
+  const shutter = `<button class="glass cx" aria-label="Close">${icon('close', 20, 'var(--ink)')}</button>`;
   const whenText = when ? `${icon('clock', 17, 'var(--faint)')}<span>${esc(when.lead)}${when.rest ? `<span class="q"> ${esc(when.rest)}</span>` : ''}</span>` : '';
   return `${page ? '' : '<div class="grab" aria-hidden="true"></div>'}<div class="pp" ${ground(v)}>${ph}
       ${chip}
-      ${photo && credit && credit.credit && credit.credit_required ? `<div class="glass cr">Photo: ${esc(credit.credit)}</div>` : ''}
-      ${page ? '' : `<button class="glass cx" aria-label="Close">${icon('close', 20, 'var(--ink)')}</button>`}</div>
+      ${photo && !still && credit && credit.credit && credit.credit_required ? `<div class="glass cr">Photo: ${esc(credit.credit)}</div>` : ''}
+      ${page || still ? '' : shutter}</div>${still ? shutter : ''}
     <div class="bd">
       <div class="nm">${mark(v.category, c[3], 34)}<div style="min-width:0"><h3 id="pl-name">${esc(v.name)}</h3>
         ${meta ? `<div class="mt">${meta}${r && r.scored !== false && r.score != null ? `<span class="ds"> · <span class="${r.reaction}">${fmt(r.score)}</span></span>` : ''}</div>` : ''}</div></div>
@@ -752,7 +875,7 @@ function wireWeek(root) {
 function placeCard(v, r, first, opener, dock) {
   const dlg = document.getElementById('place'), kb = document.documentElement.classList.contains('kb');
   // From one place to the next on the map: the same card, with the new one in it.
-  const swap = dlg.open; clearTimeout(dlg.bye); dlg.classList.remove('shut'); dlg.classList.toggle('dock', !!dock);
+  const swap = dlg.open; clearTimeout(dlg.bye); dlg.classList.remove('shut'); dlg.classList.toggle('dock', !!dock); dlg.classList.toggle('vid', !!(r && r.clip));
   const home = dock ? dock.box : document.body; if (dlg.parentNode !== home) home.append(dlg);
   dlg.innerHTML = placeHtml(v, r, first);
   softImages(dlg);
@@ -764,6 +887,12 @@ function placeCard(v, r, first, opener, dock) {
   if (dock) { if (swap) { if (!RM.matches) dlg.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 200 }); } else dlg.setAttribute('open', ''); if (kb) dlg.querySelector('.cx').focus({ preventScroll: true }); } // not show(), which takes focus and jumps the page to it
   else { openSheet(dlg); dlg.querySelector('.cx').focus(); }
   playMark(dlg, v, 420);
+  if (r && r.clip && !saving()) {
+    const w = document.createElement('video'); Object.assign(w, { muted: true, loop: true, playsInline: true, src: r.clip.loop }); w.setAttribute('aria-hidden', 'true'); w.className = 'ppv';
+    w.addEventListener('playing', () => w.classList.add('up'), { once: true });
+    dlg.querySelector('.pp > :first-child').after(w); const go = w.play(); if (go) go.catch(() => {});
+    dlg.addEventListener('close', () => { w.pause(); w.removeAttribute('src'); }, { once: true });
+  }
 }
 addEventListener('keydown', (e) => { const d = document.getElementById('place'); if (e.key === 'Escape' && d && d.classList.contains('dock') && d.open && !document.querySelector('dialog:modal')) shut(d); });
 
@@ -877,7 +1006,7 @@ lookAround(() => document.querySelectorAll('.lockup .wm'), '.op');
 // width, lift a little, and spring upright as it settles. The same springs, stepped by hand.
 function lean(rail) {
   if (!rail) return;
-  const cards = [...rail.querySelectorAll('.one, .gcard')], K = [1, .82, 1.12];
+  const cards = [...rail.querySelectorAll('.one, .gcard, .gc')], K = [1, .82, 1.12];
   let x = 0, v = 0, to = 0, last = rail.scrollLeft, dir = 0, idle = 0, run = 0, then = 0;
   const step = (now) => {
     const dt = then ? Math.max(.004, Math.min(.032, (now - then) / 1000)) : 1 / 60; then = now;
@@ -893,33 +1022,100 @@ function lean(rail) {
   };
   rail.addEventListener('scroll', () => { if (run || RM.matches) return; idle = then = 0; run = requestAnimationFrame(step); }, { passive: true });
 }
-// The slim header. It takes over the moment the big one's button would pass it, at that button's own place, so the button
-// just stops. A long name comes down in size to fit beside it, and past that the logo goes alone.
-function topBar(app, whose) {
-  const bar = document.createElement('div'); bar.className = 'bar'; bar.inert = true;
-  bar.innerHTML = `<div><button class="lockup" aria-label="${whose ? `${whose} ` : ''}reccos, back to the top">${whose ? `<span>${whose}</span>` : ''}${wordmark()}</button>${app.querySelector('header .pill').outerHTML}</div>`;
-  app.after(bar);
-  const name = bar.querySelector('.lockup'), pill = app.querySelector('header .pill');
-  name.addEventListener('click', () => scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' }));
+// The site's header, as on the home page: the logo and Get the app, always there. Once their name has scrolled off, it slides in
+// beside the logo, and the logo takes you back to the top instead of home.
+const SWIPE = '<svg class="swp" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="s1" d="M4 7.6 C24 6.8 48 5.2 70 3.9 C80 3.3 89 2.8 97 2.4 L100 5.4 L97.4 8.6 L99.6 12.4 C88 13.2 74 14.2 60 15.1 C40 16.5 22 17.7 2 18.6 L0 15.2 L2.6 11.8 L0.8 9.4 Z"/><path class="s2" d="M8 12.6 C34 11.4 64 9.4 95 7.8 L95.8 10.4 C64 12.2 34 14.4 8.6 15.6 Z"/></svg>';
+function siteBar(app, whose) {
+  const bar = document.createElement('div'); bar.className = 'bar on site';
+  bar.innerHTML = `<div><a class="lockup" href="/" aria-label="reccos, home"><span hidden>${whose}</span>${wordmark()}</a><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 13)}</span><span class="hh">${mark('loved', 'var(--red)', 13)}</span></span>Get the app</button></div>`;
+  app.before(bar); // ahead of the page, so Tab reaches the logo and Get the app first
+  const a = bar.querySelector('.lockup'), name = a.querySelector('span'), logo = a.querySelector('svg'), h1 = app.querySelector('h1.lockup');
+  let on = false;
+  // The name comes down in size to fit beside the button, and past that the logo goes alone.
   const fit = () => {
-    bar.classList.remove('bare'); name.style.fontSize = '24px';
-    const room = bar.firstChild.clientWidth - 40 - 12 - bar.querySelector('.pill').offsetWidth, k = room / name.scrollWidth;
-    if (k < 1) { if (24 * k < 15) bar.classList.add('bare'); else name.style.fontSize = `${(24 * k).toFixed(2)}px`; }
+    if (!on) { a.style.fontSize = ''; return; }
+    name.hidden = false; a.style.fontSize = '';
+    const room = bar.firstChild.clientWidth - 2 * parseFloat(getComputedStyle(bar.firstChild).paddingLeft) - 12 - bar.querySelector('.pill').offsetWidth, k = room / a.scrollWidth, px = parseFloat(getComputedStyle(a).fontSize);
+    if (k < 1) { if (px * k < 14) name.hidden = true; else a.style.fontSize = `${(px * k).toFixed(2)}px`; }
   };
   const look = () => {
-    if (document.documentElement.classList.contains('back')) return; // the page is stepped back under a sheet
-    const b = pill.getBoundingClientRect(), on = scrollY > 0 && b.top + b.height / 2 <= bar.offsetHeight / 2;
-    if (on === bar.classList.contains('on')) return;
-    // Focus goes with the button, whichever of the two is showing.
-    const had = document.activeElement === pill || bar.contains(document.activeElement);
-    bar.inert = !on; bar.classList.toggle('on', on);
-    // On a phone the big one's button sits under the name, at the left: it slides across to its seat, and back.
-    const mine = bar.querySelector('.pill'), dx = b.left - mine.getBoundingClientRect().left;
-    if (Math.abs(dx) > 1 && !RM.matches) (on ? mine : pill).animate([{ transform: `translateX(${on ? dx : -dx}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.25,.9,.3,1)' });
-    if (had) (on ? bar.querySelector('.pill') : pill).focus({ preventScroll: true });
+    if (document.documentElement.classList.contains('back')) return;
+    const want = h1.getBoundingClientRect().bottom < bar.offsetHeight;
+    if (want === on) return;
+    const was = logo.getBoundingClientRect().left; on = want;
+    fit(); if (!on) name.hidden = true;
+    a.setAttribute('aria-label', on ? `${whose} reccos, back to the top` : 'reccos, home');
+    const dx = was - logo.getBoundingClientRect().left, go = { duration: 420, easing: 'cubic-bezier(.25,.9,.3,1)' };
+    if (RM.matches || !logo.animate) return;
+    if (dx) logo.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], go);
+    if (on && !name.hidden) name.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { ...go, delay: 60, fill: 'backwards' });
   };
-  fit(); look(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-  addEventListener('resize', () => { fit(); look(); }); addEventListener('scroll', look, { passive: true });
+  a.addEventListener('click', (e) => { if (!on || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' }); });
+  const tint = () => bar.classList.toggle('clear', scrollY < 12); tint(); addEventListener('scroll', tint, { passive: true });
+  if (!h1) return;
+  look(); addEventListener('scroll', look, { passive: true }); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+}
+// The end is the home page's: one line, the ticket and a code for a computer. The card is yours, not filled in yet.
+const YOURS = ['The one you always bring up', 'Worth the queue', 'The 1am one', 'Mum’s pick', 'Still deciding'];
+const theEnd = (line, href) => `<section class="fin"><div class="fin-t"><span class="fin-k">${line}</span><h2 class="fin-h">Now make <span class="inked">yours${SWIPE}</span>.</h2><p class="lede">Recco where you eat and drink, then share one&nbsp;link.</p>
+    <div class="end"><a class="tix" href="${esc(href)}" aria-label="Get the app, free on iPhone"><span class="tix-in"><span class="tix-k">Free on iPhone</span><span class="tix-r"><span class="tix-h">Get the app</span><span class="tix-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#ECEBFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></span></a><div class="qr"><div class="qr-code"></div><b>Scan to get reccos on your&nbsp;iPhone</b></div></div></div>
+    <div class="yours" role="img" aria-label="Your top 5 restaurants, still to be filled in"><div class="yc"><b class="hh">Your top 5</b><span class="ss2">restaurants in Melbourne</span><ol>${YOURS.map((t, i) => `<li><span class="r">${i + 1}</span><span class="n">${t}</span><span class="s">?</span></li>`).join('')}</ol><span class="wm2">${mark('restaurants', 'rgba(11,12,30,.13)', 170)}</span></div></div></section>
+    <footer class="foot"><a href="/support/">Help</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/guidelines/">Guidelines</a></footer>`;
+const saving = () => RM.matches || (navigator.connection && navigator.connection.saveData);
+// The backdrop: their newest videos, upright and in one row, at half speed so it drifts rather than plays (Simon, 30 Dec). They load once
+// the page has, each starts at its own moment, and all rest while they're off screen or a card is over them. Reduce Motion or data saving: stills.
+function backdrop(app) {
+  const bg = app.querySelector('.bg'); if (!bg || saving() || !('IntersectionObserver' in window)) return;
+  let on = false;
+  const go = () => bg.querySelectorAll('video').forEach((v, i) => {
+    if (!on || document.hidden || document.documentElement.classList.contains('back') || !v.parentNode.offsetWidth) return v.pause();
+    if (!v.src) { v.muted = true; v.addEventListener('loadedmetadata', () => { v.playbackRate = .5; v.currentTime = (i * .7) % Math.max(1, v.duration - .5); }); v.src = v.dataset.src; v.defaultPlaybackRate = .5; }
+    v.playbackRate = .5; const played = v.play(); if (played) played.catch(() => {});
+  });
+  const start = () => { new IntersectionObserver(([e]) => { on = e.isIntersecting; go(); }, { threshold: .1 }).observe(bg); document.addEventListener('visibilitychange', go); addEventListener('resize', go); new MutationObserver(go).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); };
+  setTimeout(start, 600);
+}
+// Rest the mouse on a row and its photo plays their video of it. One at a time, and gone when you move on.
+function rowPlay(list) {
+  if (saving() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let at = null, wait = 0;
+  const stop = () => { clearTimeout(wait); if (at) { const v = at.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } } at = null; };
+  list.addEventListener('pointerover', (e) => {
+    const row = e.target.closest('.crow'), d = row && row.querySelector('.dish[data-loop]');
+    if (d === at) return; stop(); if (!d) return; at = d;
+    wait = setTimeout(() => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, src: d.dataset.loop }); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('up'), { once: true }); d.querySelector('.play').before(v); const go = v.play(); if (go) go.catch(() => {}); }, 160);
+  });
+  list.addEventListener('pointerleave', stop);
+}
+// The count rolls up once as you land (React Bits' CountUp), as the home page's do.
+function countUp(el) {
+  const n = el && Number(el.dataset.n); if (!n || n < 10 || RM.matches) return;
+  const t0 = performance.now() + 350;
+  const step = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 900)); el.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// More Guides than fit: a pair of arrows for a mouse. A phone swipes. At an end the arrow is aria-disabled, not disabled, so it keeps the keyboard's focus.
+function guideNav(sec) {
+  if (!sec) return;
+  const rail = sec.querySelector('.gu-r'), nav = sec.querySelector('.gu-n'), [back, on] = nav.children;
+  const look = () => { nav.hidden = rail.scrollWidth <= rail.clientWidth + 4; const l = rail.scrollLeft >= 4, r = rail.scrollLeft <= rail.scrollWidth - rail.clientWidth - 4; back.setAttribute('aria-disabled', !l); on.setAttribute('aria-disabled', !r); sec.classList.toggle('l', l); sec.classList.toggle('r', r); };
+  const go = (d) => rail.scrollBy({ left: d * rail.clientWidth * .8, behavior: RM.matches ? 'auto' : 'smooth' });
+  back.addEventListener('click', () => go(-1)); on.addEventListener('click', () => go(1));
+  look(); rail.addEventListener('scroll', look, { passive: true }); addEventListener('resize', look);
+}
+// The end, once it's near: the ticket that tears (js/ticket.js, built from the home page's) and, on a computer, the code.
+function finish(sec) {
+  const near = () => {
+    const t = document.createElement('script'); t.src = '/js/ticket.js'; t.onload = () => window.tearTicket && window.tearTicket(sec); document.head.append(t);
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const s = document.createElement('script'); s.src = '/join/qr.js';
+    s.onload = () => { const c = qrcode(0, 'Q'); c.addData(new URL(sec.querySelector('.tix').getAttribute('href'), 'https://getreccos.com').href); c.make(); const n = c.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+      sec.querySelector('.qr-code').innerHTML = `<svg viewBox="0 0 ${n} ${n}" aria-hidden="true"><path d="${d}" fill="#0B0C1E"/></svg><span class="qr-mid">${mark('fine', 'var(--ink)', 12)}</span>`; sec.querySelector('.qr').classList.add('up'); };
+    document.head.append(s);
+  };
+  if (!('IntersectionObserver' in window)) { near(); sec.classList.add('in'); return; }
+  const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); near(); } }, { rootMargin: '900px 0px' }); io.observe(sec);
+  const seen = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { seen.disconnect(); sec.classList.add('in'); } }, { threshold: .3 }); seen.observe(sec);
 }
 // Their stamps (the design system's Stamp): three places in a suburb wake its stamp, ten seal it, in foil. Worked out here
 // from their reccos, as the app does; the drawings are the app's (scripts/site/stamps.mjs).
@@ -1113,13 +1309,13 @@ function mapBook(app, { first, now, thumb, from, find, reveal }) {
   let left = null; // how far down the list you were, to come back to
   const flip = (up) => {
     if (up === book.classList.contains('mapping')) return;
-    if (up) left = from() < 62 ? scrollY : null;
+    if (up) left = from() < 72 ? scrollY : null;
     undock(); book.classList.toggle('mapping', up);
     if (mb) { mb.innerHTML = up ? `${icon('list', 17, 'var(--ink)')}<span>List</span>` : `${icon('map', 17, 'var(--ink)')}<span>Map</span>`; if (!RM.matches) mb.lastChild.animate([{ opacity: 0, transform: `translateY(${up ? 12 : -12}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.9,.3,1)' }); } // the word rolls over
     if (lm) { lm.querySelectorAll('button').forEach((x) => { const sel = (x.dataset.m === 'map') === up; x.setAttribute('aria-checked', String(sel)); x.tabIndex = sel ? 0 : -1; }); thumb(true); }
     if (!up) { if (left) scrollTo(0, left); list.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
     atlas.open(...now());
-    scrollBy({ top: from() - 61, behavior: RM.matches || left ? 'auto' : 'smooth' });
+    scrollBy({ top: from() - 71, behavior: RM.matches || left ? 'auto' : 'smooth' });
   };
   if (mb) mb.addEventListener('click', () => flip(!book.classList.contains('mapping')));
   if (lm) {
@@ -1128,7 +1324,7 @@ function mapBook(app, { first, now, thumb, from, find, reveal }) {
   }
   const side0 = () => { if (!atlas.up) { atlas.up = true; atlas.open(...now()); } };
   const side = () => { undock(); if (atlas.up && wide.matches) return atlas.open(...now()); if (wide.matches && book.classList.contains('mapped')) side0(); };
-  setTimeout(side, 900); wide.addEventListener('change', side); // after the arrival, so neither waits for the other
+  setTimeout(() => { if (!atlas.up) side(); }, 900); wide.addEventListener('change', side); // after the arrival, so neither waits for the other
   const at = (e) => { const x = e.target.closest('.row, .crow, .tile'), el = x && (x.dataset.v ? x : x.querySelector('[data-v]')); atlas.point(el ? Number(el.dataset.v) : null); };
   list.addEventListener('mouseover', at); list.addEventListener('mouseleave', () => atlas.point(null));
   list.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) at(e); }); list.addEventListener('focusout', () => atlas.point(null));
@@ -1140,7 +1336,7 @@ function mapBook(app, { first, now, thumb, from, find, reveal }) {
   let most = 0;
   const cut = () => { if (card.classList.contains('dock')) card.style.setProperty('--cut', `${Math.max(0, Math.round(Math.min(box.getBoundingClientRect().bottom - innerHeight, most)))}px`); };
   // The part of the map the card leaves free, from the map's top.
-  const free = () => { const m = box.getBoundingClientRect(); return [Math.max(0, (wide.matches ? 62 : Math.max(62, ctl.getBoundingClientRect().bottom)) - m.top), m.height - lift() - card.offsetHeight - 24]; };
+  const free = () => { const m = box.getBoundingClientRect(); return [Math.max(0, (wide.matches ? 72 : Math.max(72, ctl.getBoundingClientRect().bottom)) - m.top), m.height - lift() - card.offsetHeight - 24]; };
   const roomy = () => box.clientHeight - card.offsetHeight - 108, under = ([t, b], c = 0) => { most = Math.min(roomy(), c + Math.max(0, (b - t) / 2 - 40)); cut(); return [t, b]; };
   let again = 0;
   const lift = () => parseFloat(card.style.getPropertyValue('--cut')) || 0;
@@ -1155,29 +1351,19 @@ function mapBook(app, { first, now, thumb, from, find, reveal }) {
     if (reveal) reveal(id, v, r, far);
     placeCard(v, r || null, first, el.el || el, { box, done: () => { card.classList.remove('dock'); card.style.removeProperty('--cut'); document.body.append(card); lit(null); atlas.hold(null); } });
     const wk = card.querySelector('button.fact[aria-expanded]'); if (wk) wk.addEventListener('click', () => settle(RM.matches ? 0 : 390)); // its week opens: the pin moves up with it
-    const row = lit(id), m = box.getBoundingClientRect(), seen = Math.min(innerHeight, m.bottom) - Math.max(62, m.top);
+    const row = lit(id), m = box.getBoundingClientRect(), seen = Math.min(innerHeight, m.bottom) - Math.max(72, m.top);
     // Too little of the map in view for the two of them: the page goes down to it.
-    const go = wide.matches ? (far || seen < 430 ? Math.max(0, book.getBoundingClientRect().top - 74) : 0) : seen < card.offsetHeight + 108 ? Math.max(0, m.bottom - innerHeight + 8) : 0;
+    const go = wide.matches ? (far || seen < 430 ? Math.max(0, book.getBoundingClientRect().top - 84) : 0) : seen < card.offsetHeight + 108 ? Math.max(0, m.bottom - innerHeight + 8) : 0;
     most = go ? 0 : roomy(); cut();
     atlas.hold(id, go ? under([0, m.height - card.offsetHeight - 24]) : under(free(), lift()));
     // Picked on the map: its row comes into view, if it wasn't.
-    let by = go; if (row && wide.matches && (el.map || far)) { const q = row.getBoundingClientRect(), top = ctl.getBoundingClientRect().height + 74 + 12; if (go || q.top < top || q.bottom > innerHeight - 24) by = Math.max(go, 0) && q.bottom - go < innerHeight - 24 ? go : q.top - Math.max(top, innerHeight * .36); if (scrollY + by < scrollY + book.getBoundingClientRect().top - 74) by = book.getBoundingClientRect().top - 74; }
+    let by = go; if (row && wide.matches && (el.map || far)) { const q = row.getBoundingClientRect(), top = ctl.getBoundingClientRect().height + 84 + 12; if (go || q.top < top || q.bottom > innerHeight - 24) by = Math.max(go, 0) && q.bottom - go < innerHeight - 24 ? go : q.top - Math.max(top, innerHeight * .36); if (scrollY + by < scrollY + book.getBoundingClientRect().top - 84) by = book.getBoundingClientRect().top - 84; }
     if (Math.abs(by) > 1) scrollBy({ top: by, behavior: RM.matches ? 'auto' : 'smooth' });
   };
   app.addEventListener('click', (e) => { const el = e.target.closest('[data-v]'); if (el) open(el); });
   app.addEventListener('keydown', (e) => { const el = e.target.closest && e.target.closest('[data-v]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(el); } });
   return { atlas, undock };
 }
-// The four marks at the end play in turn, 600ms apart (Discover's sign-off), only while they're on screen.
-function signOff(box) {
-  if (!box || RM.matches || !window.IntersectionObserver) return;
-  let on = false;
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !on) { on = true; box.innerHTML = CATS.map(([k, , , hue], i) => live(k, hue, 34, 'loop', i * 600)).join(''); }
-    box.classList.toggle('still', !e.isIntersecting);
-  }, { threshold: .4 }).observe(box);
-}
-
 // Links look like getreccos.com/simon and getreccos.com/p/123; the old ?u= and ?p= forms still work.
 const SEGS = location.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
 function username() { const u = new URLSearchParams(location.search).get('u'); if (u) return u; const seg = SEGS.length === 1 ? SEGS[0].replace(/^@/, '') : null; return seg && seg !== 'index.html' && /^[a-z0-9._]{1,30}$/i.test(seg) ? seg : null; }
@@ -1258,20 +1444,31 @@ async function main() {
   const ones = p.is_creator ? [] : CATS.map(([k]) => by[k][0]).filter(Boolean);
   let cat = (CATS.find(([k]) => (reccos.length ? by[k].length : wants.some((w) => w.venue.category === k))) || CATS[0])[0];
   const their = p.is_creator ? [] : stampsOf(reccos, weeks), had3 = their.length, some3 = `${had3} ${had3 === 1 ? 'stamp' : 'stamps'}`, top3 = their.slice(0, 4).map(stampSpot).join('');
-  const head = `<header><a class="lockup" href="/" aria-label="${esc(first.toLowerCase())}’s reccos. Go to the reccos home page" style="font-size:${lockSize}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</a>
-    <button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></header>
-    <div class="who"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}</div>
-    <div><div class="handle">@${esc(p.username)} ${p.claimed_at ? mark('verified', 'var(--verified)', 15) : ''}</div>
-    <div class="meta">${reccos.length} ${reccos.length === 1 ? 'recco' : 'reccos'}${p.creator_focus ? ' · ' + esc(p.creator_focus) : ''}</div>${p.instagram || p.tiktok ? `<div class="meta soc">${p.instagram ? `<a href="https://www.instagram.com/${esc(p.instagram)}/" aria-label="Instagram, @${esc(p.instagram)}">${social('ig', 16)}<span>@${esc(p.instagram)}</span></a>` : ''}${p.tiktok ? `<a href="https://www.tiktok.com/@${esc(p.tiktok)}" aria-label="TikTok, @${esc(p.tiktok)}">${social('tt', 16)}<span>@${esc(p.tiktok)}</span></a>` : ''}</div>` : ''}</div>${had3 ? `<button class="has" aria-label="${some3}. Open the diary">${top3}<span>${some3}</span>${icon('right', 15, 'var(--faint)')}</button>` : ''}</div>
-    ${p.is_creator && !p.claimed_at ? `<p class="made">Put together by reccos from ${esc(word)}’s TikToks. <button type="button" onclick="openSheet(document.getElementById('isyou'))">Is this you?</button></p>` : ''}`;
+  // The top of the page (30 Dec): who they are, in one short block so the list starts high. Behind a creator's name is what they've
+  // been eating, dimmed and a little out of focus: a backdrop, not a door (Simon: the videos there "take the user off platform").
+  // The header above it is the site's own (siteBar), so Get the app and the way home are where they are on every page.
+  const soc = [p.tiktok && ['tt', `https://www.tiktok.com/@${esc(p.tiktok)}`, 'TikTok', p.tiktok], p.instagram && ['ig', `https://www.instagram.com/${esc(p.instagram)}/`, 'Instagram', p.instagram]].filter(Boolean);
+  const count = reccos.length, noun = p.is_creator ? (count === 1 ? 'place' : 'places') : (count === 1 ? 'recco' : 'reccos');
+  const top = (behind) => `${behind}<div class="top"><div class="av" style="background:${TINTS[p.tint % 6]};color:${ACCENTS[p.tint % 6]}">${avatar}${p.claimed_at ? `<span class="tick">${mark('verified', 'var(--verified)', 22)}</span>` : ''}</div>
+    <div class="top-n"><h1 class="lockup" aria-label="${esc(first.toLowerCase())}’s reccos" style="--em:${(4.75 + (first.length + 2) * 0.44).toFixed(2)}"><span>${esc(first.toLowerCase())}’s</span>${wordmark()}</h1>
+    <p class="lede"><b><span class="cnt" data-n="${count}">${count}</span> ${noun}.</b> ${p.creator_focus ? `${esc(p.creator_focus)}.` : p.is_creator && p.tiktok ? '' : `@${esc(p.username)}`}</p>
+    ${p.is_creator && !p.claimed_at ? `<p class="made">Made by reccos from their TikToks. <button type="button" onclick="openSheet(document.getElementById('isyou'))">Is this you?</button></p>` : ''}</div>
+    <div class="top-a">${soc.length ? `<div class="soc">${soc.map(([k, href, label, h]) => `<a href="${href}" aria-label="${label}, @${esc(h)}">${social(k, 17)}<span>@${esc(h)}</span></a>`).join('')}</div>` : ''}${had3 ? `<button class="has" aria-label="${some3}. Open the diary">${top3}<span>${some3}</span>${icon('right', 15, 'var(--faint)')}</button>` : ''}</div></div>`;
   // What they had there: their own photo of it, else the place's, else a still of their video, else the kind of place.
   const dishPic = (v) => { const c = CATS.find((x) => x[0] === v.category), k = clip.get(v.id); const url = had.get(v.id) || photoOf(v) || (k && k.at ? `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}` : null);
     return { ground: c[4], html: url ? `<img src="${esc(url)}" alt="" loading="lazy" data-cat="${v.category}">` : mark(v.category, c[3], 30) }; };
   const ago = (t) => { const d = new Date(t), n = new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), k = Math.round((day(n) - day(d)) / 864e5);
     return k <= 0 ? 'today' : k < 7 ? `${k}d ago` : k < 63 ? `${Math.floor(k / 7)}w ago` : d.toLocaleDateString('en-AU', d.getFullYear() === n.getFullYear() ? { month: 'short' } : { month: 'short', year: 'numeric' }).replace('Sept', 'Sep'); };
   const creatorRow = (r) => { const v = r.venue, k = clip.get(v.id), ph = dishPic(v), play = '<span class="play"><svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1.4 1.4 0 0 0 2.1 1.2l13-7.8a1.4 1.4 0 0 0 0-2.4l-13-7.8A1.4 1.4 0 0 0 7 4.2z" fill="#ECEBFF"/></svg></span>';
-    const photo = k && p.tiktok ? `<a class="dish" style="background:${ph.ground}" href="https://www.tiktok.com/@${esc(p.tiktok)}/video/${esc(k.id)}" target="_blank" rel="noopener" aria-label="Watch ${esc(word)}’s video of ${esc(v.name)} on TikTok">${ph.html}${play}</a>` : `<div class="dish" style="background:${ph.ground}">${ph.html}</div>`;
+    const photo = `<div class="dish"${k && k.at ? ` data-loop="${loopOf(k)}"` : ''} style="background:${ph.ground}">${ph.html}${k && k.at ? play : ''}</div>`;
     return `<div class="crow">${photo}<div class="grow" data-v="${v.id}" role="button" aria-haspopup="dialog" tabindex="0"><div class="name">${esc(v.name)}</div>${r.dish ? `<div class="had">${esc(r.dish)}</div>` : ''}<div class="sub">${[esc(v.cuisine || ''), esc(v.suburb || ''), ago(when(r))].filter(Boolean).join(' · ')}</div></div>${r.scored ? `<div class="num ${r.reaction}">${fmt(r.score)}</div>` : ''}</div>`; };
+  const stillOf = (k) => `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/still.jpg?v=${k.at}`;
+  const loopOf = (k) => `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.id}/loop.mp4?v=${k.at}`;
+  // A place's card plays their video of it where its photo would be, so watching doesn't mean leaving; the full one is a link there.
+  reccos.forEach((x) => { const k = clip.get(x.venue_id); if (k && k.at && p.tiktok) x.clip = { loop: loopOf(k), still: stillOf(k), href: `https://www.tiktok.com/@${p.tiktok}/video/${k.id}` }; });
+  // Behind their name: their newest videos in one row, upright as they were filmed, at half speed.
+  const reel = p.is_creator ? reccos.filter((x) => x.clip).sort((a, b) => when(b) - when(a)).slice(0, 7).map((x) => x.clip) : [];
+  const behind = reel.length > 2 ? `<div class="bg${guides.length ? '' : ' short'}" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => reel[i % reel.length]).map((k) => `<span><video muted loop playsinline preload="none" tabindex="-1" poster="${esc(k.still)}" data-src="${esc(k.loop)}"></video></span>`).join('')}</div>` : '';
   const four = pins.map((t) => reccos.find((r) => r.venue_id === t.venue_id)).filter(Boolean).slice(0, 4);
   // The drawing pin, turned about its point, which stays in the photo; the cc eyes cut out of it.
   const eyeAt = (x, i, k) => `<clipPath id="dp${k}${i}"><ellipse cx="${x}" cy="17.5" rx="5.8" ry="8.06"/></clipPath><ellipse cx="${x}" cy="17.5" rx="4.46" ry="6.2" fill="#0B0C1E"/><g clip-path="url(#dp${k}${i})"><rect x="${x - 1.8}" y="15.02" width="10.27" height="4.96" rx="1.88" fill="#F5303F" transform="translate(${x} 17.5) skewX(-10) translate(${-x} -17.5)"/></g>`;
@@ -1290,8 +1487,12 @@ async function main() {
     f.classList.add('tight');
   };
   addEventListener('resize', fitFour);
-  // A foodie's Guides, in the app's band: each opens its own page, still from whoever shared this one.
-  const guidesHtml = guides.length ? `<section class="gband" aria-labelledby="gband-h"><div class="gbh"><h2 id="gband-h">${esc(word)}’s Guides</h2><span role="img" aria-label="${guides.length} ${guides.length === 1 ? 'Guide' : 'Guides'}">${guides.length}</span><button hidden aria-label="See all ${guides.length} Guides">See all</button></div><div class="grail">${guides.map((g) => guideCard(g, (reccos.find((r) => r.venue_id === Number(g.venue_ids[0])) || {}).venue, /^[a-z0-9._]{2,30}$/.test(sharer) && sharer)).join('')}</div></section>` : '';
+  // A foodie's Guides in one row: each opens its own page, still from whoever shared this one. Each cover is what they had at
+  // its first place, since nine stills of the same face told you nothing about what's in them.
+  const okSharer = /^[a-z0-9._]{2,30}$/.test(sharer) && sharer, byId = new Map(reccos.map((x) => [x.venue_id, x.venue]));
+  const gcard = (g) => { const n = g.venue_ids.length, pics = g.venue_ids.map((x) => byId.get(Number(x))).filter(Boolean).map((v) => had.get(v.id) || photoOf(v)).filter(Boolean), cover = pics[0] || guideStill(g);
+    return `<a class="gc" href="/g/${g.id}${okSharer ? `?from=${encodeURIComponent(okSharer)}` : ''}"><span class="gc-p">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" data-cat="restaurants">` : ''}</span><span class="gc-t"><span>${esc(g.kicker || 'Made by reccos')}</span><b>${esc(g.title)}</b><span>${n} ${n === 1 ? 'place' : 'places'}</span></span></a>`; };
+  const guidesHtml = guides.length ? `<section class="guides" aria-labelledby="gband-h"><div class="gu-h"><h2 id="gband-h">Guides</h2><div class="gu-n" hidden><button aria-label="Back">${icon('right', 20, 'var(--ink)')}</button><button aria-label="More Guides">${icon('right', 20, 'var(--ink)')}</button></div></div><div class="gu-r">${guides.map(gcard).join('')}</div></section>` : '';
   const lead = four.length || ones.length; // with neither, the tabs and rows come straight after the name
   const tabMark = (k, hue, on) => (on ? live(k, hue, 32) : mark(k, hue, 30));
   // Which list, and which kind of place. Long ones open on their first few, with the rest behind See all.
@@ -1328,10 +1529,9 @@ async function main() {
   const tabName = (k) => CATS.find((x) => x[0] === k)[1] + (lists[on][k].length ? `, ${lists[on][k].length}` : '');
   const countOf = (k) => (lists[on][k].length ? `<span class="count">${lists[on][k].length}</span>` : '');
   const tabs = `<div class="tabs" role="tablist" aria-label="Kinds of place"${lead ? '' : ' style="--at:.3s"'}>${CATS.map(([k, label, , hue]) => `<button class="tab" role="tab" id="tab-${k}" aria-controls="rows" aria-label="${tabName(k)}" tabindex="${k === cat ? 0 : -1}" aria-selected="${k === cat}" style="--hue:${hue}" data-k="${k}"><span class="mk"><span class="m">${tabMark(k, hue, k === cat)}</span>${countOf(k)}</span>${label}</button>`).join('')}</div>`;
-  const closing = `<div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px" class="end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div><button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button></div></div>`;
   app.classList.add('wide');
   const both = four.length && ones.length;
-  arrive(app, `${head}<div class="tops${both ? ' both' : ''}"><div>${fourHtml}</div><div>${onesHtml ? `<h2 class="fourh hd1">${esc(word)}’s #1s</h2>` : ''}${onesHtml}</div></div>${guidesHtml}<section class="book${reccos.length || wants.length ? ' mapped' : ''}"><div class="side"><div class="ctl">${views ? `<div class="views">${views}${mapb}</div>` : ''}${tabs}</div><div class="list" id="rows" role="tabpanel" aria-labelledby="tab-${cat}"></div></div>${mapBox(`${esc(word)}’s reccos on a map`)}</section>${closing}`);
+  arrive(app, `${top(behind)}<div class="tops${both ? ' both' : ''}"><div>${fourHtml}</div><div>${onesHtml ? `<h2 class="fourh hd1">${esc(word)}’s #1s</h2>` : ''}${onesHtml}</div></div>${guidesHtml}<section class="book${reccos.length || wants.length ? ' mapped' : ''}"><div class="side">${p.is_creator && reccos.length ? '<h2 class="side-h">Every place, newest first.</h2>' : ''}<div class="ctl">${views ? `<div class="views">${views}${mapb}</div>` : ''}${tabs}</div><div class="list" id="rows" role="tabpanel" aria-labelledby="tab-${cat}"></div></div>${mapBox(`${esc(word)}’s reccos on a map`)}</section>${theEnd(`That’s ${esc(word)}’s reccos.`, document.getElementById('joinlink').getAttribute('href'))}`);
   fitFour();
   const list = app.querySelector('.list');
   const thumb = thumbs(app);
@@ -1381,6 +1581,7 @@ async function main() {
     sw.addEventListener('keydown', (e) => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); pick(order[(order.indexOf(on) + (/Right|Down/.test(e.key) ? 1 : order.length - 1)) % order.length]); sw.querySelector('[aria-checked=true]').focus(); });
   }
   list.addEventListener('click', (e) => {
+    const dish = e.target.closest('.crow .dish'); if (dish) { dish.parentNode.querySelector('[data-v]').click(); return; }
     const st = e.target.closest('button.stampb');
     const fix = (next) => { spot = next; undock(); list.querySelectorAll('button.stampb').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.spot === spot))); const d = list.querySelector('.dbody'); d.innerHTML = dbody(); d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); atlas.set(...now(), true); };
     if (st) {
@@ -1409,20 +1610,11 @@ async function main() {
       if (!list.querySelector(`[data-v="${id}"]`) && on !== 'diary') { opened.add(on + cat); undock(); fill(0); }
     } });
   const has = app.querySelector('.has');
-  if (has) has.addEventListener('click', () => { pick('diary'); if (sw) sw.querySelector('[aria-checked=true]').focus({ preventScroll: true }); scrollBy({ top: book.getBoundingClientRect().top - 74, behavior: RM.matches ? 'auto' : 'smooth' }); });
+  if (has) has.addEventListener('click', () => { pick('diary'); if (sw) sw.querySelector('[aria-checked=true]').focus({ preventScroll: true }); scrollBy({ top: book.getBoundingClientRect().top - 84, behavior: RM.matches ? 'auto' : 'smooth' }); });
   if (stamps.length) setTimeout(() => inkStamps(app), 300);
-  topBar(app, `${esc(first.toLowerCase())}’s`);
-  lean(app.querySelector('.ones')); lean(app.querySelector('.gband .grail'));
-  // On a wide window the Guides sit in columns, two rows of them with the rest behind See all, so the list stays close.
-  // Under their four or number ones it's one row, or the list would start off the first screen.
-  const band = app.querySelector('.gband');
-  if (band) {
-    const rail = band.querySelector('.grail'), cards = [...rail.children], all = band.querySelector('button'), wide = matchMedia('(min-width: 1000px)');
-    const fold = () => { const n = wide.matches && !all.dataset.on ? getComputedStyle(rail).gridTemplateColumns.split(' ').length * (lead ? 1 : 2) : cards.length; cards.forEach((x, i) => { x.hidden = i >= n; }); all.hidden = cards.length <= n; };
-    all.addEventListener('click', () => { const next = cards.find((x) => x.hidden); all.dataset.on = '1'; fold(); if (next) next.focus(); });
-    fold(); addEventListener('resize', fold);
-  }
-  signOff(app.querySelector('.closing .marks'));
+  siteBar(app, `${esc(first.toLowerCase())}’s`);
+  lean(app.querySelector('.ones')); lean(app.querySelector('.gu-r'));
+  backdrop(app); rowPlay(list); countUp(app.querySelector('.cnt')); guideNav(app.querySelector('.guides')); finish(app.querySelector('.fin'));
 }
 // A shared place (8 Dec: the place page's share button sends ?p=<venue id>&from=<sharer>). The place card as the page,
 // who's reccoed it, then the way in: Open in reccos goes straight to the place in the app (reccos://place/<id>), and
@@ -1533,28 +1725,26 @@ async function guidePage(app, gid) {
   const next = [...others].sort((a, b) => (b.kind === 'consensus') - (a.kind === 'consensus'));
   const more = next.length ? `<section class="gmore"><h2>${all ? 'Made from their Guides' : 'More Guides'}</h2><div class="grail">${next.map(gcard).join('')}</div></section>` : '';
   const sw = `<div class="sw lm" role="radiogroup" aria-label="List or map">${['list', 'map'].map((m) => `<button role="radio" aria-checked="${m === 'list'}" tabindex="${m === 'list' ? 0 : -1}" data-m="${m}">${icon(m, 16, 'currentColor')}${m === 'list' ? 'List' : 'Map'}</button>`).join('')}</div>`;
-  const getApp = `<button class="pill" onclick="openSheet(document.getElementById('get'))"><span class="chip"><span class="e">${mark('fine', '#0B0C1E', 14)}</span></span>Get the app</button>`;
+  const by1 = sp ? sp.username : p ? p.username : null;
   document.title = `${full} · reccos`;
   app.classList.add('wide');
-  arrive(app, `<header><a class="lockup home" href="/">${wordmark()}</a>${getApp}</header>${sp ? `<p class="note sentg">${esc(nameOf(sp))} sent you a Guide</p>` : ''}
+  arrive(app, `${sp ? `<p class="note sentg">${esc(nameOf(sp))} sent you a Guide</p>` : ''}
     <section class="book guide mapped"><div class="side">${hero}<div class="ctl"><div class="views">${sw}</div></div><div class="list">${places.map(row).join('')}</div>
       <div class="gend">${mark('want', 'var(--ink)', 24)}<h2>${owner ? `That’s ${esc(owner)}’s ${n}` : `That’s all ${n}`}</h2><p class="note" style="margin:0">Save Guide to keep them on your Keen list</p></div>${more}</div>${mapBox(`${esc(full)}, on a map`)}</section>
-    <div class="closing"><div><h3>make your own reccos</h3><div class="note">Recco where you eat and drink, then share one link.</div></div><div style="display:flex;flex-direction:column;gap:14px" class="end"><div class="marks">${CATS.map(([k, , , hue]) => mark(k, hue, 34)).join('')}</div>${getApp}</div></div>`);
+    ${theEnd(owner ? `Like ${esc(owner)}’s Guide?` : 'Like this Guide?', by1 ? `/join/?from=${encodeURIComponent(by1)}${sp && p && p.username !== sp.username ? `&u=${encodeURIComponent(p.username)}` : ''}` : '/join/')}`);
   const none = { scored: false }, shown = places.map((v) => ({ venue: v, ...(recOf.get(v.id) || none) }));
   const thumb = thumbs(app);
   mapBook(app, { first: owner || 'reccos', now: () => [shown, 'been', 'mixed'], thumb, from: () => app.querySelector('.gsave').getBoundingClientRect().bottom + 12, // the switch's own seat, not where it's stuck
     find: (x) => ({ v: places.find((v) => v.id === x), r: recOf.get(x) || none }) });
   app.querySelector('.save').addEventListener('click', () => openSheet(document.getElementById('get')));
   // The two ways in: to this Guide in the app, or through the invite of whoever sent it (or whose it is).
-  const by1 = sp ? sp.username : p ? p.username : null;
   document.getElementById('getline').textContent = `${sp ? `${nameOf(sp)} sent you a Guide. Open it` : 'Open this Guide'} in the app to save its ${some(n, 'place')} to your Keen list.`;
   if (!sp) document.querySelector('#openline .note').hidden = true; // "We’ll know who sent you", when nobody did
   document.getElementById('openapp').href = `reccos://guide/${g.id}${sp ? `?sharer=${encodeURIComponent(sp.username)}` : ''}`;
   document.getElementById('openline').style.display = '';
   document.getElementById('joinlink').href = by1 ? `/join/?from=${encodeURIComponent(by1)}${sp && p && p.username !== sp.username ? `&u=${encodeURIComponent(p.username)}` : ''}` : GET_APP;
-  topBar(app, '');
-  lean(app.querySelector('.grail'));
-  signOff(app.querySelector('.closing .marks'));
+  siteBar(app, '');
+  lean(app.querySelector('.grail')); finish(app.querySelector('.fin'));
 }
 const GET_APP = 'https://testflight.apple.com/join/uKRSKRaE';
 main().catch((e) => { document.getElementById('app').innerHTML = `<div class="center"><div><p class="note">Couldn’t load this just now.</p><button class="pill" style="margin:16px auto 0;padding:0 22px;min-height:44px" onclick="location.reload()">Try again</button></div></div>`; console.error(e); });
