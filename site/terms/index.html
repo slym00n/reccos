@@ -1594,6 +1594,46 @@ svg.mk{display:block;flex:none;overflow:visible}
 .sw.still .bars button.now i::after{animation:none;transform:none}
 @container pg (max-width:350px){.sw .pinside .phone{--z:.6}.srail{gap:14px}}  /* the smallest phones: narrower, or nothing peeks */
 
+/* ---------- one story (29 Dec 2026): the page invites, the app does the rest ---------- */
+/* Hero, Just ask, three foodies, My reccos, two asides, then the group chat answered beside the ticket. */
+.pin{min-height:0;align-items:center}
+.chs{position:static;align-self:center;height:auto;padding:0}
+.nav{margin:0 12px 0 auto}
+.chs .ch.now .tl i{animation:fillv var(--dur,5600ms) linear both}
+.chs .ch.done .tl i,.pin.still .chs .ch.now .tl i{animation:none;transform:none}
+@container pg (min-width:1001px){.cards .cc:nth-child(n+4){display:none}}
+@container pg (min-width:701px) and (max-width:1000px){.cards .cc:nth-child(n+5){display:none}}
+.faq-g{margin-top:0;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:72px}
+.faq-c>.h3{margin-bottom:10px}
+.crq{display:flex;flex-direction:column;align-items:flex-start;padding:36px;border-radius:24px;background:var(--n900);scroll-margin-top:120px}
+.crq .eyebrow svg{width:18px;height:18px;color:var(--blue)}
+.crq .h3{margin-top:14px;text-wrap:balance}
+.crq p{margin-top:8px;font-size:18px;line-height:27px;color:var(--mut)}
+.crq .light{margin-top:24px}
+.finale{margin-top:168px}
+.finale .pay{margin:0;padding:0;background:none;border-radius:0;overflow:visible}
+.finale .pay::before{content:none}
+.finale .end-go{margin-top:36px;align-items:flex-start;text-align:left;gap:32px;justify-content:flex-start}
+.finale .end-qr{margin-top:0}
+@container pg (max-width:700px){
+  .faq-g{grid-template-columns:minmax(0,1fr);row-gap:48px}
+  .crq{padding:28px 24px}
+  .finale{margin-top:112px}
+  /* the words, the chat that proves them, then the ticket */
+  .finale .pay{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .finale .pay-t{display:contents}
+  .finale .thread{order:1;margin-top:36px}
+  .finale .end-go{order:2;align-items:center;margin-top:40px}
+}
+/* My reccos on a wide window: heading and steps on the left, the phone on the right, all on one screen */
+@container pg (min-width:1001px){
+  section.mine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;align-content:center;row-gap:56px}
+  .mine .ahead{grid-column:1;grid-row:1;align-self:end}
+  .mine .pin{display:contents}
+  .mine .chs{grid-column:1;grid-row:2;align-self:start;gap:32px}
+  .mine .pinside{position:static;grid-column:2;grid-row:1/3;justify-self:center;align-self:center}
+}
+
 /* ---------- document pages: Terms, Privacy, Guidelines, Help (the app's legal reader, at reading width) ---------- */
 .hd-sp{flex:1}
 .hd .prog{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--slate);transform:scaleX(var(--p,0));transform-origin:0 50%;opacity:0;transition:opacity 220ms linear}

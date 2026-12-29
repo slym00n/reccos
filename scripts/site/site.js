@@ -93,6 +93,7 @@ class Component extends DCLogic {
     root.classList.toggle('cv', this.cv);
     try { if (/Android/i.test(navigator.userAgent)) root.classList.add('android'); } catch (e) {}
     this.dated();
+    this.dealFoodies();
     this.reveal();
     this.header();
     this.blink();
@@ -110,6 +111,15 @@ class Component extends DCLogic {
     this.rail();
     this.faq();
     this.film();
+  }
+
+  // A wide window shows three of the foodies, so each visit deals a different order.
+  dealFoodies() {
+    const box = this.$('.cards');
+    if (!box) return;
+    const cs = this.$$('.cc', box);
+    for (let i = cs.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [cs[i], cs[k]] = [cs[k], cs[i]]; }
+    cs.forEach((c, i) => { c.style.setProperty('--i', i); box.appendChild(c); });
   }
 
   reveal() {
@@ -151,7 +161,7 @@ class Component extends DCLogic {
     }
     const links = this.$$('.nav a');
     const map = new Map();
-    links.forEach((a) => { const s = root.querySelector(a.getAttribute('href')); if (s) map.set(s, a); });
+    links.forEach((a) => { const h = a.getAttribute('href'), s = h[0] === '#' && root.querySelector(h); if (s) map.set(s, a); });
     const top = this.$('.hero');
     if (top) map.set(top, null);
     const spy = this.io((es) => es.forEach((en) => {
@@ -549,8 +559,8 @@ class Component extends DCLogic {
     if (this.cv) { const again = () => { go(); this.later(again, 5200); }; this.later(again, 5200); }
   }
 
-  // My reccos: three steps beside a pinned phone. Wide windows follow the scroll. Narrow ones lay the three out as a row of
-  // phones to swipe, which plays through once by itself until it's touched. The canvas plays it as a story in one phone.
+  // My reccos: three steps, played through once when they come into view, then still. Wide windows play them in one phone
+  // beside the words, which are buttons. Narrow ones lay the three out as a row of phones to swipe. The canvas keeps playing.
   steps() {
     const sec = this.$('.mine');
     if (!sec) return;
@@ -574,17 +584,16 @@ class Component extends DCLogic {
       if (s) s.querySelectorAll('.cu').forEach((n) => this.count(n));
     };
     const wide = () => { const pg = this.$('.pg'); return !!pg && pg.clientWidth > 1000; };
-    const auto = () => this.cv || !wide();
     const still = () => { hand = true; if (timer) clearTimeout(timer); timer = 0; pin.classList.add('still'); };
     const slide = (i, how) => row.scrollTo({ left: slides[i].offsetLeft - (row.clientWidth - slides[i].offsetWidth) / 2, behavior: this.rm ? 'auto' : how || 'smooth' });
     const tick = () => {
       if (timer) clearTimeout(timer);
       timer = 0;
-      if (!auto() || this.rm || hand) return;
+      if (this.rm || hand) return;
       timer = this.later(() => {
-        if (!row) { if (vis) go((cur + 1) % chs.length); tick(); return; }
         if (!vis) return;
-        if (cur >= chs.length - 1) still(); else slide(cur + 1);  // the scroll moves the step on, and sets the next tick
+        if (this.cv) { go((cur + 1) % chs.length); tick(); return; }
+        if (cur >= chs.length - 1) still(); else if (row) slide(cur + 1); else { go(cur + 1); tick(); }  // the scroll moves the step on, and sets the next tick
       }, DUR);
     };
     // The row: each step's screen in a phone of its own, its words under it. The first phone is the real one; the others are
@@ -633,47 +642,28 @@ class Component extends DCLogic {
         row.remove(); row = null; slides = []; hand = false; pin.classList.remove('sw', 'still');
       }
     };
-    // Wide and scrolling: the steps and phone stay pinned, and progress through the pin's track picks the step.
-    // On a short laptop screen the pinned phone shrinks to fit under the header (at most the design's 0.8).
+    // On a short laptop screen the phone shrinks to fit under the header (at most the design's 0.8).
     const fit = () => {
       if (this.cv) { sec.style.removeProperty('--pz'); return; }
       sec.style.setProperty('--pz', Math.max(0.6, Math.min(0.8, (window.innerHeight - 178) / 844)).toFixed(3));
     };
     fit();
-    const run = () => Math.max(1, pin.offsetHeight - (side ? side.offsetHeight : 0));
-    const fills = chs.map((c) => c.querySelector('.tl'));
-    const byScroll = () => {
-      if (list) list.classList.toggle('auto', auto());
-      if (auto() || !pin) return;
-      const p = (110 - pin.getBoundingClientRect().top) / run();
-      go(Math.max(0, Math.min(chs.length - 1, Math.floor(p * chs.length))));
-      // The rail fills with the scroll, so it shows how far through the three steps you are.
-      fills.forEach((f, i) => { if (f) f.style.setProperty('--f', Math.max(0, Math.min(1, p * chs.length - i)).toFixed(3)); });
-    };
-    const jump = (i) => {
-      if (row) return;  // the row takes its own taps
-      if (auto() || !pin) { go(i); tick(); return; }
-      const y = window.scrollY + pin.getBoundingClientRect().top - 110 + ((i + 0.5) / chs.length) * run();
-      window.scrollTo({ top: Math.max(0, y), behavior: this.rm ? 'auto' : 'smooth' });
-    };
+    const jump = (i) => { if (!row) { still(); cur = -1; go(i); } };  // the row takes its own taps
     chs.forEach((c, i) => this.on(c, 'click', () => jump(i)));
     bars.forEach((b, i) => this.on(b, 'click', () => { if (row) { still(); slide(i); } else { go(i); tick(); } }));
     lay();
     go(0);
-    let raf = 0;
-    this.on(window, 'scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; byScroll(); }); }, { passive: true });
-    byScroll();
     const seen = this.io((es) => es.forEach((en) => {
       const was = vis;
       vis = en.isIntersecting || this.cv;
-      if (!vis || was || !auto()) return;
+      if (!vis || was) return;
       if (row) { play(scrs[cur]); const k = cur; if (!hand) { cur = -1; go(k); } tick(); }  // on from where it was
-      else { cur = -1; go(0); tick(); }
+      else if (!hand) { cur = -1; go(0); tick(); }
     }), { threshold: 0.3 });
-    if (seen && pin) seen.observe(pin); else vis = true;
+    if (seen && side) seen.observe(side); else vis = true;  // the phone: on wide windows .pin has no box of its own
     tick();
     let rt = 0;
-    this.on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => { const was = !!row, k = Math.max(0, cur); fit(); lay(); if (row) { if (!was) go(0); else slide(k, 'auto'); } tick(); byScroll(); }, 200); });
+    this.on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => { const was = !!row, k = Math.max(0, cur); fit(); lay(); if (row) { if (!was) go(0); else slide(k, 'auto'); } else go(k); tick(); }, 200); });
   }
 
   // The payoff thread picks up where the hero's chat left off.
