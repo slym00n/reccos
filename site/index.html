@@ -1468,7 +1468,7 @@ svg.mk{display:block;flex:none;overflow:visible}
 .fi{display:block;aspect-ratio:1;border-radius:28%;overflow:hidden;transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--ds,1));transition:transform 220ms var(--bounce)}
 .fi img{display:block;width:100%;height:100%;object-fit:cover;background:var(--n700)}
 .you .fi{display:grid;place-items:center;background:var(--red);color:var(--n950);font-size:15px;font-weight:700;letter-spacing:-.3px}
-.fc b{position:absolute;z-index:3;left:50%;bottom:100%;margin-bottom:16px;padding:7px 12px 8px;border-radius:12px;background:var(--ink);color:var(--n950);font-size:14px;line-height:18px;font-weight:700;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,8px) scale(.9);transform-origin:50% 100%;transition:opacity 120ms linear,transform 220ms var(--snap)}
+.fc b{position:absolute;z-index:3;left:calc(50% + var(--cx,0px));bottom:100%;margin-bottom:16px;padding:7px 12px 8px;border-radius:12px;background:var(--ink);color:var(--n950);font-size:14px;line-height:18px;font-weight:700;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,8px) scale(.9);transform-origin:50% 100%;transition:opacity 120ms linear,transform 220ms var(--snap)}
 .fc b i{display:block;font-style:normal;font-size:12px;line-height:15px;font-weight:500;opacity:.7}
 .fc.at,.fc:focus-visible{z-index:2}
 .fc.at b,.fc:focus-visible b{opacity:1;transform:translate(-50%,0)}
@@ -1477,11 +1477,11 @@ svg.mk{display:block;flex:none;overflow:visible}
 .js .crowd .fi{opacity:0}
 .js .crowd.in .fi{opacity:1;animation:fcin 460ms var(--bounce) calc(120ms + var(--i,0)*14ms) backwards}
 @keyframes fcin{from{opacity:0;transform:translateY(20px) scale(.5)}}
-.rm .crowd .fi{opacity:1!important;animation:none!important;transform:none!important;transition:none}
+.rm .crowd .fi{opacity:1!important;animation:none!important;transform:none!important;transition:none}.rm .fc b{transform:translate(-50%,0)}
 @container pg (max-width:1000px){.cr-f{grid-template-columns:repeat(var(--c3),minmax(0,1fr))}}
 @container pg (max-width:700px){.crowd{margin-top:20px}.cr-n{font-size:22px;line-height:28px}
-  .cr-f{margin:14px -20px 0;padding:0 20px;grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:60px;overflow-x:auto;scrollbar-width:none}.cr-f::-webkit-scrollbar{display:none}
-  .fc b{display:none}}
+  .cr-f{margin:8px -20px -6px;padding:6px 20px;grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:60px;overflow-x:auto;scrollbar-width:none}.cr-f::-webkit-scrollbar{display:none}
+  .fc b{display:none}.fi{transform:none}}
 
 </style>
 </head>
@@ -2570,7 +2570,7 @@ Object.assign(Component.prototype, {
 // Reduce Motion: all at rest.
 Object.assign(Component.prototype, {
   cardsFx() {
-    if (this.rm) return;
+    if (this.rm) { this.dock(); return; }  // the names still come up; nothing moves
     this.root.classList.add('cfx');
     this.tilt();
     this.turn();
@@ -2594,6 +2594,15 @@ Object.assign(Component.prototype, {
     };
     count();
     this.on(window, 'resize', count);
+    // A name stays inside the margins at either end of a row, under the mouse or by keyboard.
+    const place = (e) => {
+      const f = e.target.closest('.fc'), b = f && f.querySelector('b');
+      if (!b) return;
+      const g = box.getBoundingClientRect(), r = f.getBoundingClientRect(), m = r.left + r.width / 2, h = b.offsetWidth / 2;
+      b.style.setProperty('--cx', (Math.max(g.left + h, Math.min(g.right - h, m)) - m).toFixed(1) + 'px');
+    };
+    this.on(box, 'pointerover', place);
+    this.on(box, 'focusin', place);
   },
 
   // Dock (React Bits), for the faces: the one under the mouse grows and says who it is, and the ones round it make room.

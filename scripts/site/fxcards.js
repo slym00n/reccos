@@ -3,7 +3,7 @@
 // Reduce Motion: all at rest.
 Object.assign(Component.prototype, {
   cardsFx() {
-    if (this.rm) return;
+    if (this.rm) { this.dock(); return; }  // the names still come up; nothing moves
     this.root.classList.add('cfx');
     this.tilt();
     this.turn();
@@ -27,6 +27,15 @@ Object.assign(Component.prototype, {
     };
     count();
     this.on(window, 'resize', count);
+    // A name stays inside the margins at either end of a row, under the mouse or by keyboard.
+    const place = (e) => {
+      const f = e.target.closest('.fc'), b = f && f.querySelector('b');
+      if (!b) return;
+      const g = box.getBoundingClientRect(), r = f.getBoundingClientRect(), m = r.left + r.width / 2, h = b.offsetWidth / 2;
+      b.style.setProperty('--cx', (Math.max(g.left + h, Math.min(g.right - h, m)) - m).toFixed(1) + 'px');
+    };
+    this.on(box, 'pointerover', place);
+    this.on(box, 'focusin', place);
   },
 
   // Dock (React Bits), for the faces: the one under the mouse grows and says who it is, and the ones round it make room.
