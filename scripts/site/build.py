@@ -74,7 +74,7 @@ def wm(cls='', label='reccos', live=True, color='currentColor'):
                   '</mask>') % (i, k, cx - 118, cx - 118, cx - 44, cx, -cx, cx - 34, cx, -cx)
         eyes += '<ellipse cx="%.1f" cy="150" rx="108" ry="150" mask="url(#%s%d)"/>' % (cx, i, k)
     a11y = ('role="img" aria-label="%s"' % e(label)) if label else 'aria-hidden="true" focusable="false"'
-    return ('<svg class="wm%s%s" viewBox="0 -2 1116.65 304" %s><defs>%s</defs>'
+    return ('<svg class="wm%s%s" viewBox="0 -2 1117.64 304" %s><defs>%s</defs>'
             '<g fill="%s"><path d="%s" fill-rule="evenodd"/>%s</g></svg>') % (' live' if live else '', (' ' + cls) if cls else '', a11y, masks, color, LET, eyes)
 
 def mk(sym, cls='', style=''):
@@ -370,7 +370,7 @@ def overlays():
         masks += ('<mask id="lch%d" maskUnits="userSpaceOnUse" x="%.1f" y="-6" width="236" height="312"><rect x="%.1f" y="-6" width="236" height="312" fill="#fff"/>'
                   '<rect x="%.1f" y="70" width="344" height="160" rx="60" fill="#000" transform="translate(%.1f 150) skewX(-10) translate(%.1f -150)"/></mask>') % (k, cx - 118, cx - 118, cx - 44, cx, -cx)
         eyes += '<ellipse cx="%.1f" cy="150" rx="108" ry="150" mask="url(#lch%d)"/>' % (cx, k)
-    launch = ('<div class="launch" aria-hidden="true"><svg viewBox="0 -2 1116.65 304"><defs>%s</defs><g fill="#ECEBFF">'
+    launch = ('<div class="launch" aria-hidden="true"><svg viewBox="0 -2 1117.64 304"><defs>%s</defs><g fill="#ECEBFF">'
               '<path class="lre" d="%s" fill-rule="evenodd"/><path class="los" d="%s" fill-rule="evenodd"/><g class="eyes">%s</g></g></svg></div>') % (masks, RE, OS, eyes)
     # The walkthrough's player, only once there's a film to play (FILM): it plays in the player's own frame, with sound.
     film = ('<div class="film" role="dialog" aria-modal="true" aria-label="How reccos works"><div class="film-bg"></div>'

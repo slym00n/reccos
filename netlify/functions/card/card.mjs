@@ -67,7 +67,7 @@ export async function draw(p) {
   const COL = 249, GAP = 28, W = pinned ? COL - 12 : COL, H = Math.round(COL * 1.04) - (pinned ? 12 : 0);
   const [face, ...pics] = await Promise.all([p.avatar_path ? small(storage('avatars', p.avatar_path), 200, 200) : null, ...four.map((r) => (r.url ? small(r.url, W * 2, H * 2) : null))]);
   // The lockup: their name in Thin, then the wordmark, as big as fits beside their face.
-  let name = nameOf(thin, p), who = `${name}’s`, z = 90; const span = () => wide(thin, who, z) - who.length * .02 * z + .17 * z + z * 1.045 * 1116.65 / 304;
+  let name = nameOf(thin, p), who = `${name}’s`, z = 90; const span = () => wide(thin, who, z) - who.length * .02 * z + .17 * z + z * 1.045 * 1117.64 / 304;
   while (z > 40 && span() > 924) z -= 1;
   while (name.length > 1 && span() > 924) { name = name.slice(0, -1); who = `${name}…’s`; }
   const base = 112 + z * .36, nameW = wide(thin, who, z) - who.length * .02 * z, wm = z * 1.045;
@@ -86,7 +86,7 @@ export async function draw(p) {
 
 // A place someone's sharing: its photo edge to edge, going down into the navy under its name, with the sharer's score on
 // it in the page's own chip. No photo: its kind's mark, big, on its ground (and not again beside the name).
-const WM = 50 * 1116.65 / 304; // the wordmark's width on a place's card
+const WM = 50 * 1117.64 / 304; // the wordmark's width on a place's card
 const MUTED = '#A6A8C8', TIGHT = -.02; // ink-muted; a big name tracks in, as titles do
 const FEEL = { loved: RED, fine: '#FFC247', disliked: '#8E91B8' };
 export async function drawPlace(v) {
@@ -130,7 +130,7 @@ export async function drawGuide(g) {
   const title = lines.map((s, i) => words(bold, s, 57, top + i * z * 1.04, z, NAVY, TIGHT)).join('');
   const n = g.places.length, cells = four.map((r, i) => { const x = 660 + (i % 2) * (S + 16), y = 71 + (i >> 1) * (S + 16), [ink, ground] = KIND[r.kind] || KIND.restaurants;
     return `<g transform="rotate(${[-2.2, 1.6, 1.4, -2][i]} ${x + S / 2} ${y + S / 2})"><rect x="${x}" y="${y}" width="${S}" height="${S}" rx="30" fill="${o ? INK : NAVY}"/><clipPath id="c${i}"><rect x="${x + 7}" y="${y + 7}" width="${S - 14}" height="${S - 14}" rx="24"/></clipPath><rect x="${x + 7}" y="${y + 7}" width="${S - 14}" height="${S - 14}" rx="24" fill="${ground}"/>${pics[i] ? `<image clip-path="url(#c${i})" x="${x + 7}" y="${y + 7}" width="${S - 14}" height="${S - 14}" preserveAspectRatio="xMidYMid slice" href="${pics[i]}"/>` : mark(r.kind, x + S / 2 - 55, y + S / 2 - 55, 110, `m${i}`, ink)}</g>`; }).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${bg}"/>${whose}${words(mid, fit(mid, kick, room, 36, 30)[0], 60, top - z * .86 - 14, 36, SOFT)}${title}${wordmark(60, 508, 58, NAVY, bg)}${words(mid, `${n} ${n === 1 ? 'place' : 'places'}`, 60 + 58 * 1116.65 / 304 + 24, 551, 32, SOFT)}${cells}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${bg}"/>${whose}${words(mid, fit(mid, kick, room, 36, 30)[0], 60, top - z * .86 - 14, 36, SOFT)}${title}${wordmark(60, 508, 58, NAVY, bg)}${words(mid, `${n} ${n === 1 ? 'place' : 'places'}`, 60 + 58 * 1117.64 / 304 + 24, 551, 32, SOFT)}${cells}</svg>`;
   return sharp(Buffer.from(svg)).flatten({ background: bg }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
 }
 
