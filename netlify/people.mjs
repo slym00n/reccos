@@ -47,13 +47,13 @@ export function placeLine(v) {
 const short = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)))].slice(0, 5).map((b) => b.toString(16).padStart(2, '0')).join('');
 export async function placeCardOf(v) {
   const by = v.by?.feel ? v.by : null; // only a score changes the picture
-  const s = await short(JSON.stringify([2, v.name, v.category, v.suburb, v.cuisine, v.price_known, v.price_tier, v.splurge, v.photo?.storage_path, v.photo?.credit_required && v.photo.credit, by && [by.name, by.score, by.feel]]));
+  const s = await short(JSON.stringify([3, v.name, v.category, v.suburb, v.cuisine, v.price_known, v.price_tier, v.splurge, v.photo?.storage_path, v.photo?.credit_required && v.photo.credit, by && [by.name, by.score, by.feel]]));
   return `/card/p/${v.id}.jpg?${by ? `from=${encodeURIComponent(by.username)}&` : ''}v=${s}`;
 }
 // Where someone's card is. ?v= changes when the card would look different, so a chat app never shows an old one.
 export async function cardOf(p) {
   const n = p.reccos?.[0]?.count || 0, pins = pinsOf(p);
-  const s = JSON.stringify([3, pins.map((x) => x.venue_id), pins.length > 3 ? 0 : n, p.avatar_path, p.display_name]);
+  const s = JSON.stringify([4, pins.map((x) => x.venue_id), pins.length > 3 ? 0 : n, p.avatar_path, p.display_name]);
   const v = await short(s);
   return { n, four: pins.length > 3, path: `/card/${encodeURIComponent(p.username)}.jpg?v=${v}` };
 }
@@ -101,6 +101,6 @@ export function guideLine(g) {
 }
 // The app works this out too (guideCardUrl in reccos-app's src/lib/shareSheet.ts), so keep the two alike.
 export async function guideCardOf(g) {
-  const v = await short(JSON.stringify([1, g.kicker || '', g.title, g.venue_ids.map(Number), g.owner ? [g.owner.username, g.owner.avatar_path, g.owner.accent] : (g.sources || []).map(Number)]));
+  const v = await short(JSON.stringify([2, g.kicker || '', g.title, g.venue_ids.map(Number), g.owner ? [g.owner.username, g.owner.avatar_path, g.owner.accent] : (g.sources || []).map(Number)]));
   return `/card/g/${g.id}.jpg?v=${v}`;
 }
