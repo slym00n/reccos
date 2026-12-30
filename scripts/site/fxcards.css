@@ -43,10 +43,13 @@
 .fi{display:block;aspect-ratio:1;border-radius:28%;overflow:hidden}
 .fi img{display:block;width:100%;height:100%;object-fit:cover;background:var(--n700)}
 .you .fi{display:grid;place-items:center;background:var(--red);color:var(--n950);font-size:15px;font-weight:700;letter-spacing:-.3px}
-.fc b{position:absolute;z-index:3;left:calc(50% + var(--cx,0px));bottom:100%;margin-bottom:16px;padding:7px 12px 8px;border-radius:12px;background:var(--ink);color:var(--n950);font-size:14px;line-height:18px;font-weight:700;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,8px) scale(.9);transform-origin:50% 100%;transition:opacity 120ms linear,transform 220ms var(--snap)}
+.fc b{position:absolute;z-index:3;left:calc(50% + var(--cx,0px));bottom:100%;margin-bottom:20px;padding:7px 12px 8px;border-radius:12px;background:var(--ink);color:var(--n950);font-size:14px;line-height:18px;font-weight:700;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,8px) scale(.9);transform-origin:50% 100%;transition:opacity 120ms linear,transform 220ms var(--snap)}
 .fc b i{display:block;font-style:normal;font-size:12px;line-height:15px;font-weight:500;opacity:.7}
+/* The gaps belong to the nearest face, so a click there opens the one that's named. */
+.fc::after{content:'';position:absolute;z-index:1;inset:-5px}
 .fc.at,.fc:focus-visible{z-index:2}
 .fc.at b,.fc:focus-visible b{opacity:1;transform:translate(-50%,0)}
+.cr-f:has(.at) .fc:focus-visible:not(.at) b{opacity:0}
 .rc .fc:focus-visible{outline:0;box-shadow:none}.fc:focus-visible .fi{box-shadow:0 0 0 2px var(--n950),0 0 0 4px var(--ink)}
 .cr-f.flow .fi{will-change:transform}.cr-f:not(.flow) .fi{transition:transform 160ms ease-out}.cr-f:not(.flow) .fc:active .fi{transform:scale(.92)}
 .cr-f.swap .fc b{transition:none}

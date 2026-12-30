@@ -1468,10 +1468,13 @@ svg.mk{display:block;flex:none;overflow:visible}
 .fi{display:block;aspect-ratio:1;border-radius:28%;overflow:hidden}
 .fi img{display:block;width:100%;height:100%;object-fit:cover;background:var(--n700)}
 .you .fi{display:grid;place-items:center;background:var(--red);color:var(--n950);font-size:15px;font-weight:700;letter-spacing:-.3px}
-.fc b{position:absolute;z-index:3;left:calc(50% + var(--cx,0px));bottom:100%;margin-bottom:16px;padding:7px 12px 8px;border-radius:12px;background:var(--ink);color:var(--n950);font-size:14px;line-height:18px;font-weight:700;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,8px) scale(.9);transform-origin:50% 100%;transition:opacity 120ms linear,transform 220ms var(--snap)}
+.fc b{position:absolute;z-index:3;left:calc(50% + var(--cx,0px));bottom:100%;margin-bottom:20px;padding:7px 12px 8px;border-radius:12px;background:var(--ink);color:var(--n950);font-size:14px;line-height:18px;font-weight:700;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,8px) scale(.9);transform-origin:50% 100%;transition:opacity 120ms linear,transform 220ms var(--snap)}
 .fc b i{display:block;font-style:normal;font-size:12px;line-height:15px;font-weight:500;opacity:.7}
+/* The gaps belong to the nearest face, so a click there opens the one that's named. */
+.fc::after{content:'';position:absolute;z-index:1;inset:-5px}
 .fc.at,.fc:focus-visible{z-index:2}
 .fc.at b,.fc:focus-visible b{opacity:1;transform:translate(-50%,0)}
+.cr-f:has(.at) .fc:focus-visible:not(.at) b{opacity:0}
 .rc .fc:focus-visible{outline:0;box-shadow:none}.fc:focus-visible .fi{box-shadow:0 0 0 2px var(--n950),0 0 0 4px var(--ink)}
 .cr-f.flow .fi{will-change:transform}.cr-f:not(.flow) .fi{transition:transform 160ms ease-out}.cr-f:not(.flow) .fc:active .fi{transform:scale(.92)}
 .cr-f.swap .fc b{transition:none}
@@ -2623,9 +2626,11 @@ Object.assign(Component.prototype, {
       if (f) f.classList.add('at');
       now = f;
     };
+    const tabbed = (e) => e.target.matches(':focus-visible');  // one name at a time: whichever of mouse and keyboard moved last
     if (this.rm) {
       if (!fine) return;
-      this.on(row, 'pointerover', (e) => { const f = e.target.closest('.fc'); if (f) name(f); });
+      this.on(row, 'focusin', (e) => { if (tabbed(e)) name(null); });
+      this.on(row, 'pointermove', (e) => { const f = e.target.closest('.fc'); if (f) name(f); }, { passive: true });
       this.on(row, 'pointerleave', () => name(null));
       return;
     }
@@ -2667,7 +2672,8 @@ Object.assign(Component.prototype, {
           const dx = f.cx - w.x, dy = f.cy - w.y, r = Math.hypot(dx, dy), p = (t - w.t) / 1000 - r / (15 * u);
           if (p <= 0) return;
           const b = w.a * Math.sin(p * 19) * Math.exp(-p * 6.5) * Math.exp(-r / (10 * u));
-          ws += b * .3 * Math.min(1, r / u); if (r > 1) { wx += dx / r * b * u * .2; wy += dy / r * b * u * .2; }
+          const q = b * Math.min(1, r / (3 * u));  // it builds a few faces out, past the ones the mouse has already swollen, so none touch
+          ws += q * .26; if (r > 1) { wx += dx / r * q * u * .04; wy += dy / r * q * u * .04; }
         });
         f.fi.style.transform = 'translate(' + (f.x + wx).toFixed(2) + 'px,' + (f.y + wy).toFixed(2) + 'px) scale(' + (f.s + ws).toFixed(4) + ')';
       });
@@ -2693,6 +2699,7 @@ Object.assign(Component.prototype, {
       });
       this.on(row, 'pointermove', (e) => { if (!fs.length) measure(); [ptr.x, ptr.y] = at(e); ptr.on = true; name(nearest().f.el); wake(); }, { passive: true });
       this.on(row, 'pointerleave', (e) => { ptr.on = ptr.down = false; stirred = e.timeStamp; name(null); wake(); });
+      this.on(row, 'focusin', (e) => { if (tabbed(e)) { ptr.on = ptr.down = false; name(null); wake(); } });
       this.on(row, 'pointerdown', () => { ptr.down = true; wake(); });
       this.on(window, 'pointerup', () => { if (ptr.down) { ptr.down = false; wake(); } });
     }

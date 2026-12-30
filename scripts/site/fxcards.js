@@ -55,9 +55,11 @@ Object.assign(Component.prototype, {
       if (f) f.classList.add('at');
       now = f;
     };
+    const tabbed = (e) => e.target.matches(':focus-visible');  // one name at a time: whichever of mouse and keyboard moved last
     if (this.rm) {
       if (!fine) return;
-      this.on(row, 'pointerover', (e) => { const f = e.target.closest('.fc'); if (f) name(f); });
+      this.on(row, 'focusin', (e) => { if (tabbed(e)) name(null); });
+      this.on(row, 'pointermove', (e) => { const f = e.target.closest('.fc'); if (f) name(f); }, { passive: true });
       this.on(row, 'pointerleave', () => name(null));
       return;
     }
@@ -99,7 +101,8 @@ Object.assign(Component.prototype, {
           const dx = f.cx - w.x, dy = f.cy - w.y, r = Math.hypot(dx, dy), p = (t - w.t) / 1000 - r / (15 * u);
           if (p <= 0) return;
           const b = w.a * Math.sin(p * 19) * Math.exp(-p * 6.5) * Math.exp(-r / (10 * u));
-          ws += b * .3 * Math.min(1, r / u); if (r > 1) { wx += dx / r * b * u * .2; wy += dy / r * b * u * .2; }
+          const q = b * Math.min(1, r / (3 * u));  // it builds a few faces out, past the ones the mouse has already swollen, so none touch
+          ws += q * .26; if (r > 1) { wx += dx / r * q * u * .04; wy += dy / r * q * u * .04; }
         });
         f.fi.style.transform = 'translate(' + (f.x + wx).toFixed(2) + 'px,' + (f.y + wy).toFixed(2) + 'px) scale(' + (f.s + ws).toFixed(4) + ')';
       });
@@ -125,6 +128,7 @@ Object.assign(Component.prototype, {
       });
       this.on(row, 'pointermove', (e) => { if (!fs.length) measure(); [ptr.x, ptr.y] = at(e); ptr.on = true; name(nearest().f.el); wake(); }, { passive: true });
       this.on(row, 'pointerleave', (e) => { ptr.on = ptr.down = false; stirred = e.timeStamp; name(null); wake(); });
+      this.on(row, 'focusin', (e) => { if (tabbed(e)) { ptr.on = ptr.down = false; name(null); wake(); } });
       this.on(row, 'pointerdown', () => { ptr.down = true; wake(); });
       this.on(window, 'pointerup', () => { if (ptr.down) { ptr.down = false; wake(); } });
     }
