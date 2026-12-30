@@ -74,6 +74,7 @@ class Component extends DCLogic {
     try { if (/Android/i.test(navigator.userAgent)) root.classList.add('android'); } catch (e) {}
     this.dated();
     this.dealFoodies();
+    if (this.crowd) this.crowd();  // fxcards.js: the faces that aren't on a card
     this.reveal();
     this.header();
     this.blink();
