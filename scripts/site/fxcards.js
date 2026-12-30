@@ -3,12 +3,63 @@
 // Reduce Motion: all at rest.
 Object.assign(Component.prototype, {
   cardsFx() {
-    if (this.rm) return;
+    if (this.rm) { this.dock(); return; }  // the names still come up; nothing moves
     this.root.classList.add('cfx');
     this.tilt();
     this.turn();
     this.deal();
     this.lean();
+    this.dock();
+  },
+
+  // The rest of the foodies: whoever isn't on a card just now, counted.
+  crowd() {
+    const box = this.root.querySelector('.crowd');
+    if (!box) return;
+    const all = [...box.querySelectorAll('.fc[data-h]')];
+    const count = () => {
+      const on = new Set(this.$$('.cards .cc').filter((c) => c.offsetHeight).map((c) => c.getAttribute('href').slice(1)));
+      let n = 0;
+      all.forEach((f) => { f.hidden = on.has(f.dataset.h); if (!f.hidden) f.style.setProperty('--i', n++); });
+      box.querySelector('.you').style.setProperty('--i', n);
+      box.querySelector('.cr-n span').textContent = n;
+      box.style.setProperty('--c2', Math.ceil((n + 1) / 2)); box.style.setProperty('--c3', Math.ceil((n + 1) / 3));
+    };
+    count();
+    this.on(window, 'resize', count);
+    // A name stays inside the margins at either end of a row, under the mouse or by keyboard.
+    const place = (e) => {
+      const f = e.target.closest('.fc'), b = f && f.querySelector('b');
+      if (!b) return;
+      const g = box.getBoundingClientRect(), r = f.getBoundingClientRect(), m = r.left + r.width / 2, h = b.offsetWidth / 2;
+      b.style.setProperty('--cx', (Math.max(g.left + h, Math.min(g.right - h, m)) - m).toFixed(1) + 'px');
+    };
+    this.on(box, 'pointerover', place);
+    this.on(box, 'focusin', place);
+  },
+
+  // Dock (React Bits), for the faces: the one under the mouse grows and says who it is, and the ones round it make room.
+  dock() {
+    let fine = false;
+    try { fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) {}
+    const row = this.root.querySelector('.cr-f');
+    if (!row || !fine) return;
+    let now = null;
+    const set = (at) => {
+      if (at === now) return;
+      now = at;
+      const fs = [...row.children].filter((f) => f.offsetHeight), mid = (f) => [f.offsetLeft + f.offsetWidth / 2, f.offsetTop + f.offsetHeight / 2], w = at ? at.offsetWidth : 1, o = at && mid(at);
+      fs.forEach((f) => {
+        f.classList.toggle('at', f === at);
+        if (!at) { ['--dx', '--dy', '--ds'].forEach((k) => f.style.removeProperty(k)); return; }
+        const m = mid(f), x = m[0] - o[0], y = m[1] - o[1], d = Math.hypot(x, y) / w, push = d ? 9 * Math.exp(-Math.pow(d - 1, 2) / 1.6) : 0;
+        f.style.setProperty('--ds', d ? '1' : '1.3');
+        f.style.setProperty('--dx', (d ? x / (d * w) * push : 0).toFixed(1) + 'px');
+        f.style.setProperty('--dy', (d ? y / (d * w) * push : 0).toFixed(1) + 'px');
+      });
+    };
+    this.on(row, 'pointerover', (e) => { const f = e.target.closest('.fc'); if (f) set(f); });
+    this.on(row, 'pointerleave', () => set(null));
   },
 
   // TiltedCard, for the phones: on a wide window each one turns a little to face the mouse while its section is under it, and

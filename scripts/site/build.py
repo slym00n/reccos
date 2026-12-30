@@ -281,8 +281,24 @@ def discover():
     return ('<section class="act w" id="discover">'
             '<div class="ahead rv"><h2 class="h2">Follow the foodies you trust.</h2>'
             '</div>'
-            '<div class="cards" data-io>%s</div>'
-            '</section>') % cards
+            '<div class="cards" data-io>%s</div>%s'
+            '</section>') % (cards, crowd())
+
+def crowd():
+    """Everyone who isn't on a card, in two rows of faces, each a way to their page, and last a place for whoever's reading
+    (Simon, 30 Dec: "a clever way to indicate to the user there are many more?"). Newest review first, so nobody's ranked. The
+    cards are dealt afresh each visit, and how many show depends on the width: crowd() in fxcards.js takes out the faces that
+    are on a card and counts the rest. Without it, the first three."""
+    c, on = D['creators'], [x[0] for x in CREATORS][:3]
+    last = lambda h: max((t['at'] for ts in c[h]['been'].values() for t in ts), default='')
+    hs = sorted((h for h in c if c[h]['reviews'] and avatar(h)), key=last, reverse=True)
+    n = len([h for h in hs if h not in on])
+    if n < 12: return ''
+    faces = ''.join('<a href="/%s" class="fc" data-h="%s"%s aria-label="@%s, %d places"><span class="fi"><img src="%s" alt="" loading="lazy" decoding="async"></span><b aria-hidden="true">@%s<i>%d places</i></b></a>'
+                    % (h, h, ' hidden' if h in on else '', h, c[h]['reviews'], thumb(avatar(h), 160, 160), h, c[h]['reviews']) for h in hs)
+    return ('<div class="crowd" data-io style="--c2:%d;--c3:%d"><p class="cr-n">And <span>%d</span> more.</p><div class="cr-f">%s'
+            '<a href="#creators" class="fc you" data-creators aria-label="Make food TikToks? See if you\u2019re on reccos"><span class="fi">You?</span></a></div></div>'
+            % (-(-(n + 1) // 2), -(-(n + 1) // 3), n, faces))
 
 def mine():
     import math
