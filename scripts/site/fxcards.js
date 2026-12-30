@@ -38,28 +38,101 @@ Object.assign(Component.prototype, {
     this.on(box, 'focusin', place);
   },
 
-  // Dock (React Bits), for the faces: the one under the mouse grows and says who it is, and the ones round it make room.
+  // Dock (React Bits), for the faces, in two directions: they swell as the mouse comes near and make room, on springs, so they flow
+  // with it instead of jumping from one to the next. Motion you set off all the time stays quiet; the flourish is kept for the
+  // two moments that are rare. A ripple runs out through the row as the mouse lands on it (the faster it came, the bigger:
+  // Motion's Bobble hover), and again from the face you pick. Reduce Motion: the names alone.
   dock() {
+    const row = this.root.querySelector('.cr-f');
+    if (!row) return;
     let fine = false;
     try { fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) {}
-    const row = this.root.querySelector('.cr-f');
-    if (!row || !fine) return;
     let now = null;
-    const set = (at) => {
-      if (at === now) return;
-      now = at;
-      const fs = [...row.children].filter((f) => f.offsetHeight), mid = (f) => [f.offsetLeft + f.offsetWidth / 2, f.offsetTop + f.offsetHeight / 2], w = at ? at.offsetWidth : 1, o = at && mid(at);
-      fs.forEach((f) => {
-        f.classList.toggle('at', f === at);
-        if (!at) { ['--dx', '--dy', '--ds'].forEach((k) => f.style.removeProperty(k)); return; }
-        const m = mid(f), x = m[0] - o[0], y = m[1] - o[1], d = Math.hypot(x, y) / w, push = d ? 9 * Math.exp(-Math.pow(d - 1, 2) / 1.6) : 0;
-        f.style.setProperty('--ds', d ? '1' : '1.3');
-        f.style.setProperty('--dx', (d ? x / (d * w) * push : 0).toFixed(1) + 'px');
-        f.style.setProperty('--dy', (d ? y / (d * w) * push : 0).toFixed(1) + 'px');
-      });
+    const name = (f) => {
+      if (f === now) return;
+      row.classList.toggle('swap', !!(now && f));  // from one name to the next there's nothing to wait for
+      if (now) now.classList.remove('at');
+      if (f) f.classList.add('at');
+      now = f;
     };
-    this.on(row, 'pointerover', (e) => { const f = e.target.closest('.fc'); if (f) set(f); });
-    this.on(row, 'pointerleave', () => set(null));
+    const tabbed = (e) => e.target.matches(':focus-visible');  // one name at a time: whichever of mouse and keyboard moved last
+    if (this.rm) {
+      if (!fine) return;
+      this.on(row, 'focusin', (e) => { if (tabbed(e)) name(null); });
+      this.on(row, 'pointermove', (e) => { const f = e.target.closest('.fc'); if (f) name(f); }, { passive: true });
+      this.on(row, 'pointerleave', () => name(null));
+      return;
+    }
+    const K = 420, C = 30;  // a spring that's there in about a quarter of a second, with the least overshoot you can feel
+    const ptr = { x: 0, y: 0, on: false, down: false }, waves = [];
+    let fs = [], u = 70, raf = 0, last = 0, lx = 0, ly = 0, lt = 0, speed = 0, stirred = 0;
+    // Where the faces stand at rest, within the row.
+    const measure = () => {
+      const old = new Map(fs.map((f) => [f.el, f]));
+      fs = [...row.children].filter((el) => el.offsetHeight).map((el) => Object.assign(old.get(el) || { el, fi: el.querySelector('.fi'), s: 1, x: 0, y: 0, vs: 0, vx: 0, vy: 0 }, { cx: el.offsetLeft + el.offsetWidth / 2, cy: el.offsetTop + el.offsetHeight / 2 }));
+      if (fs.length > 1) u = fs[0].el.offsetWidth + 10;
+    };
+    const at = (e) => { const b = row.getBoundingClientRect(); return [e.clientX - b.left + row.scrollLeft + row.offsetLeft, e.clientY - b.top + row.offsetTop]; };
+    const nearest = () => fs.reduce((a, f) => { const d = Math.hypot(f.cx - ptr.x, f.cy - ptr.y); return !a || d < a.d ? { f, d } : a; }, null);
+    const tick = (t) => {
+      raf = 0;
+      const dt = Math.min(0.034, Math.max(0.001, (t - last) / 1000)), n = Math.ceil(dt * 240), h = dt / n;
+      last = t;
+      while (waves.length && t - waves[0].t > 1500) waves.shift();
+      let busy = waves.length > 0;
+      const hot = ptr.on && ptr.down ? nearest().f : null;
+      fs.forEach((f) => {
+        let ts = 1, tx = 0, ty = 0;
+        if (ptr.on) {
+          const dx = f.cx - ptr.x, dy = f.cy - ptr.y, r = Math.hypot(dx, dy) / u;
+          if (r < 2.4) ts += .36 * Math.pow(Math.cos(r / 2.4 * Math.PI / 2), 4);
+          if (r > .001) { const a = r / 1.29, push = .186 * u * a * Math.exp(1 - a) / (r * u); tx = dx * push; ty = dy * push; }
+          if (f === hot) ts *= .92;
+        }
+        for (let i = 0; i < n; i++) {
+          f.vs += ((ts - f.s) * K - f.vs * C) * h; f.s += f.vs * h;
+          f.vx += ((tx - f.x) * K - f.vx * C) * h; f.x += f.vx * h;
+          f.vy += ((ty - f.y) * K - f.vy * C) * h; f.y += f.vy * h;
+        }
+        if (Math.abs(ts - f.s) + Math.abs(f.vs) > .002 || Math.abs(tx - f.x) + Math.abs(ty - f.y) + Math.abs(f.vx) + Math.abs(f.vy) > .1) busy = true;
+        // A ripple: a ring that starts under the pointer and dies away with distance. Each face bobs as it passes.
+        let ws = 0, wx = 0, wy = 0;
+        waves.forEach((w) => {
+          const dx = f.cx - w.x, dy = f.cy - w.y, r = Math.hypot(dx, dy), p = (t - w.t) / 1000 - r / (15 * u);
+          if (p <= 0) return;
+          const b = w.a * Math.sin(p * 19) * Math.exp(-p * 6.5) * Math.exp(-r / (10 * u));
+          const q = b * Math.min(1, r / (3 * u));  // it builds a few faces out, past the ones the mouse has already swollen, so none touch
+          ws += q * .26; if (r > 1) { wx += dx / r * q * u * .04; wy += dy / r * q * u * .04; }
+        });
+        f.fi.style.transform = 'translate(' + (f.x + wx).toFixed(2) + 'px,' + (f.y + wy).toFixed(2) + 'px) scale(' + (f.s + ws).toFixed(4) + ')';
+      });
+      if (busy) raf = requestAnimationFrame(tick);
+      else if (!ptr.on) { fs.forEach((f) => { f.fi.style.transform = ''; }); row.classList.remove('flow'); }
+    };
+    const wake = () => { row.classList.add('flow'); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    this._offs.push(() => cancelAnimationFrame(raf));
+    const ripple = (x, y, a) => { waves.push({ x, y, a, t: performance.now() }); if (waves.length > 3) waves.shift(); wake(); };
+    this.on(window, 'resize', () => { fs = []; });
+    if (fine) {
+      this.on(window, 'pointermove', (e) => {  // how fast it's going as it arrives
+        const d = e.timeStamp - lt;
+        if (d > 0) speed = d > 120 ? 0 : speed * .6 + Math.hypot(e.clientX - lx, e.clientY - ly) / d * .4;
+        lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
+      }, { passive: true });
+      this.on(row, 'pointerenter', (e) => {
+        measure();
+        [ptr.x, ptr.y] = at(e); ptr.on = true;
+        if (e.timeStamp - stirred > 900) ripple(ptr.x, ptr.y, Math.min(1, .35 + speed * .35));
+        stirred = e.timeStamp;
+        name(nearest().f.el); wake();
+      });
+      this.on(row, 'pointermove', (e) => { if (!fs.length) measure(); [ptr.x, ptr.y] = at(e); ptr.on = true; name(nearest().f.el); wake(); }, { passive: true });
+      this.on(row, 'pointerleave', (e) => { ptr.on = ptr.down = false; stirred = e.timeStamp; name(null); wake(); });
+      this.on(row, 'focusin', (e) => { if (tabbed(e)) { ptr.on = ptr.down = false; name(null); wake(); } });
+      this.on(row, 'pointerdown', () => { ptr.down = true; wake(); });
+      this.on(window, 'pointerup', () => { if (ptr.down) { ptr.down = false; wake(); } });
+    }
+    this.on(row, 'click', (e) => { if (!e.detail) return; if (!fs.length) measure(); const p = at(e); ripple(p[0], p[1], fine ? 1 : .6); });  // a mouse or a finger, not the keyboard
   },
 
   // TiltedCard, for the phones: on a wide window each one turns a little to face the mouse while its section is under it, and
