@@ -38,10 +38,11 @@
   .badge .e { display: grid; place-items: center; transform-origin: 50% 55%; }
   .burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }
   .burst span { position: absolute; color: var(--red); opacity: 0; }
-  h1 { font-size: 30px; line-height: 34px; letter-spacing: -.8px; margin: 18px 0 8px; font-weight: 700; text-wrap: balance; }
+  h1 { font-size: 30px; line-height: 34px; letter-spacing: -.8px; margin: 18px 0 8px; font-weight: 700; text-wrap: balance;
+    word-break: keep-all; overflow-wrap: break-word; } /* a name in Chinese stays whole */
   .lede { color: var(--muted); font-size: 16px; line-height: 22px; margin: 0 auto; max-width: 330px; text-wrap: balance; }
   .lede .zh { display: block; margin-top: 6px; }
-  .lede .zh span { display: inline-block; }
+  .lede .zh span { display: inline-block; margin-right: -.5em; } /* its full-width , and 。 are half empty: centred on the words */
   /* The highlighter: the app's own stroke (YourWeek.tsx), a rough red swipe rising to the right, drawn on from the left. */
   .hl { position: relative; display: inline-block; z-index: 0; }
   .hl > svg { position: absolute; left: -5px; right: -3px; bottom: .03em; width: calc(100% + 8px); height: .58em; z-index: -1; overflow: visible; }
