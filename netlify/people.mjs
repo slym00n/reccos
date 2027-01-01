@@ -3,19 +3,21 @@
 const URL_ = 'https://hlwwmqttvnimvvfjofrh.supabase.co', KEY = 'sb_publishable_GdTbYMGmWCygM9LpnRC-Dg_YrrOFSJW';
 export const storage = (bucket, path) => `${URL_}/storage/v1/object/public/${bucket}/${path}`;
 export const okName = (s) => /^[a-z0-9._]{2,30}$/.test(s);
-export async function q(path) {
-  const r = await fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
+// red: one of rednote's creators may be who this is. They're hidden unless they're asked for, and someone's own link is asking
+// (the page does the same: profile.html's q; app migration 166).
+export async function q(path, red = false) {
+  const r = await fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, ...(red ? { 'x-rednote': 'on' } : {}) } });
   if (!r.ok) throw new Error(`${r.status} ${path.split('?')[0]}`);
   return r.json();
 }
 // Everything in one trip, count and four included: a chat app waits only a moment.
-export const WHO = 'id,username,display_name,is_creator,claimed_at,avatar_path,tint,reccos!reccos_user_id_fkey(count),creator_pins!creator_pins_user_id_fkey(venue_id,position)';
+export const WHO = 'id,username,display_name,rednote,is_creator,claimed_at,avatar_path,tint,reccos!reccos_user_id_fkey(count),creator_pins!creator_pins_user_id_fkey(venue_id,position)';
 // A name nobody has may be one someone changed in the last 30 days: it's still theirs (username_now, 24 Dec).
 async function byName(select, name, more = '') {
-  const at = async (n) => (await q(`profiles?select=${select}&username=eq.${encodeURIComponent(n)}${more}`))[0] || null;
+  const at = async (n) => (await q(`profiles?select=${select}&username=eq.${encodeURIComponent(n)}${more}`, true))[0] || null;
   const p = await at(name);
   if (p) return p;
-  const now = await q(`rpc/username_now?p_username=${encodeURIComponent(name)}`).catch(() => null);
+  const now = await q(`rpc/username_now?p_username=${encodeURIComponent(name)}`, true).catch(() => null);
   return now ? at(now) : null;
 }
 export const person = (name) => byName(WHO, name);
