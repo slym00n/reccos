@@ -49,8 +49,8 @@ async function places(p) {
   const V = 'venue:venues(id,name,category,venue_photos(storage_path,sort))';
   const [pins, reccos, dishes] = await Promise.all([
     pinsOf(p),
-    q(`reccos?select=venue_id,created_at,${V}&user_id=eq.${p.id}&order=${p.is_creator ? 'created_at.desc' : 'score.desc'}&limit=1000`),
-    p.is_creator ? q(`rpc/dish_photos?p_user=${p.id}`).catch(() => []) : [],
+    q(`reccos?select=venue_id,created_at,${V}&user_id=eq.${p.id}&order=${p.is_creator ? 'created_at.desc' : 'score.desc'}&limit=1000`, !!p.rednote),
+    p.is_creator ? q(`rpc/dish_photos?p_user=${p.id}`, !!p.rednote).catch(() => []) : [],
   ]);
   const had = new Map(dishes.map((d) => [d.venue_id, storage('recco-photos', d.path)]));
   const at = (v) => { const x = [...(v.venue_photos || [])].sort((a, b) => a.sort - b.sort)[0]; return had.get(v.id) || (x ? storage('venue-photos', x.storage_path) : null); };

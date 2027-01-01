@@ -1,6 +1,6 @@
 {
- "version": "2026-12-29",
- "updated": "Last updated 29 December 2026",
+ "version": "2027-01-01",
+ "updated": "Last updated 1 January 2027",
  "docs": {
   "terms": {
    "title": "Terms of Use",
@@ -219,7 +219,7 @@
     ],
     [
      "P",
-     "**7.1** Some content on reccos comes from creators and other third parties, including creators’ TikTok videos, which play through TikTok’s embedded player. That content belongs to its owners. You may view it through the Service, but you must not download, copy or reuse it except as its owner or the relevant platform allows."
+     "**7.1** Some content on reccos comes from creators and other third parties, including creators’ TikTok videos, which play through TikTok’s embedded player, and creators’ rednote videos, which load from rednote if you turn them on. That content belongs to its owners. You may view it through the Service, but you must not download, copy or reuse it except as its owner or the relevant platform allows."
     ],
     [
      "P",
@@ -339,7 +339,7 @@
     ],
     [
      "P",
-     "**13.1** The Service relies on third-party services, including Apple (sign-in and the App Store), TikTok (embedded videos), Instagram, OpenStreetMap, the Overture Maps Foundation and a third-party AI provider. Your use of those services may be subject to their own terms and privacy policies. We are not responsible for third-party services."
+     "**13.1** The Service relies on third-party services, including Apple (sign-in and the App Store), TikTok (embedded videos), rednote (videos, if you turn them on), Instagram, OpenStreetMap, the Overture Maps Foundation and a third-party AI provider. Your use of those services may be subject to their own terms and privacy policies. We are not responsible for third-party services."
     ],
     [
      "H",
@@ -611,7 +611,7 @@
     ],
     [
      "P",
-     "**26.1** **Creator Content** means content you create and publish, on reccos or on another platform such as TikTok or Instagram, that we use in connection with your creator profile. It includes videos, photo posts, captions, spoken words, on-screen text, frames and stills, and your name, handle, profile photo, voice, likeness and follower count."
+     "**26.1** **Creator Content** means content you create and publish, on reccos or on another platform such as TikTok, rednote or Instagram, that we use in connection with your creator profile. It includes videos, photo posts, captions, spoken words, on-screen text, frames and stills, and your name, handle, profile photo, voice, likeness and follower count."
     ],
     [
      "P",
@@ -980,23 +980,27 @@
     ],
     [
      "L",
-     "(e) **map providers**, when your device loads map tiles;"
+     "(e) **rednote**, if you turn on rednote videos and play one: the video loads from rednote, which may collect information about you under its own privacy policy;"
     ],
     [
      "L",
-     "(f) our professional advisers;"
+     "(f) **map providers**, when your device loads map tiles;"
     ],
     [
      "L",
-     "(g) police, regulators, courts or others, where the law requires or permits it;"
+     "(g) our professional advisers;"
     ],
     [
      "L",
-     "(h) anyone who takes over the Service, including a company we set up to run it, who must handle your information in line with this policy; and"
+     "(h) police, regulators, courts or others, where the law requires or permits it;"
     ],
     [
      "L",
-     "(i) **venues, partners and others**, but only in de-identified or aggregated form that doesn’t identify you."
+     "(i) anyone who takes over the Service, including a company we set up to run it, who must handle your information in line with this policy; and"
+    ],
+    [
+     "L",
+     "(j) **venues, partners and others**, but only in de-identified or aggregated form that doesn’t identify you."
     ],
     [
      "H",

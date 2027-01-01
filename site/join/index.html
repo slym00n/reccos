@@ -183,7 +183,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const fmt = (x) => (Math.round(x * 10 + 1e-9) / 10).toFixed(1);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const $ = (id) => document.getElementById(id);
-async function q(path) { const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) throw new Error(await r.text()); return r.json(); }
+// red: who invited you may be one of rednote's creators, hidden unless they're asked for (profile.html's q; app migration 166).
+let RED = false;
+async function q(path, red = RED) { const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, ...(red ? { 'x-rednote': 'on' } : {}) } }); if (!r.ok) throw new Error(await r.text()); return r.json(); }
 
 document.querySelectorAll('.hl').forEach((h) => h.insertAdjacentHTML('beforeend', HL));
 // The wordmark as the app draws it (Wordmark.tsx): r, e, o and s from the master outline, and the two c's drawn as
@@ -326,7 +328,7 @@ function render(p, picked) {
   av.innerHTML = p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(first.replace('@', '')[0]);
   if (!picked.length) return;
   $('peeklbl').textContent = p.is_creator ? `Where ${first}'s been lately` : `${first}'s top reccos rn`;
-  if (p.is_creator) $('peeksay').textContent = 'Fresh off their TikTok.'; // where they've been, not a verdict on it
+  if (p.is_creator) $('peeksay').textContent = `Fresh off their ${p.rednote ? 'rednote' : 'TikTok'}.`; // where they've been, not a verdict on it
   $('rows').innerHTML = picked.map((r, i) => {
     const c = CATS[r.category] || CATS.restaurants;
     const img = r.photo ? `<img src="${esc(r.photo)}" alt="">` : `<div style="position:absolute;inset:0;background:${c[1]};display:grid;place-items:center">${mark(r.category, c[0], 28)}</div>`;
@@ -343,11 +345,12 @@ function nobody() {
 
 async function load() {
   if (!/^[a-z0-9._]{2,30}$/.test(from)) { nobody(); $('noted').hidden = true; return; } // and no visit is noted (below)
-  const named = (n) => q(`profiles?select=id,username,display_name,tint,avatar_path,is_creator&username=eq.${encodeURIComponent(n)}`);
+  const named = (n) => q(`profiles?select=id,username,display_name,tint,avatar_path,is_creator,rednote&username=eq.${encodeURIComponent(n)}`, true);
   let [p] = await named(from);
   // An invite with a name they've changed since: it's still theirs for 30 days (username_now, 24 Dec).
-  if (!p) { const now = await q(`rpc/username_now?p_username=${encodeURIComponent(from)}`).catch(() => null); if (now) [p] = await named(now); }
+  if (!p) { const now = await q(`rpc/username_now?p_username=${encodeURIComponent(from)}`, true).catch(() => null); if (now) [p] = await named(now); }
   if (!p) { nobody(); return; }
+  RED = !!p.rednote;
   // A creator's places carry no score (Simon, 15 Dec 2026), so theirs are the newest, with their own photos of what they
   // had; a score shows only where they've given one themselves.
   const V = 'venue:venues(id,name,category,suburb,venue_photos(storage_path,sort))';
@@ -355,7 +358,18 @@ async function load() {
     ? [q(`reccos?select=score,scored,reaction,category,${V}&user_id=eq.${p.id}&order=created_at.desc&limit=30`), q(`rpc/dish_photos?p_user=${p.id}`).catch(() => [])]
     : [q(`reccos?select=score,reaction,category,${V}&user_id=eq.${p.id}&reaction=eq.loved&order=score.desc&limit=30`), []]);
   const had = new Map(own.map((d) => [d.venue_id, `${SUPABASE_URL}/storage/v1/object/public/recco-photos/${d.path}`]));
-  if (p.is_creator) rs.splice(0, rs.length, ...rs.filter((r) => had.has(r.venue.id) || (r.venue.venue_photos || []).length)); // photos first: that's the point of the row
+  if (p.is_creator) { // photos first: that's the point of the row
+    const shot = rs.filter((r) => had.has(r.venue.id) || (r.venue.venue_photos || []).length);
+    // Someone with only a few places could leave a hole in it: then a still of their video of a place will do, as on their
+    // page, and after that its kind's mark (render).
+    if (shot.length < 3 && rs.length > shot.length) {
+      const vids = await q(`creator_videos?select=venue_id,video_id,preview_at&user_id=eq.${p.id}&preview_at=not.is.null&order=posted_at.desc.nullslast`).catch(() => []);
+      for (const k of vids) if (!had.has(k.venue_id) && !shot.some((r) => r.venue.id === k.venue_id)) had.set(k.venue_id, `${SUPABASE_URL}/storage/v1/object/public/video-previews/${k.video_id}/still.jpg?v=${encodeURIComponent(k.preview_at)}`);
+      shot.push(...rs.filter((r) => !shot.includes(r)).sort((a, b) => had.has(b.venue.id) - had.has(a.venue.id)));
+      shot.length = Math.min(3, shot.length);
+    }
+    rs.splice(0, rs.length, ...shot);
+  }
   // Three of them, one per category where they can.
   const picked = []; const seen = new Set();
   for (const r of rs) { if (!seen.has(r.category)) { picked.push(r); seen.add(r.category); } if (picked.length === 3) break; }
