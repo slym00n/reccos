@@ -38,8 +38,11 @@
   .badge .e { display: grid; place-items: center; transform-origin: 50% 55%; }
   .burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }
   .burst span { position: absolute; color: var(--red); opacity: 0; }
-  h1 { font-size: 30px; line-height: 34px; letter-spacing: -.8px; margin: 18px 0 8px; font-weight: 700; text-wrap: balance; }
+  h1 { font-size: 30px; line-height: 34px; letter-spacing: -.8px; margin: 18px 0 8px; font-weight: 700; text-wrap: balance;
+    word-break: keep-all; overflow-wrap: break-word; } /* a name in Chinese stays whole */
   .lede { color: var(--muted); font-size: 16px; line-height: 22px; margin: 0 auto; max-width: 330px; text-wrap: balance; }
+  .lede .zh { display: block; margin-top: 6px; }
+  .lede .zh span { display: inline-block; margin-right: -.5em; } /* its full-width , and 。 are half empty: centred on the words */
   /* The highlighter: the app's own stroke (YourWeek.tsx), a rough red swipe rising to the right, drawn on from the left. */
   .hl { position: relative; display: inline-block; z-index: 0; }
   .hl > svg { position: absolute; left: -5px; right: -3px; bottom: .03em; width: calc(100% + 8px); height: .58em; z-index: -1; overflow: visible; }
@@ -117,7 +120,7 @@
   <div class="hero">
     <div class="avw in" id="avw"><div class="av" id="av"></div><span class="badge" id="badge"><span class="e" id="eyes"></span><span class="burst" id="burst"></span></span></div>
     <h1 class="in" style="--i:2" id="title">You're invited to <span class="hl">reccos</span> 👀</h1>
-    <p class="lede in" style="--i:3">Every food TikTok rec you've saved and forgotten, finally in one place. Plus your mates' go-tos.</p>
+    <p class="lede in" style="--i:3" id="lede">Every food TikTok rec you've saved and forgotten, finally in one place. Plus your mates' go-tos.</p>
   </div>
 
   <div class="scan in" style="--i:4" id="scan">
@@ -326,6 +329,8 @@ function render(p, picked) {
   const av = $('av');
   av.style.background = TINTS[p.tint % 6]; av.style.color = ACCENTS[p.tint % 6];
   av.innerHTML = p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(first.replace('@', '')[0]);
+  // A rednote creator's people save rednotes, and read Chinese: theirs says so in both.
+  if (p.rednote) $('lede').innerHTML = `Every rednote food rec you've saved and forgotten, finally in one place. Plus your mates' go-tos.<span class="zh" lang="zh-Hans"><span>收藏了又忘掉的探店笔记，</span><span>终于都在一个地方了。</span></span>`;
   if (!picked.length) return;
   $('peeklbl').textContent = p.is_creator ? `Where ${first}'s been lately` : `${first}'s top reccos rn`;
   if (p.is_creator) $('peeksay').textContent = `Fresh off their ${p.rednote ? 'rednote' : 'TikTok'}.`; // where they've been, not a verdict on it
