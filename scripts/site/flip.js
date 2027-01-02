@@ -15,11 +15,11 @@ Object.assign(Component.prototype, {
     size();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
     this.on(window, 'resize', size, { passive: true });
-    s.wink = (on) => { if (s.on) on = false; if (on) this.redLoad(); r.classList.toggle('wink', on); door.style.setProperty('--dw', (on ? s.wb : s.wa) + 'px'); };
+    s.wink = (on, say) => { if (s.on) on = false; if (on) this.redLoad(); this.psst(on && say); r.classList.toggle('wink', on); door.style.setProperty('--dw', (on ? s.wb : s.wa) + 'px'); };
     this.on(door, 'click', () => this.toZh());
-    this.on(door, 'pointerenter', () => { s.held = true; s.wink(true); });
+    this.on(door, 'pointerenter', (e) => { s.held = true; s.wink(true, e.pointerType !== 'touch'); });
     this.on(door, 'pointerleave', () => { s.held = false; s.wink(false); });
-    this.on(door, 'focus', () => s.wink(true)); this.on(door, 'blur', () => s.wink(false));
+    this.on(door, 'focus', () => s.wink(true, true)); this.on(door, 'blur', () => s.wink(false));
     this.on(this.$('.toen'), 'click', () => { if (s.front) location.href = '/'; else this.toEn(); });
     try { if ((navigator.languages || [navigator.language]).some((l) => /^zh/i.test(l))) r.classList.add('readszh'); } catch (e) {}
     this.lantern();
@@ -31,10 +31,68 @@ Object.assign(Component.prototype, {
     if (o) o.observe(door);
     const go = () => {
       if (!vis || document.hidden || s.on) { this.later(go, 2000); return; }
-      if (!s.held) { s.wink(true); this.later(() => { if (!s.held) s.wink(false); }, 2600); }
-      this.later(go, 13600);
+      // The first two times it says what it's for. After that it only rolls over: a joke told twice is enough.
+      const say = (s.told = (s.told || 0) + 1) <= 2;
+      if (!s.held) { s.wink(true, say); this.later(() => { if (!s.held) s.wink(false); }, say ? 3800 : 2600); }
+      this.later(go, say ? 11000 : 15000);
     };
-    this.later(go, 9000);
+    this.later(go, (d || 0) + 7000);
+  },
+
+  // "点我", a message from the word itself, with its English under it: what a tap will do, before you tap. It sits wherever
+  // it covers nothing: the headline's last line changes ("near you.", "open late.", "cheap.") and the page is any width, so the
+  // place is worked out each time it's shown, clear of the longest of those words. Above the word if it can be, to the right
+  // if the headline is in the way, then below; its tail is always on the word.
+  psst(on) {
+    const r = this.root, s = this.zs, b = this.$('.psst'), door = this.$('.door');
+    if (!b) return;
+    if (!on || s.on) { r.classList.remove('psst-on'); return; }
+    if (r.classList.contains('psst-on')) return;
+    let fine = false;
+    try { fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) {}
+    b.querySelector('.pe').textContent = fine ? 'click me' : 'tap me';
+    // Measured as it'll be with the longer word in, which can move the line it's on.
+    const was = door.style.getPropertyValue('--dw');
+    door.style.transition = 'none'; door.style.setProperty('--dw', s.wb + 'px');
+    const o = door.getBoundingClientRect(), W = s.wb, w = b.offsetWidth, h = b.offsetHeight, P = 8, edge = document.documentElement.clientWidth;
+    const block = [];
+    const lines = (e, skip) => {  // where its words are, line by line, without what's skipped
+      const t = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+      for (let n = t.nextNode(); n; n = t.nextNode()) {
+        if (!n.data.trim() || (skip && skip.contains(n)) || n.parentElement.closest('.srx,.zh')) continue;
+        const g = document.createRange(); g.selectNodeContents(n);
+        Array.from(g.getClientRects()).forEach((q) => { const k = q.height * .14; block.push([q.left, q.top + k, q.right, q.bottom - k]); });
+      }
+    };
+    const h1 = this.$('.h1'), rw = this.$('.h1 .rw');
+    lines(h1, rw);
+    if (rw) {  // its widest word, whichever is showing
+      const q = rw.getBoundingClientRect(), m = document.createElement('span');
+      m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+      rw.parentNode.appendChild(m);
+      const far = Math.max(...(rw.getAttribute('data-words') || '').split('|').concat('to eat.').map((t) => { m.textContent = t; return m.offsetWidth; }));
+      m.remove();
+      block.push([q.left, q.top + q.height * .12, q.left + far, q.bottom - q.height * .06]);
+    }
+    lines(this.$('.lede'), door);
+    this.$$('.hero .get a, .hero .get button, .hero .qr, .hero .gbig, .hero .sort, .hero .hdish').forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) block.push([q.left, q.top, q.right, q.bottom]); });
+    let best = null;
+    for (const under of [0, 1]) for (const left of [0, 1]) {  // left: it hangs to the left, tail at its right
+      for (let x = -4; x <= W - 18; x += 4) {
+        const l = o.left + (left ? x + 22 - w : x), t = under ? o.bottom + P : o.top - P - h;
+        if (l < 10 || l + w > edge - 10) continue;
+        let hit = 0;
+        block.forEach(([a, c, d, e]) => { hit += Math.max(0, Math.min(l + w + 9, d) - Math.max(l - 9, a)) * Math.max(0, Math.min(t + h, e) - Math.max(t, c)); });
+        const cost = hit * 10 + under * 60 + left * 30 + x * .2;
+        if (!best || cost < best.cost) best = { cost, hit, l: l - o.left, t: t - o.top, under, left };
+      }
+    }
+    door.style.setProperty('--dw', was); void door.offsetWidth; door.style.transition = '';
+    if (!best || best.hit > w * h * .12) return;  // nowhere it wouldn't be on top of something: the word rolls over without it
+    b.style.left = best.l.toFixed(1) + 'px'; b.style.top = best.t.toFixed(1) + 'px';
+    b.classList.toggle('und', !!best.under); b.classList.toggle('lft', !!best.left);
+    void b.offsetWidth;
+    r.classList.add('psst-on');
   },
 
   // Both languages side by side in each thing that turns. Made once, as it first turns; what was there is moved, not copied,
@@ -63,7 +121,11 @@ Object.assign(Component.prototype, {
     const tail = (e) => (e ? [e.lastChild] : []);
     z.hero.forEach(([q, t, o]) => { const e = this.$('.hero ' + q); if (e) pair(e, t, { ...o, nodes: o.tail ? tail(e) : null }); });
     const na = this.$('.nav .nw'); if (na) pair(na, z.nav, { fit: true, d: 40, sub: 'Make food videos too?' });
-    z.rest.forEach(([q, ts]) => this.$$(q).forEach((e, i) => { if (ts[i]) { e.classList.add('low'); pair(e, ts[i], {}); } }));
+    z.rest.forEach(([q, ts]) => this.$$(q).forEach((e, i) => { if (ts[i]) { e.classList.add('low'); const [t, sub] = [].concat(ts[i]); pair(e, t, { sub }); } }));
+    this.$$('.rcards .cc').forEach((c) => {
+      this.on(c, 'pointerenter', () => { clearTimeout(s.hush); this.subz(c.dataset.sub); });
+      this.on(c, 'pointerleave', () => { clearTimeout(s.hush); s.hush = this.later(() => this.subz(''), 0); });
+    });
     this.$$('.zh .rback').forEach((b) => this.on(b, 'click', () => { if (s.front) location.href = '/'; else this.toEn(); }));
     this.redLoad();
   },
@@ -114,6 +176,7 @@ Object.assign(Component.prototype, {
     void r.offsetWidth;
     s.on = true;
     r.classList.add('zhon');
+    if (this.recount) this.recount();  // rednote's are on the cards now, so everyone on TikTok is in the crowd
     this.sort(front ? d + 1500 : 1500, true);
     const h1 = this.$('.h1'); if (h1) { s.h1 = s.h1 || h1.getAttribute('aria-label'); h1.setAttribute('aria-label', s.z.h1); h1.setAttribute('lang', 'zh-Hans'); }
     if (front) { const go = () => { if (this.$('.hdish a')) this.redPrints(true); }; this.later(go, 900); return; }
@@ -136,6 +199,7 @@ Object.assign(Component.prototype, {
     s.on = false;
     this._red = (this._red || 0) + 1;  // the phone's rednote run stops
     this.root.classList.remove('zhon');
+    if (this.recount) this.recount();
     const h1 = this.$('.h1'); if (h1) { h1.setAttribute('aria-label', s.h1); h1.removeAttribute('lang'); }
     this.redPrints(false);
     const d = this.$('.door'); if (d && document.activeElement && document.activeElement.closest('.toen,.rback')) { d.focus({ preventScroll: true }); s.wink(false); }
@@ -151,14 +215,24 @@ Object.assign(Component.prototype, {
     let to = null, x = innerWidth * .3, y = innerHeight * .5;
     this.on(window, 'pointermove', (e) => { if (e.pointerType !== 'touch') { to = [e.clientX, e.clientY]; s.at = to; } }, { passive: true });
     this.on(document.documentElement, 'pointerleave', () => { to = null; });
-    const put = () => { g.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; };
+    // One light for the whole page: where it falls on rednote's creators, their cards catch it.
+    const row = this.$('.rcards'), lit = this.$$('.rcards .beam');
+    const put = () => {
+      g.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      if (!s.on || !lit.length || this.rm) return;  // still, it's the stylesheet's
+      const b = row.getBoundingClientRect();
+      if (b.bottom < -200 || b.top > innerHeight + 200) return;
+      lit.forEach((e) => { const c = e.parentNode.getBoundingClientRect(); e.style.transform = 'translate3d(' + (x - c.left).toFixed(1) + 'px,' + (y - c.top).toFixed(1) + 'px,0)'; });
+    };
+    // With no mouse it hangs behind them while they're on screen, and stays put.
+    const rest = () => { if (!row) return null; const b = row.getBoundingClientRect(); return b.height && b.top < innerHeight * .75 && b.bottom > innerHeight * .25 ? [innerWidth / 2, b.top + b.height * .55] : null; };
     put();
     if (this.rm) return;
     const t0 = performance.now();
     const tick = (n) => {
       requestAnimationFrame(tick);
       if (!s.on || document.hidden) return;
-      const k = (n - t0) / 1000, q = to || [innerWidth * (.34 + .22 * Math.sin(k / 3.1)), innerHeight * (.5 + .2 * Math.cos(k / 4.3))], e = to ? .07 : .03;
+      const k = (n - t0) / 1000, q = to || rest() || [innerWidth * (.34 + .22 * Math.sin(k / 3.1)), innerHeight * (.5 + .2 * Math.cos(k / 4.3))], e = to ? .07 : .03;
       x += (q[0] - x) * e; y += (q[1] - y) * e;
       put();
     };

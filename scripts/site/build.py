@@ -131,7 +131,7 @@ def fl_short(label):
 
 def prepare(data):
     """Turn the live data into the shapes the templates use."""
-    global D, CREW, REDS, CREATORS, TICKETS, STRIP, FACTS, TOTAL_OPEN
+    global D, CREW, REDS, RCARDS, CREATORS, TICKETS, STRIP, FACTS, TOTAL_OPEN
     D = data
     V = D['venues']
     cr = D['creators']
@@ -184,6 +184,17 @@ def prepare(data):
         if len(new) < 3: continue
         CREATORS.append((h, c['tint'] % 6, c['reviews'], fl_short(c['followers']), [(V[t['venue']]['name'], thumb(photos[c['id']][t['venue']], 220, 293)) for t in new]))
 
+    # The same for the rednote side: rednote's creators in their place, the ones in content.json first.
+    RCARDS, first = [], [x['handle'] for x in CONTENT['rednote']['cards']]
+    seals = {x['handle']: x.get('seal') for x in CONTENT['rednote']['cards']}
+    for h in first + [h for h in red['creators'] if h not in first]:
+        c = red['creators'].get(h)
+        if not c or not c['been'] or not c['avatar'] or len(RCARDS) == 6: continue
+        if c['id'] not in photos: photos[c['id']] = live.dish_photos(c['id'], live.SEEN)
+        new = sorted((t for ts in c['been'].values() for t in ts if t['venue'] in red['venues'] and t['venue'] in photos[c['id']]), key=lambda t: t['at'], reverse=True)[:3]
+        if len(new) < 3: continue
+        RCARDS.append((h, c['name'], c['reviews'], fl_short(c['followers']), [(red['venues'][t['venue']]['name'], thumb(photos[c['id']][t['venue']], 220, 293)) for t in new], seals.get(h)))
+
     # Just opened: the rail Discover shows today, by the app's rules.
     rail, TOTAL_OPEN = live.tickets(D)
     TICKETS = []
@@ -226,7 +237,8 @@ SWIPE = ('<svg class="sw" viewBox="0 0 100 20" preserveAspectRatio="none" aria-h
 
 # The word that's a door (flip.js): TikTok, which rolls over to rednote now and then. A tap turns the page.
 DOOR = ('<button class="door" type="button" aria-label="TikTok, and rednote. See the rednote side"><span class="ul" aria-hidden="true"></span>'
-        '<span class="dw" aria-hidden="true"><span class="da">TikTok</span><span class="db"><img class="rni" src="img/rn/rednote.svg" alt="">rednote</span></span></button>')
+        '<span class="dw" aria-hidden="true"><span class="da">TikTok</span><span class="db"><img class="rni" src="img/rn/rednote.svg" alt="">rednote</span></span>'
+        '<span class="psst" aria-hidden="true"><span class="pz" lang="zh-Hans">点我</span><span class="pe">tap me</span></span></button>')
 
 def red_side():
     """What the page says and shows once it turns (content.json's rednote), for flip.js."""
@@ -313,8 +325,30 @@ def discover():
     return ('<section class="act w" id="discover">'
             '<div class="ahead rv"><h2 class="h2">Follow the foodies you trust.</h2>'
             '</div>'
-            '<div class="cards" data-io>%s</div>%s'
-            '</section>') % (cards, crowd())
+            '<div class="cards" data-io>%s</div>%s%s'
+            '</section>') % (cards, rcards(), crowd())
+
+def wan(n):
+    """'35.9k' as it's said in Chinese: 3.6万."""
+    m = re.match(r'([\d.]+)\s*([kKmM]?)', n or '')
+    if not m: return ''
+    v = float(m.group(1)) * {'': 1, 'k': 1e3, 'm': 1e6}[m.group(2).lower()]
+    return ('%.1f' % (v / 1e4)).replace('.0', '') + '万' if v >= 1e4 else '%d' % v
+
+def rcards():
+    """Discover's cards once the page has turned (flip.js): rednote's creators, before everyone on TikTok. One lantern lights the
+    row, and while there are only a few each card is signed with its creator's own seal."""
+    if not RCARDS: return ''
+    signed = len(RCARDS) <= 3 and all(x[5] for x in RCARDS)
+    out = ''
+    for i, (h, name, n, fl, new, seal) in enumerate(RCARDS):
+        pics = ''.join('<span class="cc-d"><img src="%s" alt="" loading="lazy" decoding="async"><span>%s</span></span>' % (ph, e(p)) for p, ph in new)
+        out += ('<a class="cc" href="/%s" style="--i:%d" data-sub="@%s. %d places, %s followers on rednote." aria-label="%s，%d 家店，小红书 %s 粉丝">'
+                '<span class="beam" aria-hidden="true"></span><div class="cc-in"><div class="cc-h"><img src="%s" alt="" loading="lazy"><div class="t"><div class="hn"><span class="nm">%s</span></div>'
+                '<div class="fl"><img class="rni" src="img/rn/rednote.svg" alt="">%d 家店 · %s粉丝</div></div>%s</div><div class="cc-p" aria-hidden="true">%s</div></div>%s</a>'
+                % (h, i, h, n, fl, e(name), n, wan(fl), avatar(h), e(name), n, wan(fl), '' if signed else CHEV, pics,
+                   '<img class="seal" src="img/rn/%s" alt="" loading="lazy">' % seal if signed else ''))
+    return '<div class="cards rcards%s" data-io lang="zh-Hans">%s</div>' % (' signed' if signed else '', out)
 
 def crowd():
     """Everyone who isn't on a card, in two rows of faces, each a way to their page, and last a place for whoever's reading
@@ -328,7 +362,7 @@ def crowd():
     if n < 12: return ''
     faces = ''.join('<a href="/%s" class="fc" data-h="%s"%s aria-label="@%s, %d places"><span class="fi"><img src="%s" alt="" loading="lazy" decoding="async"></span><b aria-hidden="true">@%s<i>%d places</i></b></a>'
                     % (h, h, ' hidden' if h in on else '', h, c[h]['reviews'], thumb(avatar(h), 160, 160), h, c[h]['reviews']) for h in hs)
-    return ('<div class="crowd" data-io style="--c2:%d;--c3:%d"><p class="cr-n">And <span>%d</span> more.</p><div class="cr-f">%s'
+    return ('<div class="crowd" data-io style="--c2:%d;--c3:%d"><p class="cr-n">And <span data-n>%d</span> more.</p><div class="cr-f">%s'
             '<a href="#creators" class="fc you" data-creators aria-label="Make food TikToks? See if you\u2019re on reccos"><span class="fi">You?</span></a></div></div>'
             % (-(-(n + 1) // 2), -(-(n + 1) // 3), n, faces))
 

@@ -12,11 +12,22 @@
 .rni{display:inline-block;width:1.06em;height:1.06em;vertical-align:-.17em;margin-right:.24em}
 .wink .door .da,.wink .nav .na{opacity:0;transform:translateY(-110%)}
 .wink .door .db,.wink .nav .nb{opacity:1;transform:none}
+/* The hint: a message from the word, then what it says (flip.js, psst, places it). */
+.psst{position:absolute;z-index:6;left:0;top:0;width:max-content;transform-origin:20px 100%;opacity:0;visibility:hidden;transform:scale(.3) rotate(-10deg);transition:transform 200ms var(--snap),opacity 130ms linear,visibility 0s linear 200ms;letter-spacing:0;white-space:nowrap}
+.psst.lft{transform-origin:calc(100% - 20px) 100%}.psst.und{transform-origin:20px 0}.psst.und.lft{transform-origin:calc(100% - 20px) 0}
+.psst-on .psst{opacity:1;visibility:visible;transform:rotate(-4deg);transition:transform 480ms var(--bounce) 260ms,opacity 90ms linear 260ms,visibility 0s linear 260ms}
+.psst-on .psst.lft{transform:rotate(4deg)}
+.psst .pz{display:block;width:max-content;min-width:72px;box-sizing:border-box;text-align:center;padding:7px 15px 15px;border-radius:19px 19px 19px 5px;background:var(--ink);color:var(--n950);font:700 21px/25px 'PingFang SC','Hiragino Sans GB','Noto Sans SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif}
+.psst.lft .pz{border-radius:19px 19px 5px 19px}.psst.und .pz{border-radius:5px 19px 19px 19px}.psst.und.lft .pz{border-radius:19px 5px 19px 19px}
+.psst .pe{display:block;position:relative;width:max-content;margin:-11px 0 0 12px;padding:1px 8px 2px;border-radius:6px;background:var(--n700);color:var(--ink);font-size:13px;line-height:17px;font-weight:500;opacity:0;transform:translateY(5px);transition:opacity 120ms linear,transform 200ms var(--snap)}
+.psst-on .pe{opacity:1;transform:none;transition:opacity 160ms linear 760ms,transform 320ms var(--bounce) 760ms}
+.hero .lede:has(.psst){position:relative;z-index:5}
 .nav .nw{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom}
 .nav .nb{position:absolute;left:0;top:0;opacity:0;transform:translateY(110%);white-space:nowrap}
 .nav .nw{transition:padding 380ms var(--glide)}.wink .nav .nw{padding-right:9px}
 .pbr{display:none}
 @container pg (max-width:700px){.pbr{display:block}.hero .lede{text-wrap:wrap}}
+@container pg (max-width:344px){.hero .lede{font-size:16.5px}}  /* so rednote fits on TikTok's line, and nothing jumps */
 
 /* Each thing that turns holds both its languages (flip.js pairs them as it first turns). */
 .pair{display:grid;justify-items:start}
@@ -65,6 +76,25 @@
 .hdish .d,.hdish .hdp{transition:opacity 180ms linear}
 .hdish.turn .d,.hdish.turn .hdp{opacity:0}
 
+/* Discover, turned: rednote's creators on the cards, and everyone on TikTok in the crowd under them. The page's lantern falls
+   across the row; while there are only three, each card is signed with a seal cut from its creator's name. */
+.rc:not(.zhon) .rcards,.zhon .cards:not(.rcards){display:none}
+.rcards .cc::before{display:none}
+.rcards .cc-in{position:relative}
+.rcards .hn .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcards .cc-h .fl .rni{width:16px;height:16px;border-radius:0;background:none;display:inline-block;margin-right:6px;vertical-align:-3px}
+.rcards .cc-h .fl,.rcards .cc-d{color:#C4C6E3}
+.rcards.signed .cc-h{padding-right:66px}
+.rcards .beam{position:absolute;z-index:0;left:0;top:0;width:900px;height:900px;margin:-450px 0 0 -450px;pointer-events:none;background:radial-gradient(closest-side,rgba(245,48,63,.36),rgba(245,48,63,.2) 34%,rgba(245,48,63,.07) 66%,rgba(245,48,63,0))}
+.rcards .seal{position:absolute;right:14px;top:11px;width:64px;height:64px;transform:rotate(7deg)}
+.rcards .cc:nth-child(2) .seal{transform:rotate(-5deg)}.rcards .cc:nth-child(3) .seal{transform:rotate(3deg)}
+@container pg (min-width:701px) and (max-width:1000px){.rcards{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:14px;margin:40px -36px 0;padding:14px 36px 16px;scroll-padding-left:36px;scrollbar-width:none}.rcards::-webkit-scrollbar{display:none}.rcards .cc{flex:0 0 320px;scroll-snap-align:start}}
+@container pg (max-width:700px){.rcards .seal{right:9px;top:9px;width:52px;height:52px}.rcards.signed .cc-h{padding-right:40px;gap:10px}.rcards .cc-h .fl{font-size:12.5px;letter-spacing:-.1px}.rcards .cc-h .fl .rni{width:14px;height:14px;margin-right:4px}}
+.rm .rcards .beam{top:60%;left:50%}.rm .rcards .cc:nth-child(3n+1) .beam{left:160%}.rm .rcards .cc:nth-child(3n) .beam{left:-60%}  /* one light, still: it hangs behind the middle one */
+.rc:not(.rm) .rcards .cc:not(.landed) .seal{opacity:0}
+.rc:not(.rm) .rcards .cc.landed .seal{animation:signed 420ms cubic-bezier(.2,1.4,.5,1) calc(var(--i)*240ms) backwards}
+@keyframes signed{from{opacity:0;transform:scale(2.1) rotate(-14deg)}}
+
 /* The subtitles, as on the videos. */
 .subz{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 180ms linear,transform 320ms var(--bounce)}
 .subz.on{opacity:1;transform:none}
@@ -75,7 +105,7 @@
 .rc .toen:hover,.rc .tocn:hover{background:var(--n700)}.rc .toen:active,.rc .tocn:active{transform:scale(.96);transition-duration:110ms}
 .zhon .toen,.readszh:not(.zhon) .tocn{display:inline-flex}
 .rc .toen,.rc .tocn{margin-left:auto}
-.hd:has(.toen) .w{gap:10px}
+.rc .toen,.rc .tocn{margin-right:-14px}  /* 10 from the pill after it, in a 24 gap, as the header's other pair */
 .zhon .nav,.readszh:not(.zhon) .nav{margin-left:0}
 @container pg (min-width:820px){.hd:has(.gta.away) :is(.toen,.tocn){transform:translateX(calc(var(--gw,144px) + 10px))}.hd :is(.toen,.tocn){transition:transform 380ms var(--glide),background-color 220ms var(--snap)}}
 @container pg (max-width:819px){

@@ -310,9 +310,12 @@
         ]
       ],
       [
-        ".discover .cr-n, #discover .cr-n",
+        "#discover .cr-n",
         [
-          "还有更多。"
+          [
+            "还有 <span data-n>0</span> 位，在 TikTok 上。",
+            "And everyone on TikTok."
+          ]
         ]
       ],
       [
@@ -392,6 +395,21 @@
       {
         "handle": "zisemianhuatang",
         "category": "restaurants"
+      }
+    ],
+    "_cards": "Discover's cards on this side: every rednote creator with three dishes to show, these first, six at most. seal: a stamp cut from a character of their name, in site/img/rn. The cards are signed only while there are three or fewer and each has one (Simon, 3 Jan: A for now, B once there are more): from the fourth, the lantern does it alone.",
+    "cards": [
+      {
+        "handle": "slovek",
+        "seal": "seal-slovek.webp"
+      },
+      {
+        "handle": "zisemianhuatang",
+        "seal": "seal-zisemianhuatang.webp"
+      },
+      {
+        "handle": "ykdr1117",
+        "seal": "seal-ykdr1117.webp"
       }
     ]
   }
