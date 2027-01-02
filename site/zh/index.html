@@ -1580,6 +1580,9 @@ svg.mk{display:block;flex:none;overflow:visible}
 .rcards .cc:nth-child(2) .seal{transform:rotate(-5deg)}.rcards .cc:nth-child(3) .seal{transform:rotate(3deg)}
 @container pg (min-width:701px) and (max-width:1000px){.rcards{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:14px;margin:40px -36px 0;padding:14px 36px 16px;scroll-padding-left:36px;scrollbar-width:none}.rcards::-webkit-scrollbar{display:none}.rcards .cc{flex:0 0 320px;scroll-snap-align:start}}
 @container pg (max-width:700px){.rcards .seal{right:9px;top:9px;width:52px;height:52px}.rcards.signed .cc-h{padding-right:40px;gap:10px}.rcards .cc-h .fl{font-size:12.5px;letter-spacing:-.1px}.rcards .cc-h .fl .rni{width:14px;height:14px;margin-right:4px}}
+/* Where the cards are at their narrowest the seal steps down and the card takes more of the row, so it never lands on the follower count. */
+@container pg (min-width:1001px) and (max-width:1130px){.rcards .seal{right:10px;top:10px;width:52px;height:52px}.rcards.signed .cc-h{padding-right:46px}}
+@container pg (max-width:374px){.rcards .cc{flex-basis:min(288px,calc(100% - 10px))}.rcards .seal{right:8px;top:8px;width:44px;height:44px}.rcards .cc-h>img:first-child{width:40px;height:40px;border-radius:11px}}
 .rm .rcards .beam{top:60%;left:50%}.rm .rcards .cc:nth-child(3n+1) .beam{left:160%}.rm .rcards .cc:nth-child(3n) .beam{left:-60%}  /* one light, still: it hangs behind the middle one */
 .rc:not(.rm) .rcards .cc:not(.landed) .seal{opacity:0}
 .rc:not(.rm) .rcards .cc.landed .seal{animation:signed 420ms cubic-bezier(.2,1.4,.5,1) calc(var(--i)*240ms) backwards}
@@ -1605,6 +1608,13 @@ svg.mk{display:block;flex:none;overflow:visible}
   .hd:has(.gta:not(.away)) :is(.toen,.tocn){display:none}
 }
 .rm .tint .blot{display:none}
+/* Reduced motion: fades only. */
+.rm .psst{transform:rotate(-4deg);transition:opacity 160ms linear,visibility 0s linear 160ms}.rm .psst.lft{transform:rotate(4deg)}
+.rm.psst-on .psst{transition:opacity 200ms linear}
+.rm .psst .pe{opacity:1;transform:none;transition:none}
+.rm .door,.rm .nav .nw{transition:none}
+.rm .door .da,.rm .door .db,.rm .nav .na,.rm .nav .nb{transform:none;transition:opacity 160ms linear}
+.rm .pair>.en,.rm .pair>.zh,.rm .subz{transform:none!important}
 
 </style>
 </head>
