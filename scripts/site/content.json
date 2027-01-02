@@ -161,7 +161,7 @@
       ],
       [
         ".lede",
-        "墨尔本的<button type=\"button\" class=\"rback\" aria-label=\"小红书. Back to English\"><img class=\"rni\" src=\"{rn}\" alt=\"\">小红书</button>探店视频，<span class=\"hlz\">都在这儿</span>。",
+        "墨尔本的<button type=\"button\" class=\"rback\" aria-label=\"小红书. Back to English\"><img class=\"rni\" src=\"{rn}\" alt=\"\">小红书</button>探店视频，<span class=\"hl inked\">都在这儿</span>。",
         {
           "d": 180,
           "sub": "Melbourne’s rednote food videos, all in one place."
@@ -293,7 +293,7 @@
       [
         ".pay-h",
         [
-          "发我的 <span class=\"hlz\">reccos</span> 就行。"
+          "发我的 <span class=\"hl inked\">reccos</span> 就行。"
         ]
       ],
       [
@@ -433,7 +433,7 @@
       {
         "id": 2584,
         "img": "p-uni.webp",
-        "name": "Hosaku Windsor"
+        "name": "Hosaku"
       }
     ]
   }

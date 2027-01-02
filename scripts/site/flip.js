@@ -53,7 +53,11 @@ Object.assign(Component.prototype, {
       host.append(en, zh);
       host.classList.add('pair'); if (o.fit) host.classList.add('fit');
       if (o.d) host.style.setProperty('--fd', o.d + 'ms');
-      if (o.sub) { const say = () => this.subz(o.sub), hush = () => this.subz(''); this.on(e, 'pointerenter', say); this.on(e, 'pointerleave', hush); }
+      this.$$('.inked', zh).forEach((w) => { const sw = this.$('.lede .sw'); if (sw) w.appendChild(sw.cloneNode(true)); });  // the page's own swipe under it
+      // Its English, while you point at it; a tap keeps it up long enough to read.
+      const sub = o.sub || en.textContent.replace(/\s+/g, ' ').trim();
+      this.on(e, 'pointerenter', () => { clearTimeout(s.hush); this.subz(sub); });
+      this.on(e, 'pointerleave', (ev) => { clearTimeout(s.hush); s.hush = this.later(() => this.subz(''), ev.pointerType === 'touch' ? 3000 : 0); });
     };
     // The button's words, after its eyes.
     const tail = (e) => (e ? [e.lastChild] : []);
@@ -72,7 +76,7 @@ Object.assign(Component.prototype, {
     k.className = 'scr ks rnk';
     k.style.cssText = '';
     this.$$('.ktop', k).forEach((t) => t.remove());  // it opens on the list, so the top of the page isn't wanted
-    this.$$('.lw', k).forEach((w) => { w.textContent = z.phone.name + '’s'; });
+    this.$$('.lw', k).forEach((w) => { w.innerHTML = z.phone.name.replace(/[\u4e00-\u9fff]+/g, '<span class="cj">$&</span>') + '’s'; });
     this.$$('.ctabs', k).forEach((t) => this.$$('.ctab', t).forEach((c, i) => { const n = c.querySelector('.bd'), v = z.phone.tabs[i]; if (n) { if (v) n.textContent = v; else n.remove(); } }));
     const box = k.querySelector('.krows'), rows = this.$$('.krow', box);
     rows.forEach((w, i) => {
@@ -120,6 +124,7 @@ Object.assign(Component.prototype, {
   toZh(front) {
     const s = this.zs, r = this.root;
     if (s.on) return;
+    const held = document.activeElement === this.$('.door');  // by keyboard: the word it's on is about to go
     s.wink(false);
     this.pairUp();
     void r.offsetWidth;
@@ -128,10 +133,13 @@ Object.assign(Component.prototype, {
     const h1 = this.$('.h1'); if (h1) { s.h1 = s.h1 || h1.getAttribute('aria-label'); h1.setAttribute('aria-label', s.z.h1); h1.setAttribute('lang', 'zh-Hans'); }
     if (front) { const go = () => { if (this.$('.hdish a')) this.redPrints(true); }; this.later(go, 900); return; }
     this.drop();
+    if (held) this.$('.toen').focus({ preventScroll: true });
     this.redPrints(true);
     s.subs.forEach(clearTimeout);
-    s.subs = s.z.subs.map(([ms, t]) => setTimeout(() => {
-      const keep = s.subs; s.subs = []; this.subz(t); s.subs = keep;
+    // On a phone the first screen has no chat, so its two lines aren't read out; and there's no pointing, so it says tap.
+    const m0 = this.$('.hero .m0'), chat = m0 && m0.offsetHeight, touch = window.matchMedia('(hover: none)').matches;
+    s.subs = (chat ? s.z.subs : s.z.subs.slice(2).map(([ms, t]) => [ms - 3200, t])).map(([ms, t]) => setTimeout(() => {
+      const keep = s.subs; s.subs = []; this.subz(touch ? t.replace('Point at', 'Tap') : t); s.subs = keep;
     }, ms));
   },
 

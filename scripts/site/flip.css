@@ -14,7 +14,7 @@
 .wink .door .db,.wink .nav .nb{opacity:1;transform:none}
 .nav .nw{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom}
 .nav .nb{position:absolute;left:0;top:0;opacity:0;transform:translateY(110%);white-space:nowrap}
-.nav .nw:has(.nb){padding-right:9px}
+.nav .nw{transition:padding 380ms var(--glide)}.wink .nav .nw{padding-right:9px}
 .pbr{display:none}
 @container pg (max-width:700px){.pbr{display:block}.hero .lede{text-wrap:wrap}}
 
@@ -34,9 +34,12 @@
 .h2>.zh,.h3>.zh,.pay-h>.zh{line-height:1.2;letter-spacing:0}
 /* below the first screen only the language that's on takes room */
 .low .pair:not(.fit)>.zh,.low.pair:not(.fit)>.zh{display:none}.zhon .low .pair:not(.fit)>.zh,.zhon .low.pair:not(.fit)>.zh{display:block}.zhon .low .pair:not(.fit)>.en,.zhon .low.pair:not(.fit)>.en{display:none}
-.zh .rback{display:inline;color:var(--ink);padding:0 3px}
+.zh .rback{position:relative;display:inline-block;color:var(--ink);padding:0 3px}
+.zh .rback::after{content:'';position:absolute;inset:-9px 0}
 .zh .rni{width:1.1em;height:1.1em}
-.zh .hlz{color:var(--redt);background:linear-gradient(rgba(245,48,63,.3),rgba(245,48,63,.3)) 0 88%/100% 38% no-repeat}
+.rc .zh .inked{color:var(--ink)}  /* red on the swipe, over the red light, drops under 3:1 */
+.zhon .who,.zhon .stamp,.zhon .ft-l{color:var(--mut)}  /* ink-faint is only for plain navy */
+.rnk .cj{font-size:.76em}  /* Chinese in a lockup fills its square, so it's set smaller to stand level */
 
 /* The red: a drop of cinnabar on the word you tapped runs to the edges and thins, and leaves the navy warm with a lantern
    trailing your mouse. Under everything, and never over a photo. data-tint picks how much of it there is. */
@@ -65,7 +68,7 @@
 /* The subtitles, as on the videos. */
 .subz{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 180ms linear,transform 320ms var(--bounce)}
 .subz.on{opacity:1;transform:none}
-.subz span{max-width:min(80%,620px);padding:5px 14px 6px;border-radius:8px;background:var(--n700);color:var(--ink);font-size:17px;line-height:23px;font-weight:500;text-align:center;text-wrap:balance}
+.subz span{max-width:min(calc(100% - 32px),620px);box-sizing:border-box;padding:5px 14px 6px;border-radius:8px;background:var(--n700);color:var(--ink);font-size:17px;line-height:23px;font-weight:500;text-align:center;text-wrap:balance}
 
 /* Back to English, and the way in for someone whose browser reads Chinese. */
 .rc .toen,.rc .tocn{display:none;height:44px;align-items:center;padding:0 18px;border-radius:999px;background:var(--n800);color:var(--ink);font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;flex:none;transition:background-color 220ms var(--snap),transform 320ms var(--bounce)}
@@ -77,7 +80,7 @@
 @container pg (min-width:820px){.hd:has(.gta.away) :is(.toen,.tocn){transform:translateX(calc(var(--gw,144px) + 10px))}.hd :is(.toen,.tocn){transition:transform 380ms var(--glide),background-color 220ms var(--snap)}}
 @container pg (max-width:819px){
   .zhon .nav,.readszh .nav{display:none}
-  .rc .toen,.rc .tocn{height:40px;padding:0 14px;font-size:14px}
+  .rc .toen,.rc .tocn{padding:0 14px;font-size:14px}
   .hd:has(.gta.away) :is(.toen,.tocn){position:absolute;right:20px}
   .hd:has(.gta:not(.away)) :is(.toen,.tocn){display:none}
 }
