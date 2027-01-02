@@ -42,7 +42,10 @@
     "map": {
       "title": "Pizza out west, tonight",
       "image": "ask-map",
-      "center": [144.80691915, -37.78850713847391],
+      "center": [
+        144.80691915,
+        -37.78850713847391
+      ],
       "zoom": 10.545,
       "note": "site/img/ask-map.jpg is the app's own map style (src/lib/mapStyle.ts, OpenFreeMap tiles) rendered at this centre and zoom, 390x844 at 2x. The centre and zoom are the app's opening frame (AskMap: fitBounds on every place, 56pt each side, the header + 32 + 36 over them and the cards + 12 + 24 under them), so nothing sits at the screen's edge"
     }
@@ -98,10 +101,316 @@
     ]
   },
   "hero_skip": [
-    ["eatwithkevin", 44],
-    ["ezzatexplores", 1388],
-    ["ezzatexplores", 1817],
-    ["food.and.grace", 2069],
-    ["rahangsixpack", 2301]
-  ]
+    [
+      "eatwithkevin",
+      44
+    ],
+    [
+      "ezzatexplores",
+      1388
+    ],
+    [
+      "ezzatexplores",
+      1817
+    ],
+    [
+      "food.and.grace",
+      2069
+    ],
+    [
+      "rahangsixpack",
+      2301
+    ]
+  ],
+  "rednote": {
+    "_about": "The page's rednote side (flip.js, and /zh/): what it says in Chinese, its English subtitle, hero: things on the first screen [selector, Chinese, options: sub, its subtitle on hover; d, how long after the tap it turns, in ms; fit, the box is as wide as the language that's on; tail, only the words after its picture]. rest: sections below it, in order. sort: whose pages the phone goes through, as the page's own sort. Images are in site/img/rn.",
+    "base": "img/rn/",
+    "h1": "吃什么？别刷了。",
+    "nav": "你也拍探店？",
+    "hero": [
+      [
+        ".m0 .bub",
+        "今晚吃啥？",
+        {
+          "fit": 1,
+          "d": 0,
+          "sub": "where should we eat tonight?"
+        }
+      ],
+      [
+        ".m1 .bub",
+        "有人吗？",
+        {
+          "fit": 1,
+          "d": 60,
+          "sub": "anyone?"
+        }
+      ],
+      [
+        ".h1",
+        "吃什么？<br>别刷了。",
+        {
+          "d": 110,
+          "sub": "Stop scrolling for somewhere to eat."
+        }
+      ],
+      [
+        ".lede",
+        "墨尔本的<button type=\"button\" class=\"rback\" aria-label=\"小红书. Back to English\"><img class=\"rni\" src=\"{rn}\" alt=\"\">小红书</button>探店视频，<span class=\"hl inked\">都在这儿</span>。",
+        {
+          "d": 180,
+          "sub": "Melbourne’s rednote food videos, all in one place."
+        }
+      ],
+      [
+        ".gbig",
+        "下载 app",
+        {
+          "fit": 1,
+          "tail": 1,
+          "d": 240,
+          "sub": "Get the app"
+        }
+      ],
+      [
+        ".jnote",
+        "iPhone 免费，用 TestFlight 安装。app 是英文的。",
+        {
+          "d": 270,
+          "sub": "Free on iPhone, through TestFlight. The app’s in English."
+        }
+      ],
+      [
+        ".qr-t b",
+        "用 iPhone 扫一扫，<br>下载 reccos",
+        {
+          "d": 300,
+          "sub": "Scan to get reccos on your iPhone"
+        }
+      ],
+      [
+        ".facts li:nth-child(1)>span",
+        "<b class=\"tab\">{foodies}</b> 位博主",
+        {
+          "fit": 1,
+          "d": 330,
+          "sub": "{foodies} foodies"
+        }
+      ],
+      [
+        ".facts li:nth-child(2)>span",
+        "<b class=\"tab\">{videos}</b> 条视频",
+        {
+          "fit": 1,
+          "d": 350,
+          "sub": "{videos} videos"
+        }
+      ],
+      [
+        ".facts li:nth-child(3)>span",
+        "<b class=\"tab\">{places}</b> 家店",
+        {
+          "fit": 1,
+          "d": 370,
+          "sub": "{places} places"
+        }
+      ]
+    ],
+    "rest": [
+      [
+        "#ask .h2",
+        [
+          "直接问。"
+        ]
+      ],
+      [
+        "#ask .lede",
+        [
+          "像给朋友发消息一样就行。"
+        ]
+      ],
+      [
+        "#discover .h2",
+        [
+          "关注你信得过的博主。"
+        ]
+      ],
+      [
+        "#mine .h2",
+        [
+          "你的店，你来排。"
+        ]
+      ],
+      [
+        "#mine .ct .h3",
+        [
+          "推荐一下。",
+          "简单比一比。",
+          "榜单自己排好。"
+        ]
+      ],
+      [
+        "#mine .ct .p",
+        [
+          "好不好吃，点一下就行。",
+          "最多三次，分数就出来了。",
+          "最爱的排在最上面。"
+        ]
+      ],
+      [
+        "#faq .faq-c>.h3",
+        [
+          "常见问题"
+        ]
+      ],
+      [
+        "#faq .qa button>span:first-child",
+        [
+          "reccos 免费吗？",
+          "只有墨尔本吗？",
+          "有安卓版吗？"
+        ]
+      ],
+      [
+        "#faq .qa .ans p",
+        [
+          "免费。下载和使用都不要钱。",
+          "目前是的。reccos 从墨尔本和这里的美食博主开始。",
+          "还没有，目前只有 iPhone 版。"
+        ]
+      ],
+      [
+        ".pay-k",
+        [
+          "下次群里再问吃什么，"
+        ]
+      ],
+      [
+        ".pay-h",
+        [
+          "发我的 <span class=\"hl inked\">reccos</span> 就行。"
+        ]
+      ],
+      [
+        ".pay .lede",
+        [
+          "做一份自己的榜单，一个链接发给大家。"
+        ]
+      ],
+      [
+        "#creators .crq-s .h3",
+        [
+          "你可能已经在 reccos 上了。"
+        ]
+      ],
+      [
+        "#creators .crq-s p",
+        [
+          "输入你的 TikTok 账号看看。"
+        ]
+      ],
+      [
+        "#discover .cr-n",
+        [
+          [
+            "还有 <span data-n>0</span> 位，在 TikTok 上。",
+            "And everyone on TikTok."
+          ]
+        ]
+      ],
+      [
+        ".tix-k",
+        [
+          "iPhone 免费"
+        ]
+      ],
+      [
+        ".tix-h",
+        [
+          "下载 app"
+        ]
+      ],
+      [
+        ".end-qr .qr-t b",
+        [
+          "用 iPhone 扫一扫，<br>下载 reccos"
+        ]
+      ]
+    ],
+    "subs": [
+      [
+        500,
+        "where should we eat tonight?"
+      ],
+      [
+        2300,
+        "anyone?"
+      ],
+      [
+        3700,
+        "Stop scrolling for somewhere to eat."
+      ],
+      [
+        6100,
+        "Melbourne’s rednote food videos, all in one place."
+      ],
+      [
+        9200,
+        "Point at anything for the English."
+      ],
+      [
+        12600,
+        ""
+      ]
+    ],
+    "phone": {
+      "face": "av-slovek.webp"
+    },
+    "prints": [
+      {
+        "id": 1251,
+        "img": "p-duck.webp",
+        "name": "Moja Duck"
+      },
+      {
+        "id": 2431,
+        "img": "p-edelwyss.webp",
+        "name": "Edelwyss"
+      },
+      {
+        "id": 2584,
+        "img": "p-uni.webp",
+        "name": "Hosaku"
+      }
+    ],
+    "sort": [
+      {
+        "handle": "ykdr1117",
+        "category": "restaurants"
+      },
+      {
+        "handle": "slovek",
+        "category": "restaurants"
+      },
+      {
+        "handle": "zisemianhuatang",
+        "category": "restaurants"
+      }
+    ],
+    "_cards": "Discover's cards on this side: every rednote creator with three dishes to show, these first, six at most. seal: a stamp cut from a character of their name, in site/img/rn. The cards are signed only while there are three or fewer and each has one (Simon, 3 Jan: A for now, B once there are more): from the fourth, the lantern does it alone.",
+    "cards": [
+      {
+        "handle": "slovek",
+        "seal": "seal-slovek.webp"
+      },
+      {
+        "handle": "zisemianhuatang",
+        "seal": "seal-zisemianhuatang.webp"
+      },
+      {
+        "handle": "ykdr1117",
+        "seal": "seal-ykdr1117.webp"
+      }
+    ]
+  }
 }

@@ -21,13 +21,13 @@ def rd(name): return open(os.path.join(HERE, name), encoding='utf-8').read()
 LET = json.loads(rd('wm.json'))['letters']
 DEFS = rd('defs.svgfrag')
 CSS = rd('site.css')
-FX = rd('fx.css') + rd('fxcards.css')  # the landing page's effects only (docs.py takes CSS for the four pages)
-JS = rd('eyes.js') + '\n' + rd('site.js') + '\n' + rd('fx.js') + '\n' + rd('fxcards.js')
-# The three files share one object, so a function named twice silently replaces the first (28 Dec: the cards' deal() took
+FX = rd('fx.css') + rd('fxcards.css') + rd('flip.css')  # the landing page's effects only (docs.py takes CSS for the four pages)
+JS = rd('eyes.js') + '\n' + rd('site.js') + '\n' + rd('fx.js') + '\n' + rd('fxcards.js') + '\n' + rd('flip.js')
+# The files share one object, so a function named twice silently replaces the first (28 Dec: the cards' deal() took
 # the phone hero's, and its dishes vanished). The build stops instead.
 _fns = re.findall(r'^  (?:async )?([\w$]+)\([^)\n]*\) \{', JS, re.M)
 _twice = sorted({f for f in _fns if _fns.count(f) > 1})
-if _twice: raise SystemExit('Named twice across site.js, fx.js and fxcards.js: %s' % ', '.join(_twice))
+if _twice: raise SystemExit('Named twice across site.js, fx.js, fxcards.js and flip.js: %s' % ', '.join(_twice))
 QR = rd('qr.svg')
 CONTENT = json.loads(rd('content.json'))
 SUB = [p + 'Z' for p in LET.split('Z') if p.strip()]
@@ -44,11 +44,14 @@ FILM = CONTENT.get('film')
 # Where an image is served from. The site uses its own img/ folder; a design-canvas build swaps these.
 OUT = {'asset': None, 'avatar': None, 'thumb': None}
 def blob(k): return OUT['asset'](k)
+def who(h):
+    """A creator, TikTok's or rednote's."""
+    return (D['creators'].get(h) or ((D['red'] or {}).get('creators') or {}).get(h)) if D else None
 def avatar(h):
     if OUT['avatar']:
         a = OUT['avatar'](h)
         if a: return a
-    c = D['creators'].get(h) if D else None
+    c = who(h)
     return (c and c['avatar']) or ''
 def thumb(url, w, h):
     """A live photo at the size the page shows it (see build_site); the photo as it is where there's no small copy."""
@@ -118,17 +121,17 @@ def qr_svg(): return QR
 
 # ---------- data: live from Supabase (see prepare) ----------
 D = None
-CREW, CREATORS, TICKETS, STRIP, FACTS = [], [], [], [], {}
+CREW, REDS, CREATORS, TICKETS, STRIP, FACTS = [], [], [], [], [], {}
 TOTAL_OPEN = 0
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
 def fl_short(label):
     """'35.9k on TikTok' as the templates want it ('35.9k'); they add 'on TikTok' themselves."""
-    return re.sub(r'\s*on TikTok\s*$', '', label or '')
+    return re.sub(r'\s*on (?:TikTok|rednote)\s*$', '', label or '')
 
 def prepare(data):
     """Turn the live data into the shapes the templates use."""
-    global D, CREW, CREATORS, TICKETS, STRIP, FACTS, TOTAL_OPEN
+    global D, CREW, REDS, RCARDS, CREATORS, TICKETS, STRIP, FACTS, TOTAL_OPEN
     D = data
     V = D['venues']
     cr = D['creators']
@@ -143,26 +146,33 @@ def prepare(data):
         return photos[c['id']].get(v) or D['photos'].get(v)
 
     # The hero: each featured creator's newest in one category, with the stills of the videos they came from.
-    CREW = []
-    for s in CONTENT['sort']:
-        c = cr.get(s['handle'])
-        if not c: continue
-        # (The app falls back to a still of their video where there's no photo of the food; here those wait their turn.)
-        new = [t for t in c['been'].get(s['category'], []) if t['venue'] in V and had(c, t['venue'])][:6]
-        if not new: continue
-        rows = []
-        for t in new:
-            v = V[t['venue']]
-            rows.append({'name': v['name'], 'dish': t['dish'], 'kind': live.kind(v), 'suburb': v['suburb'] or '', 'at': t['at'],
-                         'photo': thumb(had(c, t['venue']), 130, 173), 'cat': v['category']})
-        by_vid = {}
-        for i, t in enumerate(new):
-            vid = D['video'].get('%s:%s' % (c['id'], t['venue']))
-            if vid: by_vid.setdefault(vid, []).append(i)
-        tiles = [(live.still(vid), rws) for vid, rws in by_vid.items()]
-        n = c['counts']
-        tabs = (n.get('restaurants', 0), n.get('cafes', 0), n.get('bars', 0), n.get('pubs', 0), s['category'])
-        CREW.append((c['handle'], c['name'], fl_short(c['followers']), e(c['focus']), tabs, rows, tiles))
+    def crew(picks, people, venues, video, seen=None):
+        out = []
+        for s in picks:
+            c = people.get(s['handle'])
+            if not c: continue
+            if c['id'] not in photos: photos[c['id']] = live.dish_photos(c['id'], seen)
+            # (The app falls back to a still of their video where there's no photo of the food; here those wait their turn.)
+            new = [t for t in c['been'].get(s['category'], []) if t['venue'] in venues and had(c, t['venue'])][:6]
+            if not new: continue
+            rows = []
+            for t in new:
+                v = venues[t['venue']]
+                rows.append({'name': v['name'], 'dish': t['dish'], 'kind': live.kind(v), 'suburb': v['suburb'] or '', 'at': t['at'],
+                             'photo': thumb(had(c, t['venue']), 130, 173), 'cat': v['category']})
+            by_vid = {}
+            for i, t in enumerate(new):
+                vid = video.get('%s:%s' % (c['id'], t['venue']))
+                if vid: by_vid.setdefault(vid, []).append(i)
+            tiles = [(live.still(vid), rws) for vid, rws in by_vid.items()]
+            n = c['counts']
+            tabs = (n.get('restaurants', 0), n.get('cafes', 0), n.get('bars', 0), n.get('pubs', 0), s['category'])
+            out.append((c['handle'], c['name'], fl_short(c['followers']), e(c['focus']), tabs, rows, tiles))
+        return out
+    CREW = crew(CONTENT['sort'], cr, V, D['video'])
+    # The rednote side's (flip.js), by the same rules.
+    red = D['red'] or {'creators': {}, 'venues': {}, 'video': {}}
+    REDS = crew(CONTENT['rednote']['sort'], red['creators'], red['venues'], red['video'], live.SEEN)
 
     # Discover's cards: how many places, followers, and the last three things they had, from their own videos.
     CREATORS = []
@@ -173,6 +183,17 @@ def prepare(data):
         new = sorted((t for ts in c['been'].values() for t in ts if t['venue'] in V and t['venue'] in photos[c['id']]), key=lambda t: t['at'], reverse=True)[:3]
         if len(new) < 3: continue
         CREATORS.append((h, c['tint'] % 6, c['reviews'], fl_short(c['followers']), [(V[t['venue']]['name'], thumb(photos[c['id']][t['venue']], 220, 293)) for t in new]))
+
+    # The same for the rednote side: rednote's creators in their place, the ones in content.json first.
+    RCARDS, first = [], [x['handle'] for x in CONTENT['rednote']['cards']]
+    seals = {x['handle']: x.get('seal') for x in CONTENT['rednote']['cards']}
+    for h in first + [h for h in red['creators'] if h not in first]:
+        c = red['creators'].get(h)
+        if not c or not c['been'] or not c['avatar'] or len(RCARDS) == 6: continue
+        if c['id'] not in photos: photos[c['id']] = live.dish_photos(c['id'], live.SEEN)
+        new = sorted((t for ts in c['been'].values() for t in ts if t['venue'] in red['venues'] and t['venue'] in photos[c['id']]), key=lambda t: t['at'], reverse=True)[:3]
+        if len(new) < 3: continue
+        RCARDS.append((h, c['name'], c['reviews'], fl_short(c['followers']), [(red['venues'][t['venue']]['name'], thumb(photos[c['id']][t['venue']], 220, 293)) for t in new], seals.get(h)))
 
     # Just opened: the rail Discover shows today, by the app's rules.
     rail, TOTAL_OPEN = live.tickets(D)
@@ -202,7 +223,9 @@ FAQ = [
 def header():
     return ('<header class="hd"><div class="w">'
             '<a class="brand" href="#top" aria-label="reccos, back to the top">%s</a>'
-            '<nav class="nav" aria-label="For creators"><a href="#creators" data-creators>%sMake food TikToks?</a></nav>'
+            # The rednote side (flip.js): back from it, and the way in for a browser that reads Chinese. Both hidden until then.
+            '<button class="toen" type="button" lang="en">Back to English</button><a class="tocn" href="/zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>'
+            '<nav class="nav" aria-label="For creators"><a href="#creators" data-creators>%s<span class="nw"><span class="na">Make food TikToks?</span><span class="nb" aria-hidden="true">Make food rednotes?</span></span></a></nav>'
             '<a class="gta" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
             '</div></header>') % (wm(label='reccos'), mk('lm-verified'), JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
 
@@ -212,6 +235,22 @@ SWIPE = ('<svg class="sw" viewBox="0 0 100 20" preserveAspectRatio="none" aria-h
          '<path class="s1" d="M4 7.6 C24 6.8 48 5.2 70 3.9 C80 3.3 89 2.8 97 2.4 L100 5.4 L97.4 8.6 L99.6 12.4 C88 13.2 74 14.2 60 15.1 C40 16.5 22 17.7 2 18.6 L0 15.2 L2.6 11.8 L0.8 9.4 Z"/>'
          '<path class="s2" d="M8 12.6 C34 11.4 64 9.4 95 7.8 L95.8 10.4 C64 12.2 34 14.4 8.6 15.6 Z"/></svg>')
 
+# The word that's a door (flip.js): TikTok, which rolls over to rednote now and then. A tap turns the page.
+DOOR = ('<button class="door" type="button" aria-label="TikTok, and rednote. See the rednote side"><span class="ul" aria-hidden="true"></span>'
+        '<span class="dw" aria-hidden="true"><span class="da">TikTok</span><span class="db"><img class="rni" src="img/rn/rednote.svg" alt="">rednote</span></span>'
+        '<span class="psst" aria-hidden="true"><span class="pz" lang="zh-Hans">点我</span><span class="pe">tap me</span></span></button>')
+
+def red_side():
+    """What the page says and shows once it turns (content.json's rednote), for flip.js."""
+    z = dict(CONTENT['rednote'])
+    z.pop('_about', None)
+    n = D['red']['counts']
+    z['hero'] = [[q, t.replace('{foodies}', str(n['foodies'])).replace('{videos}', str(n['videos'])).replace('{places}', str(n['places'])).replace('{rn}', 'img/rn/rednote.svg'), o] for q, t, o in z['hero']]
+    for _, _, o in z['hero']:
+        if o.get('sub'): o['sub'] = o['sub'].replace('{foodies}', str(n['foodies'])).replace('{videos}', str(n['videos'])).replace('{places}', str(n['places']))
+    z.pop('sort')
+    return '<script type="application/json" class="rnd">%s</script>' % json.dumps(z, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+
 def crew_label():
     hs = ['@' + c[0] for c in CREW]
     return ', then '.join(hs)
@@ -219,14 +258,19 @@ def crew_label():
 def hero():
     groups, screens = '', ''
     pref = [0, 1, 2, 4, 5, 3, 6]  # where the first n tiles sit, so a short set still spreads out
-    for g, (h, name, fl, focus, tabs, rows, tl) in enumerate(CREW):
-        tiles = ''
-        for k, (still, rws) in enumerate(tl):
-            x, y, r, x2, y2 = TILES[sorted(pref[:len(tl)])[k]]
-            tiles += ('<div class="tile%s" data-rows="%s" style="--x:%s;--y:%s;--x2:%s;--y2:%s;--r:%s;--dd:-%.1fs" aria-hidden="true"><div class="tile-in"><img src="%s" alt="" decoding="async">'
-                      '<span class="tc"><img src="%s" alt="">%s</span></div></div>') % (' hid' if g else '', ','.join(map(str, rws)), x, y, x2, y2, r, k * 1.3, V2.img(still), avatar(h), PLAY)
-        groups += '<div class="tg">%s</div>' % tiles
-        screens += V2.profile_screen(h, name, fl, focus, tabs, rows, not g)
+    for red, people in ((False, CREW), (True, REDS)):
+        for g, (h, name, fl, focus, tabs, rows, tl) in enumerate(people):
+            tiles = ''
+            for k, (still, rws) in enumerate(tl):
+                x, y, r, x2, y2 = TILES[sorted(pref[:len(tl)])[k]]
+                tiles += ('<div class="tile%s" data-rows="%s" style="--x:%s;--y:%s;--x2:%s;--y2:%s;--r:%s;--dd:-%.1fs" aria-hidden="true"><div class="tile-in"><img src="%s" alt="" decoding="async">'
+                          '<span class="tc"><img src="%s" alt="">%s</span></div></div>') % (' hid' if g or red else '', ','.join(map(str, rws)), x, y, x2, y2, r, k * 1.3, V2.img(still), avatar(h), PLAY)
+            part = '<div class="tg%s">%s</div>' % (' rtg' if red else '', tiles)
+            scr = V2.profile_screen(h, name, fl, focus, tabs, rows, not g and not red, red)
+            # The rednote side's pictures wait until it's about to be seen (flip.js), so the page is no heavier without it.
+            if red: part, scr = (re.sub(r' src="([^"]+)"', r' data-src="\1"', t) for t in (part, scr))
+            groups += part
+            screens += scr
     tiles, screen = groups, '<div class="kss">%s</div>' % screens
     av = '<span class="av" style="background:%s;color:%s">J</span>' % (TINT[0], ACC[0])
     dishes = V2.hero_dishes()
@@ -238,7 +282,7 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1" aria-label="Stop scrolling for somewhere to eat.">Stop scrolling for somewhere <span class="rw" data-words="near you.|open late.|cheap.|new.">to eat.</span></h1>'
-            '<p class="lede">reccos puts Melbourne’s TikTok food reviews <span class="hl inked">in\u00a0one\u00a0place' + SWIPE + '</span>.</p>'
+            '<p class="lede">reccos puts Melbourne’s ' + DOOR + ' <br class="pbr">food reviews <span class="hl inked">in\u00a0one\u00a0place' + SWIPE + '</span>.</p>'
             '<div class="get" id="get">'
             # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
             # badge can't be used before reccos is on the App Store), with one honest line on how it installs today.
@@ -250,9 +294,9 @@ def hero():
             '<ul class="facts"><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
             '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing on their reccos pages, newest first: %s">%s%s</div>'
-            '</section>') % (dishes, av, JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
+            '%s</section>') % (dishes, av, JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
                              ('<button class="filmbtn" type="button" data-film><span class="pl">%s</span><b>See how it works</b><i>1 min</i></button>' % PLAY) if FILM else '',
-                             qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
+                             qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen), red_side())
 
 def ctabs(items, labels=None):
     """The kinds of place (CategoryTabs). labels: None, the name under the one that's on (My reccos' small header); True,
@@ -281,8 +325,30 @@ def discover():
     return ('<section class="act w" id="discover">'
             '<div class="ahead rv"><h2 class="h2">Follow the foodies you trust.</h2>'
             '</div>'
-            '<div class="cards" data-io>%s</div>%s'
-            '</section>') % (cards, crowd())
+            '<div class="cards" data-io>%s</div>%s%s'
+            '</section>') % (cards, rcards(), crowd())
+
+def wan(n):
+    """'35.9k' as it's said in Chinese: 3.6万."""
+    m = re.match(r'([\d.]+)\s*([kKmM]?)', n or '')
+    if not m: return ''
+    v = float(m.group(1)) * {'': 1, 'k': 1e3, 'm': 1e6}[m.group(2).lower()]
+    return ('%.1f' % (v / 1e4)).replace('.0', '') + '万' if v >= 1e4 else '%d' % v
+
+def rcards():
+    """Discover's cards once the page has turned (flip.js): rednote's creators, before everyone on TikTok. One lantern lights the
+    row, and while there are only a few each card is signed with its creator's own seal."""
+    if not RCARDS: return ''
+    signed = len(RCARDS) <= 3 and all(x[5] for x in RCARDS)
+    out = ''
+    for i, (h, name, n, fl, new, seal) in enumerate(RCARDS):
+        pics = ''.join('<span class="cc-d"><img src="%s" alt="" loading="lazy" decoding="async"><span>%s</span></span>' % (ph, e(p)) for p, ph in new)
+        out += ('<a class="cc" href="/%s" style="--i:%d" data-sub="@%s. %d places, %s followers on rednote." aria-label="%s，%d 家店，小红书 %s 粉丝">'
+                '<span class="beam" aria-hidden="true"></span><div class="cc-in"><div class="cc-h"><img src="%s" alt="" loading="lazy"><div class="t"><div class="hn"><span class="nm">%s</span></div>'
+                '<div class="fl"><img class="rni" src="img/rn/rednote.svg" alt="">%d 家店 · %s粉丝</div></div>%s</div><div class="cc-p" aria-hidden="true">%s</div></div>%s</a>'
+                % (h, i, h, n, fl, e(name), n, wan(fl), avatar(h), e(name), n, wan(fl), '' if signed else CHEV, pics,
+                   '<img class="seal" src="img/rn/%s" alt="" loading="lazy">' % seal if signed else ''))
+    return '<div class="cards rcards%s" data-io lang="zh-Hans">%s</div>' % (' signed' if signed else '', out)
 
 def crowd():
     """Everyone who isn't on a card, in two rows of faces, each a way to their page, and last a place for whoever's reading
@@ -296,7 +362,7 @@ def crowd():
     if n < 12: return ''
     faces = ''.join('<a href="/%s" class="fc" data-h="%s"%s aria-label="@%s, %d places"><span class="fi"><img src="%s" alt="" loading="lazy" decoding="async"></span><b aria-hidden="true">@%s<i>%d places</i></b></a>'
                     % (h, h, ' hidden' if h in on else '', h, c[h]['reviews'], thumb(avatar(h), 160, 160), h, c[h]['reviews']) for h in hs)
-    return ('<div class="crowd" data-io style="--c2:%d;--c3:%d"><p class="cr-n">And <span>%d</span> more.</p><div class="cr-f">%s'
+    return ('<div class="crowd" data-io style="--c2:%d;--c3:%d"><p class="cr-n">And <span data-n>%d</span> more.</p><div class="cr-f">%s'
             '<a href="#creators" class="fc you" data-creators aria-label="Make food TikToks? See if you\u2019re on reccos"><span class="fi">You?</span></a></div></div>'
             % (-(-(n + 1) // 2), -(-(n + 1) // 3), n, faces))
 
@@ -381,10 +447,10 @@ def overlays():
 def css():
     return CSS.replace('@img:stroke', blob('stroke')).replace('@img:grain', blob('grain'))
 
-def body(site=False):
+def body(site=False, zh=False):
     # On the site, a one-line script marks the page as scripted before anything paints, so nothing flashes in and
     # back out. Without JavaScript the page simply shows everything at rest.
-    start = '<div class="rc"><script>document.currentScript.parentNode.classList.add("js")</script>' if site else '<div class="rc" ref="{{ rootRef }}">'
+    start = '<div class="rc"' + (' data-zh' if zh else '') + '><script>document.currentScript.parentNode.classList.add("js")</script>' if site else '<div class="rc" ref="{{ rootRef }}">'
     return ('%s<div class="defs" aria-hidden="true"><svg width="0" height="0">%s</svg></div>'
             '<div class="pg">%s<main>%s%s%s%s%s</main></div>%s</div>') % (
         start, DEFS, header(), hero() + V2.ask_block(), discover(), mine(), questions(), closing(), overlays())
@@ -392,20 +458,31 @@ def body(site=False):
 TITLE = 'reccos: Melbourne’s food creators’ reviews, in one place'
 DESC = 'reccos puts Melbourne’s TikTok food reviews in one place. Ask for what you feel like, or follow the foodies you trust. Free on iPhone.'
 
-def site_page():
+# /zh/: the same page, turned Chinese from the start (flip.js), for someone who reads it: a link, a poster, a QR code.
+ZH_TITLE = 'reccos：墨尔本的探店视频，都在这儿'
+ZH_DESC = '墨尔本的小红书和 TikTok 探店视频，按店整理好。想吃什么直接问。iPhone 免费下载。'
+
+def site_page(zh=False):
     """The real page, at the root of getreccos.com (since 11 Dec: Simon put it live and open to search before the App Store
     launch; until then its Get the app goes to the invite page, /join/)."""
-    return ('<!doctype html>\n<html lang="en-AU">\n<head>\n<meta charset="utf-8">\n'
+    return ('<!doctype html>\n<html lang="%s">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            '<title>%s</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="https://getreccos.com/">\n'
+            '<title>%s</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="https://getreccos.com/%s">\n'
+            '<link rel="alternate" hreflang="en-AU" href="https://getreccos.com/">\n<link rel="alternate" hreflang="zh-Hans" href="https://getreccos.com/zh/">\n'
             '<meta name="theme-color" content="#0B0C1E">\n<meta name="color-scheme" content="dark">\n'
             '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">\n'
             '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
             '<meta property="og:type" content="website">\n<meta property="og:title" content="reccos">\n<meta property="og:description" content="%s">\n'
-            '<meta property="og:url" content="https://getreccos.com/">\n<meta property="og:image" content="https://getreccos.com/og.png">\n<meta name="twitter:card" content="summary_large_image">\n'
+            '<meta property="og:url" content="https://getreccos.com/%s">\n<meta property="og:image" content="https://getreccos.com/og.png">\n<meta name="twitter:card" content="summary_large_image">\n'
             '<style>\nhtml,body{margin:0;padding:0;background:#0B0C1E}\n%s\n</style>\n</head>\n<body>\n%s\n'
             '<script>\nclass DCLogic { constructor(props) { this.props = props || {}; } }\n%s\nnew Component({}).rootRef(document.querySelector(\'.rc\'));\n</script>\n'
-            '</body>\n</html>\n') % (e(TITLE), e(DESC), e(DESC), css() + FX, body(site=True), JS)
+            '</body>\n</html>\n') % (
+                'zh-Hans' if zh else 'en-AU', e(ZH_TITLE if zh else TITLE), e(ZH_DESC if zh else DESC), 'zh/' if zh else '', e(ZH_DESC if zh else DESC), 'zh/' if zh else '', css() + FX, body(site=True, zh=zh), JS)
+
+def rooted(page):
+    """The page one folder down: its own files by their address from the root."""
+    page = re.sub(r'((?:data-src|src|href)=")(img/|support/|favicon|apple-touch-icon)', r'\1/\2', page)
+    return page.replace('"p":"img/', '"p":"/img/').replace('"base":"img/', '"base":"/img/').replace('src=\\"img/', 'src=\\"/img/').replace('url(img/', 'url(/img/').replace("url('img/", "url('/img/")
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
@@ -452,13 +529,17 @@ def build_site():
         return 'img/' + imgs[k]
     OUT['asset'], OUT['avatar'] = asset, None
     # Don't publish a page that lost its data: a failed or empty read keeps the last good page (the run fails instead).
-    if FACTS['foodies'] < 5 or len(CREATORS) < 3 or not CREW:
+    if FACTS['foodies'] < 5 or len(CREATORS) < 3 or not CREW or not REDS:
         raise SystemExit('The live data looks wrong (%r); keeping the current page.' % FACTS)
     _wm[0] = 0
     page = site_page()
     assert 'data:' not in page.replace('data-', ''), 'data URI found'
     with open(os.path.join(ROOT, 'site', 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page)
+    _wm[0] = 0
+    os.makedirs(os.path.join(ROOT, 'site', 'zh'), exist_ok=True)
+    with open(os.path.join(ROOT, 'site', 'zh', 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(rooted(site_page(zh=True)))
     with open(os.path.join(ROOT, 'site', 'data.json'), 'w', encoding='utf-8') as f:
         json.dump(shown(), f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write('\n')

@@ -17,12 +17,12 @@ Object.assign(Component.prototype, {
     const box = this.root.querySelector('.crowd');
     if (!box) return;
     const all = [...box.querySelectorAll('.fc[data-h]')];
-    const count = () => {
+    const count = this.recount = () => {
       const on = new Set(this.$$('.cards .cc').filter((c) => c.offsetHeight).map((c) => c.getAttribute('href').slice(1)));
       let n = 0;
       all.forEach((f) => { f.hidden = on.has(f.dataset.h); if (!f.hidden) f.style.setProperty('--i', n++); });
       box.querySelector('.you').style.setProperty('--i', n);
-      box.querySelector('.cr-n span').textContent = n;
+      box.querySelectorAll('.cr-n [data-n]').forEach((e) => { e.textContent = n; });  // in both languages (flip.js)
       box.style.setProperty('--c2', Math.ceil((n + 1) / 2)); box.style.setProperty('--c3', Math.ceil((n + 1) / 3));
     };
     count();
