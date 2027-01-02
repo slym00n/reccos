@@ -44,11 +44,14 @@ FILM = CONTENT.get('film')
 # Where an image is served from. The site uses its own img/ folder; a design-canvas build swaps these.
 OUT = {'asset': None, 'avatar': None, 'thumb': None}
 def blob(k): return OUT['asset'](k)
+def who(h):
+    """A creator, TikTok's or rednote's."""
+    return (D['creators'].get(h) or ((D['red'] or {}).get('creators') or {}).get(h)) if D else None
 def avatar(h):
     if OUT['avatar']:
         a = OUT['avatar'](h)
         if a: return a
-    c = D['creators'].get(h) if D else None
+    c = who(h)
     return (c and c['avatar']) or ''
 def thumb(url, w, h):
     """A live photo at the size the page shows it (see build_site); the photo as it is where there's no small copy."""
@@ -118,17 +121,17 @@ def qr_svg(): return QR
 
 # ---------- data: live from Supabase (see prepare) ----------
 D = None
-CREW, CREATORS, TICKETS, STRIP, FACTS = [], [], [], [], {}
+CREW, REDS, CREATORS, TICKETS, STRIP, FACTS = [], [], [], [], [], {}
 TOTAL_OPEN = 0
 NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 
 def fl_short(label):
     """'35.9k on TikTok' as the templates want it ('35.9k'); they add 'on TikTok' themselves."""
-    return re.sub(r'\s*on TikTok\s*$', '', label or '')
+    return re.sub(r'\s*on (?:TikTok|rednote)\s*$', '', label or '')
 
 def prepare(data):
     """Turn the live data into the shapes the templates use."""
-    global D, CREW, CREATORS, TICKETS, STRIP, FACTS, TOTAL_OPEN
+    global D, CREW, REDS, CREATORS, TICKETS, STRIP, FACTS, TOTAL_OPEN
     D = data
     V = D['venues']
     cr = D['creators']
@@ -143,26 +146,33 @@ def prepare(data):
         return photos[c['id']].get(v) or D['photos'].get(v)
 
     # The hero: each featured creator's newest in one category, with the stills of the videos they came from.
-    CREW = []
-    for s in CONTENT['sort']:
-        c = cr.get(s['handle'])
-        if not c: continue
-        # (The app falls back to a still of their video where there's no photo of the food; here those wait their turn.)
-        new = [t for t in c['been'].get(s['category'], []) if t['venue'] in V and had(c, t['venue'])][:6]
-        if not new: continue
-        rows = []
-        for t in new:
-            v = V[t['venue']]
-            rows.append({'name': v['name'], 'dish': t['dish'], 'kind': live.kind(v), 'suburb': v['suburb'] or '', 'at': t['at'],
-                         'photo': thumb(had(c, t['venue']), 130, 173), 'cat': v['category']})
-        by_vid = {}
-        for i, t in enumerate(new):
-            vid = D['video'].get('%s:%s' % (c['id'], t['venue']))
-            if vid: by_vid.setdefault(vid, []).append(i)
-        tiles = [(live.still(vid), rws) for vid, rws in by_vid.items()]
-        n = c['counts']
-        tabs = (n.get('restaurants', 0), n.get('cafes', 0), n.get('bars', 0), n.get('pubs', 0), s['category'])
-        CREW.append((c['handle'], c['name'], fl_short(c['followers']), e(c['focus']), tabs, rows, tiles))
+    def crew(picks, people, venues, video, seen=None):
+        out = []
+        for s in picks:
+            c = people.get(s['handle'])
+            if not c: continue
+            if c['id'] not in photos: photos[c['id']] = live.dish_photos(c['id'], seen)
+            # (The app falls back to a still of their video where there's no photo of the food; here those wait their turn.)
+            new = [t for t in c['been'].get(s['category'], []) if t['venue'] in venues and had(c, t['venue'])][:6]
+            if not new: continue
+            rows = []
+            for t in new:
+                v = venues[t['venue']]
+                rows.append({'name': v['name'], 'dish': t['dish'], 'kind': live.kind(v), 'suburb': v['suburb'] or '', 'at': t['at'],
+                             'photo': thumb(had(c, t['venue']), 130, 173), 'cat': v['category']})
+            by_vid = {}
+            for i, t in enumerate(new):
+                vid = video.get('%s:%s' % (c['id'], t['venue']))
+                if vid: by_vid.setdefault(vid, []).append(i)
+            tiles = [(live.still(vid), rws) for vid, rws in by_vid.items()]
+            n = c['counts']
+            tabs = (n.get('restaurants', 0), n.get('cafes', 0), n.get('bars', 0), n.get('pubs', 0), s['category'])
+            out.append((c['handle'], c['name'], fl_short(c['followers']), e(c['focus']), tabs, rows, tiles))
+        return out
+    CREW = crew(CONTENT['sort'], cr, V, D['video'])
+    # The rednote side's (flip.js), by the same rules.
+    red = D['red'] or {'creators': {}, 'venues': {}, 'video': {}}
+    REDS = crew(CONTENT['rednote']['sort'], red['creators'], red['venues'], red['video'], live.SEEN)
 
     # Discover's cards: how many places, followers, and the last three things they had, from their own videos.
     CREATORS = []
@@ -222,11 +232,11 @@ def red_side():
     """What the page says and shows once it turns (content.json's rednote), for flip.js."""
     z = dict(CONTENT['rednote'])
     z.pop('_about', None)
-    n = D.get('rednote') or z['counts']  # live when they can be read (data.py), else as they were on 3 Jan 2027
+    n = D['red']['counts']
     z['hero'] = [[q, t.replace('{foodies}', str(n['foodies'])).replace('{videos}', str(n['videos'])).replace('{places}', str(n['places'])).replace('{rn}', 'img/rn/rednote.svg'), o] for q, t, o in z['hero']]
     for _, _, o in z['hero']:
         if o.get('sub'): o['sub'] = o['sub'].replace('{foodies}', str(n['foodies'])).replace('{videos}', str(n['videos'])).replace('{places}', str(n['places']))
-    z.pop('counts')
+    z.pop('sort')
     return '<script type="application/json" class="rnd">%s</script>' % json.dumps(z, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
 def crew_label():
@@ -236,14 +246,19 @@ def crew_label():
 def hero():
     groups, screens = '', ''
     pref = [0, 1, 2, 4, 5, 3, 6]  # where the first n tiles sit, so a short set still spreads out
-    for g, (h, name, fl, focus, tabs, rows, tl) in enumerate(CREW):
-        tiles = ''
-        for k, (still, rws) in enumerate(tl):
-            x, y, r, x2, y2 = TILES[sorted(pref[:len(tl)])[k]]
-            tiles += ('<div class="tile%s" data-rows="%s" style="--x:%s;--y:%s;--x2:%s;--y2:%s;--r:%s;--dd:-%.1fs" aria-hidden="true"><div class="tile-in"><img src="%s" alt="" decoding="async">'
-                      '<span class="tc"><img src="%s" alt="">%s</span></div></div>') % (' hid' if g else '', ','.join(map(str, rws)), x, y, x2, y2, r, k * 1.3, V2.img(still), avatar(h), PLAY)
-        groups += '<div class="tg">%s</div>' % tiles
-        screens += V2.profile_screen(h, name, fl, focus, tabs, rows, not g)
+    for red, people in ((False, CREW), (True, REDS)):
+        for g, (h, name, fl, focus, tabs, rows, tl) in enumerate(people):
+            tiles = ''
+            for k, (still, rws) in enumerate(tl):
+                x, y, r, x2, y2 = TILES[sorted(pref[:len(tl)])[k]]
+                tiles += ('<div class="tile%s" data-rows="%s" style="--x:%s;--y:%s;--x2:%s;--y2:%s;--r:%s;--dd:-%.1fs" aria-hidden="true"><div class="tile-in"><img src="%s" alt="" decoding="async">'
+                          '<span class="tc"><img src="%s" alt="">%s</span></div></div>') % (' hid' if g or red else '', ','.join(map(str, rws)), x, y, x2, y2, r, k * 1.3, V2.img(still), avatar(h), PLAY)
+            part = '<div class="tg%s">%s</div>' % (' rtg' if red else '', tiles)
+            scr = V2.profile_screen(h, name, fl, focus, tabs, rows, not g and not red, red)
+            # The rednote side's pictures wait until it's about to be seen (flip.js), so the page is no heavier without it.
+            if red: part, scr = (re.sub(r' src="([^"]+)"', r' data-src="\1"', t) for t in (part, scr))
+            groups += part
+            screens += scr
     tiles, screen = groups, '<div class="kss">%s</div>' % screens
     av = '<span class="av" style="background:%s;color:%s">J</span>' % (TINT[0], ACC[0])
     dishes = V2.hero_dishes()
@@ -432,7 +447,7 @@ def site_page(zh=False):
 
 def rooted(page):
     """The page one folder down: its own files by their address from the root."""
-    page = re.sub(r'((?:src|href)=")(img/|support/|favicon|apple-touch-icon)', r'\1/\2', page)
+    page = re.sub(r'((?:data-src|src|href)=")(img/|support/|favicon|apple-touch-icon)', r'\1/\2', page)
     return page.replace('"p":"img/', '"p":"/img/').replace('"base":"img/', '"base":"/img/').replace('src=\\"img/', 'src=\\"/img/').replace('url(img/', 'url(/img/').replace("url('img/", "url('/img/")
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -480,7 +495,7 @@ def build_site():
         return 'img/' + imgs[k]
     OUT['asset'], OUT['avatar'] = asset, None
     # Don't publish a page that lost its data: a failed or empty read keeps the last good page (the run fails instead).
-    if FACTS['foodies'] < 5 or len(CREATORS) < 3 or not CREW:
+    if FACTS['foodies'] < 5 or len(CREATORS) < 3 or not CREW or not REDS:
         raise SystemExit('The live data looks wrong (%r); keeping the current page.' % FACTS)
     _wm[0] = 0
     page = site_page()

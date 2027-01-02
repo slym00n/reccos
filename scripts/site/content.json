@@ -123,13 +123,8 @@
     ]
   ],
   "rednote": {
-    "_about": "The page's rednote side (flip.js, and /zh/): what it says in Chinese, its English subtitle, and the phone's page, a rednote creator's. hero: things on the first screen [selector, Chinese, options: sub, its subtitle on hover; d, how long after the tap it turns, in ms; fit, the box is as wide as the language that's on; tail, only the words after its picture]. rest: sections below it, in order. counts: rednote's, if they can't be read live. Images are in site/img/rn.",
+    "_about": "The page's rednote side (flip.js, and /zh/): what it says in Chinese, its English subtitle, hero: things on the first screen [selector, Chinese, options: sub, its subtitle on hover; d, how long after the tap it turns, in ms; fit, the box is as wide as the language that's on; tail, only the words after its picture]. rest: sections below it, in order. sort: whose pages the phone goes through, as the page's own sort. Images are in site/img/rn.",
     "base": "img/rn/",
-    "counts": {
-      "foodies": 3,
-      "videos": 65,
-      "places": 82
-    },
     "h1": "吃什么？别刷了。",
     "nav": "你也拍探店？",
     "hero": [
@@ -366,58 +361,7 @@
       ]
     ],
     "phone": {
-      "name": "墨尔本k先生",
-      "face": "av-slovek.webp",
-      "tabs": [
-        27,
-        22,
-        0,
-        0
-      ],
-      "rows": [
-        {
-          "img": "r-edelwyss.webp",
-          "name": "Edelwyss Bistro & Bar",
-          "dish": "Cheese fondue",
-          "suburb": "CBD",
-          "at": "2026-12-20"
-        },
-        {
-          "img": "r-cote.webp",
-          "name": "Cote Terra",
-          "dish": "Pork eggs benedict",
-          "suburb": "Oakleigh",
-          "at": "2026-11-29"
-        },
-        {
-          "img": "r-hod.webp",
-          "name": "House of Delight",
-          "dish": "Hot pot buffet",
-          "suburb": "Glen Waverley",
-          "at": "2026-11-24"
-        },
-        {
-          "img": "r-pinto.webp",
-          "name": "Pinto Tiramisu",
-          "dish": "Pistachio tiramisu",
-          "suburb": "Fitzroy",
-          "at": "2026-11-02"
-        },
-        {
-          "img": "r-bkk.webp",
-          "name": "BKK Lab",
-          "dish": "Mango soufflé pancake",
-          "suburb": "Carnegie",
-          "at": "2026-10-18"
-        },
-        {
-          "img": "r-holiao.webp",
-          "name": "Ho Liao",
-          "dish": "Musang King roast duck",
-          "suburb": "CBD",
-          "at": "2026-10-16"
-        }
-      ]
+      "face": "av-slovek.webp"
     },
     "prints": [
       {
@@ -434,6 +378,20 @@
         "id": 2584,
         "img": "p-uni.webp",
         "name": "Hosaku"
+      }
+    ],
+    "sort": [
+      {
+        "handle": "ykdr1117",
+        "category": "restaurants"
+      },
+      {
+        "handle": "slovek",
+        "category": "restaurants"
+      },
+      {
+        "handle": "zisemianhuatang",
+        "category": "restaurants"
       }
     ]
   }

@@ -5,7 +5,7 @@
 // door for someone who reads Chinese. What it says is in content.json's "rednote".
 // The red lantern is after React Bits' GlowCursor and GhostCursor (https://reactbits.dev), on transforms and one gradient.
 Object.assign(Component.prototype, {
-  redSide() {
+  redSide(d) {
     const r = this.root, src = this.$('.rnd'), door = this.$('.door');
     if (!src || !door) return;
     let z;
@@ -15,7 +15,7 @@ Object.assign(Component.prototype, {
     size();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
     this.on(window, 'resize', size, { passive: true });
-    s.wink = (on) => { if (s.on) on = false; r.classList.toggle('wink', on); door.style.setProperty('--dw', (on ? s.wb : s.wa) + 'px'); };
+    s.wink = (on) => { if (s.on) on = false; if (on) this.redLoad(); r.classList.toggle('wink', on); door.style.setProperty('--dw', (on ? s.wb : s.wa) + 'px'); };
     this.on(door, 'click', () => this.toZh());
     this.on(door, 'pointerenter', () => { s.held = true; s.wink(true); });
     this.on(door, 'pointerleave', () => { s.held = false; s.wink(false); });
@@ -23,7 +23,7 @@ Object.assign(Component.prototype, {
     this.on(this.$('.toen'), 'click', () => { if (s.front) location.href = '/'; else this.toEn(); });
     try { if ((navigator.languages || [navigator.language]).some((l) => /^zh/i.test(l))) r.classList.add('readszh'); } catch (e) {}
     this.lantern();
-    if (s.front) { r.classList.add('zfront'); this.toZh(true); return; }
+    if (s.front) { r.classList.add('zfront'); this.toZh(true, d || 0); return; }
     // Now and then, on its own, while it's on screen. Not with Reduce Motion: the underline is the way in.
     if (this.rm) return;
     let vis = true;
@@ -65,32 +65,16 @@ Object.assign(Component.prototype, {
     const na = this.$('.nav .nw'); if (na) pair(na, z.nav, { fit: true, d: 40, sub: 'Make food videos too?' });
     z.rest.forEach(([q, ts]) => this.$$(q).forEach((e, i) => { if (ts[i]) { e.classList.add('low'); pair(e, ts[i], {}); } }));
     this.$$('.zh .rback').forEach((b) => this.on(b, 'click', () => { if (s.front) location.href = '/'; else this.toEn(); }));
-    this.redPhone();
+    this.redLoad();
   },
 
-  // The phone: a rednote creator's page, in the same screen as the rest.
-  redPhone() {
-    const z = this.zs.z, from = this.$('.kss .ks');
-    if (!from) return;
-    const k = from.cloneNode(true);
-    k.className = 'scr ks rnk';
-    k.style.cssText = '';
-    this.$$('.ktop', k).forEach((t) => t.remove());  // it opens on the list, so the top of the page isn't wanted
-    this.$$('.lw', k).forEach((w) => { w.innerHTML = z.phone.name.replace(/[\u4e00-\u9fff]+/g, '<span class="cj">$&</span>') + '’s'; });
-    this.$$('.ctabs', k).forEach((t) => this.$$('.ctab', t).forEach((c, i) => { const n = c.querySelector('.bd'), v = z.phone.tabs[i]; if (n) { if (v) n.textContent = v; else n.remove(); } }));
-    const box = k.querySelector('.krows'), rows = this.$$('.krow', box);
-    rows.forEach((w, i) => {
-      const d = z.phone.rows[i];
-      if (!d) { w.remove(); return; }
-      w.style.setProperty('--k', i);
-      w.classList.add('on');
-      const im = w.querySelector('.dsh img'); if (im) im.src = z.base + d.img;
-      w.querySelector('.nm').textContent = d.name;
-      const h = w.querySelector('.hd1'); if (h) h.textContent = d.dish;
-      w.querySelector('.m1').textContent = d.suburb;
-      const a = w.querySelector('[data-ago]'); if (a) { a.setAttribute('data-ago', d.at); const n = Math.max(0, Math.floor((Date.now() - Date.parse(d.at)) / 864e5)); a.textContent = n < 7 ? Math.max(1, n) + 'd ago' : n < 63 ? Math.floor(n / 7) + 'w ago' : Math.floor(n / 30) + 'mo ago'; }
-    });
-    from.parentNode.appendChild(k);
+  // The phone: rednote's creators, through the same sort as everyone else's (site.js). Their pictures are fetched once it
+  // looks likely they'll be seen: the word rolling over, or a pointer on it.
+  redLoad() {
+    const s = this.zs;
+    if (s.got) return;
+    s.got = true;
+    this.$$('.sort [data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
   },
 
   // The phone hero's three prints turn over to rednote's, and back.
@@ -121,7 +105,7 @@ Object.assign(Component.prototype, {
     e.classList.toggle('on', !!t);
   },
 
-  toZh(front) {
+  toZh(front, d) {
     const s = this.zs, r = this.root;
     if (s.on) return;
     const held = document.activeElement === this.$('.door');  // by keyboard: the word it's on is about to go
@@ -130,6 +114,7 @@ Object.assign(Component.prototype, {
     void r.offsetWidth;
     s.on = true;
     r.classList.add('zhon');
+    this.sort(front ? d + 1500 : 1500, true);
     const h1 = this.$('.h1'); if (h1) { s.h1 = s.h1 || h1.getAttribute('aria-label'); h1.setAttribute('aria-label', s.z.h1); h1.setAttribute('lang', 'zh-Hans'); }
     if (front) { const go = () => { if (this.$('.hdish a')) this.redPrints(true); }; this.later(go, 900); return; }
     this.drop();
@@ -149,6 +134,7 @@ Object.assign(Component.prototype, {
     this.subz('');
     s.subs.forEach(clearTimeout); s.subs = [];
     s.on = false;
+    this._red = (this._red || 0) + 1;  // the phone's rednote run stops
     this.root.classList.remove('zhon');
     const h1 = this.$('.h1'); if (h1) { h1.setAttribute('aria-label', s.h1); h1.removeAttribute('lang'); }
     this.redPrints(false);

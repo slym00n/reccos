@@ -1,6 +1,6 @@
 # The redesign's sections (11 Dec 2026): the app as it is now. Imported into build.py, which owns the shared parts.
 # Each function returns HTML; build.py's body() puts them in order.
-import math, sys
+import math, sys, re
 
 B = None  # build.py, set by build.py before use
 
@@ -185,10 +185,10 @@ def glide_at(p):
     return 3 * (1 - t) ** 2 * t * .25 + 3 * (1 - t) * t * t * .3 + t ** 3
 
 
-def profile_screen(h, name, fl, focus, tabs, rows, i_on):
+def profile_screen(h, name, fl, focus, tabs, rows, i_on, red=False):
     """Their page from the top, scrolling to their list (site.js: .top is the top of the page; at rest it's on the list,
     with the app's small title, List and Map and the kinds of place held under the bar)."""
-    c = B.D['creators'][h]
+    c = B.who(h)
     guides = G['mine'].get(h, [])[:3]
     gc = ''.join(
         '<div class="gcard"><span class="gth">%s%s</span><span class="gtx"><span class="k">%s</span><span class="t">%s</span>'
@@ -205,19 +205,19 @@ def profile_screen(h, name, fl, focus, tabs, rows, i_on):
     # The view switch (List · Map), as the app's pushed profile has it: a light thumb on List.
     seg = '<div class="vseg"><span class="on">%sList</span><span>%sMap</span></div>' % (LISTI, MAPI)
     lock = lambda label: '<div class="plock"><div class="lock"%s><span class="lw" aria-hidden="true">%s’s</span><wbr>%s</div></div>' % (
-        (' role="img" aria-label="%s’s reccos"' % E(h)) if label else ' aria-hidden="true"', E(h), B.wm(label='', live=False))
+        (' role="img" aria-label="%s’s reccos"' % E(h)) if label else ' aria-hidden="true"', re.sub('([\u4e00-\u9fff]+)', r'<span class="cj" lang="zh-Hans">\1</span>', E(name.lower())) if red else E(h), B.wm(label='', live=False))
     chips = ''.join('<span>%s%s</span>' % (t, DOWN) for t in (('Cuisine' if on == 'restaurants' else 'Type'), 'Where', 'Price')) + '<span class="so">Newest%s</span>' % DOWN
-    said = '' if c['claimed'] else '<div class="kput">Put together by reccos from %s’s TikToks. <b>Is this you?</b></div>' % E(who)
+    said = '' if c['claimed'] else '<div class="kput">Put together by reccos from %s’s %s. <b>Is this you?</b></div>' % (E(who), 'rednotes' if red else 'TikToks')
     top = ('<div class="ktop">%s<div class="pid"><img src="%s" alt=""><div><div class="ph">@%s %s</div><div class="pfo">%s</div></div></div>%s'
-           '<div class="pnums"><div><b>%d</b><span>reccos</span></div><div><b>%s</b><span>on TikTok</span></div></div>'
-           '%s%s%s<div class="kchips">%s</div></div>') % (lock(True), B.avatar(h), h, B.VER(h), focus, said, c['reviews'], fl, band, seg, B.ctabs(tb, True), chips)
+           '<div class="pnums"><div><b>%d</b><span>reccos</span></div><div><b>%s</b><span>on %s</span></div></div>'
+           '%s%s%s<div class="kchips">%s</div></div>') % (lock(True), B.avatar(h), h, B.VER(h), focus, said, c['reviews'], fl, 'rednote' if red else 'TikTok', band, seg, B.ctabs(tb, True), chips)
     # How far the list sits below where it rests, at the top of the page: the blocks above it, at their set heights.
     drop = 376 + (48 if said else 0) + (136 if band else 0) - 154
     # When List and Map reach the held bar, 68 short of the end: the bar takes over right then.
     held = round(900 * glide_at(1 - 68 / drop))
-    return ('<div class="scr ks%s" style="--drop:%dpx;--held:%dms">%s<div class="krows">%s</div><div class="khd">%s<div class="khs">%s%s</div></div>'
+    return ('<div class="scr ks%s%s" style="--drop:%dpx;--held:%dms">%s<div class="krows">%s</div><div class="khd">%s<div class="khs">%s%s</div></div>'
             '<div class="kbar">%s<div class="tbar pbar">%s<span class="pr"><span class="fpill">Follow</span><i class="more">%s</i></span></div></div><div class="home"></div></div>') % (
-        ' on' if i_on else '', drop, held, top, ''.join(creator_row(r) for r in rows), lock(False), seg, B.ctabs(tb, False), B.SBAR, B.BACK, MORE)
+        ' rnk' if red else '', ' on' if i_on else '', drop, held, top, ''.join(creator_row(r) for r in rows), lock(False), seg, B.ctabs(tb, False), B.SBAR, B.BACK, MORE)
 
 
 # ---------- Discover: Guides ----------

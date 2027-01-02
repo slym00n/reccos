@@ -57,6 +57,53 @@ def melbourne_today():
     return datetime.now(ZoneInfo('Australia/Melbourne')).date()
 
 
+def person(p, mine):
+    """A creator as the templates want them: who they are, and where they've been by kind, newest first, as their page."""
+    cats = {}
+    for r in mine:
+        cats.setdefault(r['category'], []).append(r)
+    for c in cats:
+        cats[c].sort(key=lambda r: (r['created_at'] or '', r['id']), reverse=True)
+    return {
+        'id': p['id'], 'handle': p['username'], 'name': p['display_name'] or p['username'],
+        'focus': p['creator_focus'] or '', 'followers': p['follower_label'] or '',
+        'avatar': storage('avatars', p['avatar_path']) if p['avatar_path'] else None,
+        'claimed': bool(p['claimed_at']), 'tint': p['tint'] if p['tint'] is not None else 0,
+        'reviews': len(mine),
+        'counts': {c: len(v) for c, v in cats.items()},
+        'been': {c: [{'venue': r['venue_id'], 'dish': r['dish'] or '', 'at': r['created_at'] or ''} for r in v] for c, v in cats.items()},
+    }
+
+
+# rednote's creators are hidden unless they're asked for (app migration 166): this asks, as the invite page does.
+SEEN = {'x-rednote': 'on'}
+
+
+def rednote_side():
+    """rednote's creators, for the page's rednote side only: kept apart from everyone else's, so nothing on the English page
+    counts or shows them."""
+    profiles = get('profiles?select=id,username,display_name,avatar_path,creator_focus,follower_label,tint,claimed_at'
+                   '&is_creator=is.true&rednote=not.is.null&order=id', SEEN)
+    ids = ','.join(p['id'] for p in profiles)
+    if not ids: return None
+    reccos = get('reccos?select=id,user_id,venue_id,category,dish,created_at&user_id=in.(%s)&order=id' % ids, SEEN)
+    vids = get('creator_videos?select=user_id,venue_id,video_id,posted_at,preview_at&user_id=in.(%s)&order=posted_at.desc.nullslast,video_id,venue_id' % ids, SEEN)
+    venues = {}
+    wl = sorted({r['venue_id'] for r in reccos})
+    for k in range(0, len(wl), 150):
+        for v in get('venues?select=id,name,category,suburb,price_tier,cuisine,tags,status,lat,lng&id=%s&order=id' % ids_in(wl[k:k + 150])):
+            v['name'] = v['name'].replace("'", '’')
+            venues[v['id']] = v
+    video = {}
+    for v in vids:
+        if v['preview_at']: video.setdefault('%s:%s' % (v['user_id'], v['venue_id']), v['video_id'])
+    return {
+        'creators': {p['username']: person(p, [r for r in reccos if r['user_id'] == p['id'] and r['venue_id'] in venues]) for p in profiles},
+        'venues': venues, 'video': video,
+        'counts': {'foodies': len(profiles), 'videos': len({v['video_id'] for v in vids}), 'places': len({v['venue_id'] for v in vids})},
+    }
+
+
 def load():
     profiles = get('profiles?select=id,username,display_name,avatar_path,creator_focus,follower_label,tint,claimed_at'
                    '&is_creator=is.true&order=id')
@@ -67,16 +114,6 @@ def load():
     for k in range(0, len(users), 40):
         reccos += get('reccos?select=id,user_id,venue_id,category,dish,created_at&user_id=in.(%s)&order=id'
                       % ','.join(users[k:k + 40]))
-    # rednote's creators, for the page's rednote side: hidden unless they're asked for (app migration 166), as the invite page
-    # asks. None: the page keeps the counts it was given (content.json).
-    try:
-        seen = {'x-rednote': 'on'}
-        red = [p['id'] for p in get('profiles?select=id&is_creator=is.true&rednote=not.is.null&order=id', seen)]
-        rv = get('creator_videos?select=venue_id,video_id&user_id=in.(%s)&order=video_id,venue_id' % ','.join(red), seen)
-        rednote = {'foodies': len(red), 'videos': len({v['video_id'] for v in rv}), 'places': len({v['venue_id'] for v in rv})}
-        if not all(rednote.values()): rednote = None
-    except Exception:
-        rednote = None
     opened = get('just_opened?select=venue_id,opened_on,created_at,sort,badge,note&order=venue_id')
     locals_ = {r['venue_id']: r for r in get('venue_locals?select=venue_id,n,people_n,people_avg&order=venue_id')}
     reviews = get('creator_reviews?select=user_id,venue_id&order=user_id,venue_id')
@@ -146,23 +183,7 @@ def load():
             v['name'] = v['name'].replace("'", '’')  # the database has both
             venues[v['id']] = v
 
-    creators = {}
-    for p in profiles:
-        mine = [r for r in reccos if r['user_id'] == p['id'] and r['venue_id'] in venues]
-        cats = {}
-        for r in mine:
-            cats.setdefault(r['category'], []).append(r)
-        for c in cats:
-            cats[c].sort(key=lambda r: (r['created_at'] or '', r['id']), reverse=True)  # newest first, as their page
-        creators[p['username']] = {
-            'id': p['id'], 'handle': p['username'], 'name': p['display_name'] or p['username'],
-            'focus': p['creator_focus'] or '', 'followers': p['follower_label'] or '',
-            'avatar': storage('avatars', p['avatar_path']) if p['avatar_path'] else None,
-            'claimed': bool(p['claimed_at']), 'tint': p['tint'] if p['tint'] is not None else 0,
-            'reviews': len(mine),
-            'counts': {c: len(v) for c, v in cats.items()},
-            'been': {c: [{'venue': r['venue_id'], 'dish': r['dish'] or '', 'at': r['created_at'] or ''} for r in v] for c, v in cats.items()},
-        }
+    creators = {p['username']: person(p, [r for r in reccos if r['user_id'] == p['id'] and r['venue_id'] in venues]) for p in profiles}
 
     photos = {}
     for k in range(0, len(wl), 150):
@@ -178,7 +199,7 @@ def load():
         reviewers.setdefault(r['venue_id'], set()).add(r['user_id'])
 
     return {
-        'rednote': rednote, 'today': melbourne_today().isoformat(),
+        'red': rednote_side(), 'today': melbourne_today().isoformat(),
         'facts': {'foodies': len(profiles), 'reviews': len([r for r in reccos if r['venue_id'] in venues]),
                   'places': len({r['venue_id'] for r in reccos if r['venue_id'] in venues})},
         'creators': creators,
@@ -202,9 +223,9 @@ def been(D, venue_id):
     return [(h, dish) for _, h, dish in sorted(out, reverse=True)]
 
 
-def dish_photos(user_id):
+def dish_photos(user_id, more=None):
     """A creator's own photos of what they had, from their videos: {venue: address}."""
-    return {r['venue_id']: storage('recco-photos', r['path']) for r in get('rpc/dish_photos?p_user=%s&order=venue_id' % user_id)}
+    return {r['venue_id']: storage('recco-photos', r['path']) for r in get('rpc/dish_photos?p_user=%s&order=venue_id' % user_id, more)}
 
 
 KINDS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kinds.json'), encoding='utf-8'))

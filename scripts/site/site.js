@@ -84,7 +84,7 @@ class Component extends DCLogic {
     if (this.cardsFx) this.cardsFx();  // fxcards.js: the cards
     this.hero(d);
     this.sort(d + 1500);
-    if (this.redSide) this.redSide();  // flip.js: the page's rednote side (after sort, which counts the phone's screens)
+    if (this.redSide) this.redSide(d);  // flip.js: the page's rednote side (after sort, which counts the phone's screens)
     this.ask2();
     this.cheek();
     this.creators();
@@ -264,11 +264,20 @@ class Component extends DCLogic {
 
   // The sort: one creator at a time (content.json's sort). Their video tiles fly into the phone and land on the photos of
   // what they had (a round-up video lands as several rows), the list holds, then the next creator's page comes in.
-  sort(d) {
+  // red: the rednote side's own creators, in the same phone (flip.js), for as long as the page is on that side.
+  sort(d, red) {
     const st = this.$('.sort');
     if (!st) return;
-    const groups = this.$$('.tg', st).map((g) => this.$$('.tile', g));
-    const screens = this.$$('.ks', st);
+    const groups = this.$$(red ? '.rtg' : '.tg:not(.rtg)', st).map((g) => this.$$('.tile', g));
+    const screens = this.$$(red ? '.ks.rnk' : '.ks:not(.rnk)', st);
+    if (!screens.length) return;
+    // Each time the page turns to rednote it starts again from the first; an earlier run stops there.
+    const run = red ? (this._red = (this._red || 0) + 1) : 0;
+    const later = (fn, ms) => this.later(() => { if (!red || run === this._red) fn(); }, ms);
+    if (red) {
+      groups.forEach((g) => g.forEach((t) => { t.classList.add('hid'); t.classList.remove('fly'); }));
+      screens.forEach((s, i) => { s.classList.toggle('on', !i); s.classList.remove('bye'); this.$$('.krow', s).forEach((r) => r.classList.remove('on')); });
+    }
     if (this.rm) { if (screens[0]) this.$$('.krow', screens[0]).forEach((r) => r.classList.add('on')); return; }
     // Each creator's page opens at the top (who they are), scrolls to their list, and their newest videos land on it.
     const GAP = 340, HOLD = 4600, SWAP = 520, SCROLL = 640;
@@ -288,21 +297,21 @@ class Component extends DCLogic {
       t.style.setProperty('--fy', (c.top + (252 + p.offsetTop + p.offsetHeight / 2) * z - ay - (iy - ay) * fs).toFixed(1) + 'px');
       t.style.setProperty('--fs', fs.toFixed(3));
       t.classList.add('fly');
-      rows.forEach((r, i) => this.later(() => r.classList.add('on'), 430 + i * 130));
+      rows.forEach((r, i) => later(() => r.classList.add('on'), 430 + i * 130));
     };
     const cycle = () => {
-      if (st.classList.contains('paused') || document.hidden) { this.later(cycle, 700); return; }
+      if (st.classList.contains('paused') || document.hidden) { later(cycle, 700); return; }
       const tiles = groups[g] || [], scr = screens[g];
       const rows = scr ? this.$$('.krow', scr) : [];
       if (scr) scr.classList.remove('top');
       tiles.forEach((t, k) => {
         const idx = (t.getAttribute('data-rows') || String(k)).split(',').map(Number);
-        this.later(() => fly(t, idx.map((i) => rows[i]).filter(Boolean)), SCROLL + k * GAP);
+        later(() => fly(t, idx.map((i) => rows[i]).filter(Boolean)), SCROLL + k * GAP);
       });
       const extra = rows.length - tiles.length;
       const end = SCROLL + (tiles.length - 1) * GAP + 640 + Math.max(0, extra) * 130 + HOLD;
-      this.later(() => scr && scr.classList.add('bye'), end);
-      this.later(() => {
+      later(() => scr && scr.classList.add('bye'), end);
+      later(() => {
         rows.forEach((r) => r.classList.remove('on'));
         tiles.forEach((t) => { t.classList.add('hid'); t.classList.remove('fly'); });
         g = (g + 1) % groups.length;
@@ -312,11 +321,12 @@ class Component extends DCLogic {
         const next = groups[g] || [];
         next.forEach((t) => { t.classList.add('hid'); t.classList.remove('fly'); });
         void st.offsetWidth;
-        next.forEach((t, i) => this.later(() => t.classList.remove('hid'), SWAP + i * 70));
-        this.later(cycle, SWAP + next.length * 70 + 1100);
+        next.forEach((t, i) => later(() => t.classList.remove('hid'), SWAP + i * 70));
+        later(cycle, SWAP + next.length * 70 + 1100);
       }, end + 300);
     };
-    this.later(cycle, d);
+    if (red) (groups[0] || []).forEach((t, i) => later(() => t.classList.remove('hid'), Math.max(0, d - 900) + i * 70));
+    later(cycle, d);
   }
 
 
