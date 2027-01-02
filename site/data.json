@@ -24,11 +24,11 @@
    "creator": "eatwithkevin",
    "followers": "36.3k",
    "lately": [
+    "Masak Masak",
     "La Vallee",
-    "Saizeriya",
-    "Halal Fusion Taco"
+    "Saizeriya"
    ],
-   "places": 504
+   "places": 507
   },
   {
    "creator": "eatwithhendri",
@@ -72,19 +72,19 @@
   },
   {
    "creator": "girlaboutmelb",
-   "followers": "46.2k",
+   "followers": "46.3k",
    "lately": [
+    "Fleet Rooftop Bar",
     "Society",
-    "Maha",
-    "400 Gradi"
+    "Maha"
    ],
-   "places": 130
+   "places": 131
   }
  ],
  "facts": {
-  "foodies": 36,
-  "places": 2044,
-  "reviews": 4208
+  "foodies": 39,
+  "places": 2117,
+  "reviews": 4501
  },
  "just_opened": {
   "rail": [
@@ -92,12 +92,6 @@
     "date": "25 Dec",
     "first_recco": false,
     "name": "CoCo Ichibanya",
-    "opens": false
-   },
-   {
-    "date": "10 Dec",
-    "first_recco": false,
-    "name": "Doorman Coffee",
     "opens": false
    },
    {
@@ -113,6 +107,12 @@
     "opens": false
    },
    {
+    "date": "18 Dec",
+    "first_recco": true,
+    "name": "Bruno",
+    "opens": false
+   },
+   {
     "date": "",
     "first_recco": true,
     "name": "Halo",
@@ -125,7 +125,7 @@
     "opens": true
    }
   ],
-  "total": 9
+  "total": 8
  },
  "phone_hero_pool": [
   {
@@ -185,8 +185,8 @@
   },
   {
    "creator": "ezzatexplores",
-   "kind": "Indian",
-   "place": "Hitchki"
+   "kind": "French tacos",
+   "place": "RUE93"
   },
   {
    "creator": "food.and.grace",
@@ -232,6 +232,11 @@
    "creator": "kimmyyliew",
    "kind": "Thai",
    "place": "BKK Lab"
+  },
+  {
+   "creator": "lokiematthewyeung",
+   "kind": "Korean",
+   "place": "Alien & Coco"
   },
   {
    "creator": "mancvsfood",
@@ -290,6 +295,11 @@
    "followers": "36.3k",
    "newest": [
     [
+     "Pappa Flock",
+     "Tenders & OG fried chicken burger",
+     "2026-12-30"
+    ],
+    [
      "The Panda Yum Cha",
      "Chicken feet",
      "2026-12-26"
@@ -313,11 +323,6 @@
      "Cebu Charcoal Lechon Belly",
      "Charcoal lechon & rice",
      "2026-12-22"
-    ],
-    [
-     "Supa Bágá",
-     "Lobster tail burger & okonomiyaki fries",
-     "2026-12-21"
     ]
    ]
   },

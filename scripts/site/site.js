@@ -84,6 +84,7 @@ class Component extends DCLogic {
     if (this.cardsFx) this.cardsFx();  // fxcards.js: the cards
     this.hero(d);
     this.sort(d + 1500);
+    if (this.redSide) this.redSide();  // flip.js: the page's rednote side (after sort, which counts the phone's screens)
     this.ask2();
     this.cheek();
     this.creators();

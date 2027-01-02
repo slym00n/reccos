@@ -21,13 +21,13 @@ def rd(name): return open(os.path.join(HERE, name), encoding='utf-8').read()
 LET = json.loads(rd('wm.json'))['letters']
 DEFS = rd('defs.svgfrag')
 CSS = rd('site.css')
-FX = rd('fx.css') + rd('fxcards.css')  # the landing page's effects only (docs.py takes CSS for the four pages)
-JS = rd('eyes.js') + '\n' + rd('site.js') + '\n' + rd('fx.js') + '\n' + rd('fxcards.js')
-# The three files share one object, so a function named twice silently replaces the first (28 Dec: the cards' deal() took
+FX = rd('fx.css') + rd('fxcards.css') + rd('flip.css')  # the landing page's effects only (docs.py takes CSS for the four pages)
+JS = rd('eyes.js') + '\n' + rd('site.js') + '\n' + rd('fx.js') + '\n' + rd('fxcards.js') + '\n' + rd('flip.js')
+# The files share one object, so a function named twice silently replaces the first (28 Dec: the cards' deal() took
 # the phone hero's, and its dishes vanished). The build stops instead.
 _fns = re.findall(r'^  (?:async )?([\w$]+)\([^)\n]*\) \{', JS, re.M)
 _twice = sorted({f for f in _fns if _fns.count(f) > 1})
-if _twice: raise SystemExit('Named twice across site.js, fx.js and fxcards.js: %s' % ', '.join(_twice))
+if _twice: raise SystemExit('Named twice across site.js, fx.js, fxcards.js and flip.js: %s' % ', '.join(_twice))
 QR = rd('qr.svg')
 CONTENT = json.loads(rd('content.json'))
 SUB = [p + 'Z' for p in LET.split('Z') if p.strip()]
@@ -202,7 +202,9 @@ FAQ = [
 def header():
     return ('<header class="hd"><div class="w">'
             '<a class="brand" href="#top" aria-label="reccos, back to the top">%s</a>'
-            '<nav class="nav" aria-label="For creators"><a href="#creators" data-creators>%sMake food TikToks?</a></nav>'
+            # The rednote side (flip.js): back from it, and the way in for a browser that reads Chinese. Both hidden until then.
+            '<button class="toen" type="button" lang="en">Back to English</button><a class="tocn" href="/zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>'
+            '<nav class="nav" aria-label="For creators"><a href="#creators" data-creators>%s<span class="nw"><span class="na">Make food TikToks?</span><span class="nb" aria-hidden="true">Make food rednotes?</span></span></a></nav>'
             '<a class="gta" href="%s"><span class="chip" aria-hidden="true">%s%s</span>Get the app</a>'
             '</div></header>') % (wm(label='reccos'), mk('lm-verified'), JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'))
 
@@ -211,6 +213,21 @@ def header():
 SWIPE = ('<svg class="sw" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
          '<path class="s1" d="M4 7.6 C24 6.8 48 5.2 70 3.9 C80 3.3 89 2.8 97 2.4 L100 5.4 L97.4 8.6 L99.6 12.4 C88 13.2 74 14.2 60 15.1 C40 16.5 22 17.7 2 18.6 L0 15.2 L2.6 11.8 L0.8 9.4 Z"/>'
          '<path class="s2" d="M8 12.6 C34 11.4 64 9.4 95 7.8 L95.8 10.4 C64 12.2 34 14.4 8.6 15.6 Z"/></svg>')
+
+# The word that's a door (flip.js): TikTok, which rolls over to rednote now and then. A tap turns the page.
+DOOR = ('<button class="door" type="button" aria-label="TikTok, and rednote. See the rednote side"><span class="ul" aria-hidden="true"></span>'
+        '<span class="dw" aria-hidden="true"><span class="da">TikTok</span><span class="db"><img class="rni" src="img/rn/rednote.svg" alt="">rednote</span></span></button>')
+
+def red_side():
+    """What the page says and shows once it turns (content.json's rednote), for flip.js."""
+    z = dict(CONTENT['rednote'])
+    z.pop('_about', None)
+    n = D.get('rednote') or z['counts']  # live when they can be read (data.py), else as they were on 3 Jan 2027
+    z['hero'] = [[q, t.replace('{foodies}', str(n['foodies'])).replace('{videos}', str(n['videos'])).replace('{places}', str(n['places'])).replace('{rn}', 'img/rn/rednote.svg'), o] for q, t, o in z['hero']]
+    for _, _, o in z['hero']:
+        if o.get('sub'): o['sub'] = o['sub'].replace('{foodies}', str(n['foodies'])).replace('{videos}', str(n['videos'])).replace('{places}', str(n['places']))
+    z.pop('counts')
+    return '<script type="application/json" class="rnd">%s</script>' % json.dumps(z, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
 def crew_label():
     hs = ['@' + c[0] for c in CREW]
@@ -238,7 +255,7 @@ def hero():
             '<div class="msg m1">%s<span class="bub t2">anyone?</span></div>'
             '</div>'
             '<h1 class="h1" aria-label="Stop scrolling for somewhere to eat.">Stop scrolling for somewhere <span class="rw" data-words="near you.|open late.|cheap.|new.">to eat.</span></h1>'
-            '<p class="lede">reccos puts Melbourne’s TikTok food reviews <span class="hl inked">in\u00a0one\u00a0place' + SWIPE + '</span>.</p>'
+            '<p class="lede">reccos puts Melbourne’s ' + DOOR + ' <br class="pbr">food reviews <span class="hl inked">in\u00a0one\u00a0place' + SWIPE + '</span>.</p>'
             '<div class="get" id="get">'
             # Get the app: the page's one job, so the hero's way in is the header's red pill at full size (the App Store
             # badge can't be used before reccos is on the App Store), with one honest line on how it installs today.
@@ -250,9 +267,9 @@ def hero():
             '<ul class="facts"><li><span><b class="tab">%s</b> foodies</span></li><li><span><b class="tab">%s</b> reviews</span></li><li><span><b class="tab">%s</b> places</span></li></ul>'
             '</div>'
             '<div class="sort" data-loop role="img" aria-label="Food creators’ TikTok reviews landing on their reccos pages, newest first: %s">%s%s</div>'
-            '</section>') % (dishes, av, JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
+            '%s</section>') % (dishes, av, JOIN, mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'),
                              ('<button class="filmbtn" type="button" data-film><span class="pl">%s</span><b>See how it works</b><i>1 min</i></button>' % PLAY) if FILM else '',
-                             qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen))
+                             qr_svg(), mk('rx-fine-s', 'eo'), mk('rx-loved', 'eh'), '{:,}'.format(FACTS['foodies']), '{:,}'.format(FACTS['reviews']), '{:,}'.format(FACTS['places']), crew_label(), tiles, phone(screen), red_side())
 
 def ctabs(items, labels=None):
     """The kinds of place (CategoryTabs). labels: None, the name under the one that's on (My reccos' small header); True,
@@ -381,10 +398,10 @@ def overlays():
 def css():
     return CSS.replace('@img:stroke', blob('stroke')).replace('@img:grain', blob('grain'))
 
-def body(site=False):
+def body(site=False, zh=False):
     # On the site, a one-line script marks the page as scripted before anything paints, so nothing flashes in and
     # back out. Without JavaScript the page simply shows everything at rest.
-    start = '<div class="rc"><script>document.currentScript.parentNode.classList.add("js")</script>' if site else '<div class="rc" ref="{{ rootRef }}">'
+    start = '<div class="rc"' + (' data-zh' if zh else '') + '><script>document.currentScript.parentNode.classList.add("js")</script>' if site else '<div class="rc" ref="{{ rootRef }}">'
     return ('%s<div class="defs" aria-hidden="true"><svg width="0" height="0">%s</svg></div>'
             '<div class="pg">%s<main>%s%s%s%s%s</main></div>%s</div>') % (
         start, DEFS, header(), hero() + V2.ask_block(), discover(), mine(), questions(), closing(), overlays())
@@ -392,20 +409,31 @@ def body(site=False):
 TITLE = 'reccos: Melbourne’s food creators’ reviews, in one place'
 DESC = 'reccos puts Melbourne’s TikTok food reviews in one place. Ask for what you feel like, or follow the foodies you trust. Free on iPhone.'
 
-def site_page():
+# /zh/: the same page, turned Chinese from the start (flip.js), for someone who reads it: a link, a poster, a QR code.
+ZH_TITLE = 'reccos：墨尔本的探店视频，都在这儿'
+ZH_DESC = '墨尔本的小红书和 TikTok 探店视频，按店整理好。想吃什么直接问。iPhone 免费下载。'
+
+def site_page(zh=False):
     """The real page, at the root of getreccos.com (since 11 Dec: Simon put it live and open to search before the App Store
     launch; until then its Get the app goes to the invite page, /join/)."""
-    return ('<!doctype html>\n<html lang="en-AU">\n<head>\n<meta charset="utf-8">\n'
+    return ('<!doctype html>\n<html lang="%s">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            '<title>%s</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="https://getreccos.com/">\n'
+            '<title>%s</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="https://getreccos.com/%s">\n'
+            '<link rel="alternate" hreflang="en-AU" href="https://getreccos.com/">\n<link rel="alternate" hreflang="zh-Hans" href="https://getreccos.com/zh/">\n'
             '<meta name="theme-color" content="#0B0C1E">\n<meta name="color-scheme" content="dark">\n'
             '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">\n'
             '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
             '<meta property="og:type" content="website">\n<meta property="og:title" content="reccos">\n<meta property="og:description" content="%s">\n'
-            '<meta property="og:url" content="https://getreccos.com/">\n<meta property="og:image" content="https://getreccos.com/og.png">\n<meta name="twitter:card" content="summary_large_image">\n'
+            '<meta property="og:url" content="https://getreccos.com/%s">\n<meta property="og:image" content="https://getreccos.com/og.png">\n<meta name="twitter:card" content="summary_large_image">\n'
             '<style>\nhtml,body{margin:0;padding:0;background:#0B0C1E}\n%s\n</style>\n</head>\n<body>\n%s\n'
             '<script>\nclass DCLogic { constructor(props) { this.props = props || {}; } }\n%s\nnew Component({}).rootRef(document.querySelector(\'.rc\'));\n</script>\n'
-            '</body>\n</html>\n') % (e(TITLE), e(DESC), e(DESC), css() + FX, body(site=True), JS)
+            '</body>\n</html>\n') % (
+                'zh-Hans' if zh else 'en-AU', e(ZH_TITLE if zh else TITLE), e(ZH_DESC if zh else DESC), 'zh/' if zh else '', e(ZH_DESC if zh else DESC), 'zh/' if zh else '', css() + FX, body(site=True, zh=zh), JS)
+
+def rooted(page):
+    """The page one folder down: its own files by their address from the root."""
+    page = re.sub(r'((?:src|href)=")(img/|support/|favicon|apple-touch-icon)', r'\1/\2', page)
+    return page.replace('"p":"img/', '"p":"/img/').replace('"base":"img/', '"base":"/img/').replace('src=\\"img/', 'src=\\"/img/').replace('url(img/', 'url(/img/').replace("url('img/", "url('/img/")
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
@@ -459,6 +487,10 @@ def build_site():
     assert 'data:' not in page.replace('data-', ''), 'data URI found'
     with open(os.path.join(ROOT, 'site', 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page)
+    _wm[0] = 0
+    os.makedirs(os.path.join(ROOT, 'site', 'zh'), exist_ok=True)
+    with open(os.path.join(ROOT, 'site', 'zh', 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(rooted(site_page(zh=True)))
     with open(os.path.join(ROOT, 'site', 'data.json'), 'w', encoding='utf-8') as f:
         json.dump(shown(), f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write('\n')

@@ -19,12 +19,12 @@ KEY = 'sb_publishable_GdTbYMGmWCygM9LpnRC-Dg_YrrOFSJW'  # public by design: the 
 PAGE = 1000
 
 
-def get(path):
+def get(path, more=None):
     """Every row for a PostgREST query, a page at a time. Paths must give an order, so the pages don't overlap."""
     out, start = [], 0
     while True:
         req = urllib.request.Request(f'{SUPABASE_URL}/rest/v1/{path}', headers={
-            'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Range-Unit': 'items', 'Range': f'{start}-{start + PAGE - 1}'})
+            'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Range-Unit': 'items', 'Range': f'{start}-{start + PAGE - 1}', **(more or {})})
         for attempt in range(3):
             try:
                 with urllib.request.urlopen(req, timeout=30) as r:
@@ -67,6 +67,16 @@ def load():
     for k in range(0, len(users), 40):
         reccos += get('reccos?select=id,user_id,venue_id,category,dish,created_at&user_id=in.(%s)&order=id'
                       % ','.join(users[k:k + 40]))
+    # rednote's creators, for the page's rednote side: hidden unless they're asked for (app migration 166), as the invite page
+    # asks. None: the page keeps the counts it was given (content.json).
+    try:
+        seen = {'x-rednote': 'on'}
+        red = [p['id'] for p in get('profiles?select=id&is_creator=is.true&rednote=not.is.null&order=id', seen)]
+        rv = get('creator_videos?select=venue_id,video_id&user_id=in.(%s)&order=video_id,venue_id' % ','.join(red), seen)
+        rednote = {'foodies': len(red), 'videos': len({v['video_id'] for v in rv}), 'places': len({v['venue_id'] for v in rv})}
+        if not all(rednote.values()): rednote = None
+    except Exception:
+        rednote = None
     opened = get('just_opened?select=venue_id,opened_on,created_at,sort,badge,note&order=venue_id')
     locals_ = {r['venue_id']: r for r in get('venue_locals?select=venue_id,n,people_n,people_avg&order=venue_id')}
     reviews = get('creator_reviews?select=user_id,venue_id&order=user_id,venue_id')
@@ -168,7 +178,7 @@ def load():
         reviewers.setdefault(r['venue_id'], set()).add(r['user_id'])
 
     return {
-        'today': melbourne_today().isoformat(),
+        'rednote': rednote, 'today': melbourne_today().isoformat(),
         'facts': {'foodies': len(profiles), 'reviews': len([r for r in reccos if r['venue_id'] in venues]),
                   'places': len({r['venue_id'] for r in reccos if r['venue_id'] in venues})},
         'creators': creators,

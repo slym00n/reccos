@@ -1,5 +1,5 @@
 # Netlify publishes this folder (site/, see netlify.toml). Files that exist are served first: the landing page (index.html),
-# its images (img/) and data.json, the four pages (terms/, privacy/, guidelines/, support/), join/, test/, .well-known/.
+# its images (img/) and data.json, the four pages (terms/, privacy/, guidelines/, support/), join/, test/, zh/, .well-known/.
 /join          /join/           301
 /test          /test/           301
 /terms         /terms/          301
@@ -7,6 +7,14 @@
 /guidelines    /guidelines/     301
 /support       /support/        301
 /help          /support/        301
+# The Chinese front door (site/zh/): the home page, turned from the start. Short names for it, for posters and chats.
+/zh            /zh/             301
+/cn            /zh/             302
+/rednote       /zh/             302
+/xhs           /zh/             302
+/xiaohongshu   /zh/             302
+/中文          /zh/             302
+/%E4%B8%AD%E6%96%87  /zh/       302
 /help/         /support/        301
 # The old query links (/?u=<username>, /?p=<id>, each maybe with &from=<sharer>) show someone's reccos or a place.
 # Forced (!), because / is the landing page; listed with and without from= so the extra parameter can't stop a match.
